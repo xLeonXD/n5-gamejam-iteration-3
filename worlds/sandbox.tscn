@@ -1,0 +1,28 @@
+[gd_scene format=3 uid="uid://be31edmwpip1f"]
+
+[ext_resource type="Texture2D" uid="uid://do5263mcs0wap" path="res://worlds/concrete ai.png" id="1_jbqxj"]
+[ext_resource type="PackedScene" uid="uid://csn5mcypehokx" path="res://player.tscn" id="2_2mehd"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ky8gr"]
+albedo_texture = ExtResource("1_jbqxj")
+uv1_scale = Vector3(100, 100, 100)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lc5ax"]
+material = SubResource("StandardMaterial3D_ky8gr")
+size = Vector3(100, 1, 300)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jbqxj"]
+size = Vector3(1000, 1, 600)
+
+[node name="Sandbox" type="Node3D" unique_id=416111196]
+
+[node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=853031911]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="StaticBody3D" unique_id=898744953]
+mesh = SubResource("BoxMesh_lc5ax")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=1233420516]
+shape = SubResource("BoxShape3D_jbqxj")
+
+[node name="Player" parent="." unique_id=919480809 instance=ExtResource("2_2mehd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.20555407, 1.6408625, 0.5154748)

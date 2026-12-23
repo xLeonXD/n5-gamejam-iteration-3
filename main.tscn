@@ -1,0 +1,62 @@
+[gd_scene format=3 uid="uid://drtjfa430xiii"]
+
+[ext_resource type="Script" uid="uid://c1n7ied2gh6lv" path="res://main.gd" id="1_ig7tw"]
+
+[node name="main" type="Node2D" unique_id=1558205633]
+script = ExtResource("1_ig7tw")
+
+[node name="local" type="Button" parent="." unique_id=475603069]
+anchors_preset = -1
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -47.0
+offset_top = -17.0
+offset_right = 47.0
+offset_bottom = 14.0
+grow_horizontal = 2
+grow_vertical = 2
+tooltip_text = "local multiplayer"
+text = "play  local"
+
+[node name="multi" type="Button" parent="." unique_id=1009921585]
+anchors_preset = -1
+anchor_right = 0.5
+offset_left = -47.0
+offset_top = -56.0
+offset_right = 47.0
+offset_bottom = -25.0
+grow_horizontal = 2
+tooltip_text = "online multiplayer"
+text = " play online"
+
+[node name="sandbox" type="Button" parent="." unique_id=1155812303]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -47.0
+offset_top = 23.0
+offset_right = 47.0
+offset_bottom = 54.0
+grow_horizontal = 2
+grow_vertical = 0
+tooltip_text = "sandbox mode, offline"
+text = "sandbox
+"
+
+[node name="quit" type="Button" parent="." unique_id=485446845]
+offset_left = -47.0
+offset_top = 64.0
+offset_right = 47.0
+offset_bottom = 95.0
+tooltip_text = "close game"
+text = "quit
+"
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=55261814]
+zoom = Vector2(2, 2)
+
+[connection signal="pressed" from="sandbox" to="." method="_on_sandbox_pressed"]
+[connection signal="pressed" from="quit" to="." method="_on_quit_pressed"]
