@@ -31,3 +31,7 @@ shape = SubResource("BoxShape3D_jbqxj")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.20555407, 1.6408625, 0.5154748)
 
 [node name="Leaderboard" parent="." unique_id=827217135 instance=ExtResource("3_ky8gr")]
+
+[node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="."]
+spawn_path = NodePath("..")
+spawnable_scenes = PackedStringArray("res://player.tscn")
