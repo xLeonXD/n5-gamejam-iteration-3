@@ -1,4 +1,6 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://worlds/arena.gd" id="2_arena"]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 
@@ -16,6 +18,7 @@ ambient_light_color = Color(0.65, 0.7, 0.8, 1)
 ambient_light_energy = 0.7
 
 [node name="Arena" type="Node3D"]
+script = ExtResource("2_arena")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_arena")
@@ -32,5 +35,3 @@ mesh = SubResource("FloorMesh")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Floor"]
 shape = SubResource("FloorShape")
 
-[node name="Player" parent="." instance=ExtResource("1_player")]
-position = Vector3(0, 1, 0)
