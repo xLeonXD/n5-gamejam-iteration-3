@@ -5,8 +5,9 @@ const SPAWN_DISTANCE: float = 2.0
 
 
 func _ready() -> void:
+	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	if multiplayer.is_server():
-		_spawn_player(multiplayer.get_unique_id())
+		spawn_player(multiplayer.get_unique_id())
 	else:
 		request_spawn.rpc_id(1)
 
