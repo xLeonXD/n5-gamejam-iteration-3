@@ -17,7 +17,7 @@ config/icon="res://icon.svg"
 
 [autoload]
 
-GameManager="*res://game_manager.gd"
+GameManager="*uid://cy6ws6x2hocdc"
 NetworkManager="*res://scripts/multiplayer/network_manager.gd"
 
 [display]
