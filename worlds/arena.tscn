@@ -11,7 +11,7 @@ size = Vector3(40, 1, 40)
 [sub_resource type="Environment" id="Environment_arena"]
 background_mode = 1
 background_color = Color(0.055, 0.065, 0.085, 1)
-ambient_light_source = 3
+ambient_light_source = 1
 ambient_light_color = Color(0.65, 0.7, 0.8, 1)
 ambient_light_energy = 0.7
 
@@ -33,4 +33,4 @@ mesh = SubResource("FloorMesh")
 shape = SubResource("FloorShape")
 
 [node name="Player" parent="." instance=ExtResource("1_player")]
-position = Vector3(0, 0, 0)
+position = Vector3(0, 1, 0)
