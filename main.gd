@@ -2,7 +2,6 @@ extends Node2D
 
 @onready var host_button: Button = $local
 @onready var join_button: Button = $multi
-@onready var sandbox_button: Button = $sandbox
 
 var join_dialog: ConfirmationDialog
 var address_input: LineEdit
@@ -13,7 +12,6 @@ func _ready() -> void:
 	join_button.text = "Join LAN"
 	host_button.pressed.connect(_on_host_pressed)
 	join_button.pressed.connect(_on_join_pressed)
-	sandbox_button.pressed.connect(_on_sandbox_pressed)
 
 	join_dialog = ConfirmationDialog.new()
 	join_dialog.title = "Join LAN game"
