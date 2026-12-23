@@ -61,7 +61,8 @@ func register_scene_players() -> void:
 	if multiplayer.is_server():
 		if not player_ids.has(1):
 			player_ids[1] = true
-		_spawn_player_local(1)
+		for id in player_ids.keys():
+			_spawn_player_local(int(id))
 	else:
 		_request_player_list.rpc_id(1)
 
