@@ -60,3 +60,18 @@ zoom = Vector2(2, 2)
 
 [connection signal="pressed" from="sandbox" to="." method="_on_sandbox_pressed"]
 [connection signal="pressed" from="quit" to="." method="_on_quit_pressed"]
+
+[node name="IPInput" type="LineEdit" parent="."]
+offset_left = 180.0
+offset_top = 150.0
+offset_right = 380.0
+offset_bottom = 182.0
+placeholder_text = "Host IP (e.g. 192.168.1.5)"
+text = "127.0.0.1"
+
+[node name="Status" type="Label" parent="."]
+offset_left = 150.0
+offset_top = 195.0
+offset_right = 450.0
+offset_bottom = 225.0
+text = "Local = host | Online = join"
