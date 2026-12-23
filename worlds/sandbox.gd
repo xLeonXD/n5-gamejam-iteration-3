@@ -12,6 +12,12 @@ func _ready() -> void:
 		# Offline sandbox: keep the player already placed in the scene.
 		return
 
+	# The multiplayer spawner creates all network players, so remove the
+	# offline player instance that is embedded in the scene.
+	var offline_player := get_node_or_null("Player")
+	if offline_player:
+		offline_player.queue_free()
+
 	if multiplayer.is_server():
 		_spawn_peer(1)
 		for peer_id in multiplayer.get_peers():
