@@ -28,7 +28,7 @@ offset_right = 47.0
 offset_bottom = -25.0
 grow_horizontal = 2
 tooltip_text = "online multiplayer"
-text = " play online"
+text = " join LAN"
 
 [node name="sandbox" type="Button" parent="." unique_id=1155812303]
 anchors_preset = 7
