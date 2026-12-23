@@ -137,3 +137,22 @@ func _remove_player_local(id: int) -> void:
 	var player := scene.get_node_or_null("Player_%d" % id)
 	if player:
 		player.queue_free()
+
+
+
+@rpc("any_peer", "unreliable")
+func sync_player_transform(peer_id: int, position: Vector3, yaw: float, player_pitch: float) -> void:
+	if peer_id == multiplayer.get_unique_id():
+		return
+
+	var scene := get_tree().current_scene
+	if scene == null:
+		return
+
+	var player := scene.get_node_or_null("Player_%d" % peer_id)
+	if player == null:
+		return
+
+	var body := player.get_node_or_null("player_body")
+	if body and body.has_method("apply_remote_transform"):
+		body.apply_remote_transform(position, yaw, player_pitch)
