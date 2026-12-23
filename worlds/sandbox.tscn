@@ -18,6 +18,8 @@ size = Vector3(1000, 1, 600)
 [node name="Sandbox" type="Node3D" unique_id=416111196]
 script = ExtResource("4_sandbox")
 
+[node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="."]
+
 [node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=853031911]
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="StaticBody3D" unique_id=898744953]
