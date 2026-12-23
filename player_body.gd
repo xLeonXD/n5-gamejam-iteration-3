@@ -71,12 +71,16 @@ func _physics_process(delta: float) -> void:
 	velocity.z = move_toward(velocity.z, target_velocity.z, rate * delta)
 	move_and_slide()
 
-	# Simple transform replication suitable for a small LAN game-jam prototype.
-	_receive_remote_transform.rpc(global_position, rotation.y, head.rotation.x)
+	# Send transforms through the always-present autoload, not this dynamic player node.
+	NetworkManager.sync_player_transform.rpc(
+		multiplayer.get_unique_id(),
+		global_position,
+		rotation.y,
+		head.rotation.x
+	)
 
 
-@rpc("any_peer", "unreliable")
-func _receive_remote_transform(position: Vector3, yaw: float, player_pitch: float) -> void:
+func apply_remote_transform(position: Vector3, yaw: float, player_pitch: float) -> void:
 	if is_multiplayer_authority():
 		return
 	remote_position = position
