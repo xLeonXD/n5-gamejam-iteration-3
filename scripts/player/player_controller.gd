@@ -76,7 +76,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 	network_timer += delta
-	if network_timer >= network_update_rate and multiplayer.multiplayer_peer != null:
+	if network_timer >= network_update_rate and not multiplayer.get_peers().is_empty():
 		network_timer = 0.0
 		sync_state.rpc(global_position, rotation.y, head.rotation.x)
 
