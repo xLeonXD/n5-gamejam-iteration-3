@@ -9,18 +9,25 @@ class_name PlayerController
 @export var jump_velocity: float = 5.0
 @export var mouse_sensitivity: float = 0.002
 @export var gravity: float = 18.0
+@export var network_update_rate: float = 0.05
 
 @onready var head: Node3D = $Head
 @onready var camera: Camera3D = $Head/Camera3D
 
 var look_pitch: float = 0.0
+var network_timer: float = 0.0
 
 
 func _ready() -> void:
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	camera.current = is_multiplayer_authority()
+	if is_multiplayer_authority():
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if not is_multiplayer_authority():
+		return
+
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		rotate_y(-event.relative.x * mouse_sensitivity)
 		look_pitch = clampf(
@@ -38,6 +45,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if not is_multiplayer_authority():
+		return
+
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 	elif Input.is_action_just_pressed("jump"):
@@ -64,3 +74,19 @@ func _physics_process(delta: float) -> void:
 	velocity.x = horizontal_velocity.x
 	velocity.z = horizontal_velocity.z
 	move_and_slide()
+
+	network_timer += delta
+	if network_timer >= network_update_rate and multiplayer.multiplayer_peer != null:
+		network_timer = 0.0
+		sync_state.rpc(global_position, rotation.y, head.rotation.x)
+
+
+@rpc("any_peer", "unreliable")
+func sync_state(remote_position: Vector3, yaw: float, pitch: float) -> void:
+	if multiplayer.get_remote_sender_id() != get_multiplayer_authority():
+		return
+	if is_multiplayer_authority():
+		return
+	global_position = remote_position
+	rotation.y = yaw
+	head.rotation.x = pitch
