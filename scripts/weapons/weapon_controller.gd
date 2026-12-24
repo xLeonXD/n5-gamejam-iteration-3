@@ -4,17 +4,20 @@ class_name PlayerWeaponController
 signal ammo_changed(current_magazine: int, reserve_ammo: int, reloading: bool)
 signal shot_fired(weapon: WeaponData)
 
-@export_range(0, 20, 1) var starting_reserve_magazines: int = 3
+@export_range(0.01, 1.0, 0.01) var tracer_lifetime: float = 0.07
 
+@onready var player: PlayerController = get_parent() as PlayerController
 @onready var inventory: PlayerInventory = get_parent().get_node("Inventory") as PlayerInventory
 @onready var ammo_hud: CanvasLayer = get_parent().get_node_or_null("AmmoHUD") as CanvasLayer
 @onready var ammo_label: Label = get_parent().get_node_or_null("AmmoHUD/AmmoLabel") as Label
+@onready var camera: Camera3D = get_parent().get_node("Head/Camera3D") as Camera3D
 
 var magazine_ammo: Dictionary = {}
 var reserve_ammo: Dictionary = {}
 var fire_cooldown: float = 0.0
 var reload_time_left: float = 0.0
 var is_reloading: bool = false
+var server_next_shot_time: float = 0.0
 
 
 func _ready() -> void:
@@ -64,7 +67,84 @@ func _try_fire() -> void:
 	magazine_ammo[weapon_id] -= 1
 	fire_cooldown = 1.0 / maxf(weapon.fire_rate, 0.01)
 	shot_fired.emit(weapon)
+	player.apply_weapon_recoil(weapon.recoil)
 	_emit_ammo_changed(weapon)
+
+	if multiplayer.is_server():
+		_server_fire()
+	else:
+		_request_server_shot.rpc_id(1)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _request_server_shot() -> void:
+	if not multiplayer.is_server():
+		return
+	if multiplayer.get_remote_sender_id() != get_multiplayer_authority():
+		return
+
+	_server_fire()
+
+
+func _server_fire() -> void:
+	if not multiplayer.is_server():
+		return
+
+	var weapon: WeaponData = inventory.get_active_weapon()
+	if weapon == null:
+		return
+
+	var now: float = float(Time.get_ticks_msec()) / 1000.0
+	if now < server_next_shot_time:
+		return
+	server_next_shot_time = now + (1.0 / maxf(weapon.fire_rate, 0.01))
+
+	var origin: Vector3 = camera.global_position
+	var spread: float = deg_to_rad(weapon.spread_degrees)
+	var local_direction := Vector3(
+		randf_range(-spread, spread),
+		randf_range(-spread, spread),
+		-1.0
+	).normalized()
+	var direction: Vector3 = (camera.global_basis * local_direction).normalized()
+	var destination: Vector3 = origin + direction * weapon.range
+
+	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
+		origin,
+		destination
+	)
+	query.exclude = [player.get_rid()]
+
+	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
+	var hit_position: Vector3 = destination
+
+	if not hit.is_empty():
+		hit_position = hit["position"]
+		var hit_player: PlayerController = hit["collider"] as PlayerController
+		if hit_player != null:
+			hit_player.apply_damage(weapon.damage)
+
+	_show_tracer.rpc(origin, hit_position, weapon.tracer_color)
+
+
+@rpc("any_peer", "call_local", "unreliable")
+func _show_tracer(origin: Vector3, destination: Vector3, color: Color) -> void:
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.albedo_color = color
+
+	var line_mesh := ImmediateMesh.new()
+	line_mesh.surface_begin(Mesh.PRIMITIVE_LINES, material)
+	line_mesh.surface_add_vertex(Vector3.ZERO)
+	line_mesh.surface_add_vertex(destination - origin)
+	line_mesh.surface_end()
+
+	var tracer := MeshInstance3D.new()
+	tracer.mesh = line_mesh
+	get_tree().current_scene.add_child(tracer)
+	tracer.global_position = origin
+
+	get_tree().create_timer(tracer_lifetime).timeout.connect(tracer.queue_free)
 
 
 func _start_reload() -> void:
@@ -105,7 +185,7 @@ func _ensure_ammo_entry(weapon: WeaponData) -> void:
 	var weapon_id: StringName = weapon.weapon_id
 	if not magazine_ammo.has(weapon_id):
 		magazine_ammo[weapon_id] = weapon.magazine_size
-		reserve_ammo[weapon_id] = weapon.magazine_size * starting_reserve_magazines
+		reserve_ammo[weapon_id] = weapon.starting_reserve_ammo
 
 
 func _refresh_active_weapon() -> void:
