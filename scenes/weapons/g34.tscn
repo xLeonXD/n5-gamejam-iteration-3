@@ -1,7 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://lpltau346lnf"]
 
-[ext_resource type="PackedScene" path="res://assets/low-poly_g34_gen6.glb" id="1_g34_model"]
+[ext_resource type="PackedScene" uid="uid://cxywcjodi6x5t" path="res://assets/low-poly_g34_gen6.glb" id="1_g34_model"]
 
-[node name="G34" type="Node3D"]
+[node name="G34" type="Node3D" unique_id=1070131041]
 
-[node name="Model" parent="." instance=ExtResource("1_g34_model")]
+[node name="Model" parent="." unique_id=155843669 instance=ExtResource("1_g34_model")]
+transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, 0, 0, 0)
