@@ -92,7 +92,7 @@ func _try_fire() -> void:
 		return
 
 	_ensure_ammo_entry(weapon)
-	var weapon_id: StringName = weapon.weapon_id
+	var weapon_id: StringName = weapon.instance_id
 
 	if magazine_ammo[weapon_id] <= 0:
 		return
@@ -180,7 +180,7 @@ func _start_reload() -> void:
 		return
 
 	_ensure_ammo_entry(weapon)
-	var weapon_id: StringName = weapon.weapon_id
+	var weapon_id: StringName = weapon.instance_id
 
 	if magazine_ammo[weapon_id] >= weapon.magazine_size or reserve_ammo[weapon_id] <= 0:
 		return
@@ -199,7 +199,7 @@ func _finish_reload() -> void:
 		return
 
 	_ensure_ammo_entry(weapon)
-	var weapon_id: StringName = weapon.weapon_id
+	var weapon_id: StringName = weapon.instance_id
 	var needed: int = weapon.magazine_size - magazine_ammo[weapon_id]
 	var transferred: int = mini(needed, reserve_ammo[weapon_id])
 
@@ -213,7 +213,7 @@ func get_ammo_for_weapon(weapon: WeaponData) -> Vector2i:
 		return Vector2i.ZERO
 
 	_ensure_ammo_entry(weapon)
-	var weapon_id: StringName = weapon.weapon_id
+	var weapon_id: StringName = weapon.instance_id
 	return Vector2i(int(magazine_ammo[weapon_id]), int(reserve_ammo[weapon_id]))
 
 
@@ -222,7 +222,7 @@ func set_ammo_for_weapon(weapon: WeaponData, magazine: int, reserve: int) -> voi
 		return
 
 	_ensure_ammo_entry(weapon)
-	var weapon_id: StringName = weapon.weapon_id
+	var weapon_id: StringName = weapon.instance_id
 	magazine_ammo[weapon_id] = clampi(magazine, 0, weapon.magazine_size)
 	reserve_ammo[weapon_id] = maxi(reserve, 0)
 
@@ -231,7 +231,7 @@ func set_ammo_for_weapon(weapon: WeaponData, magazine: int, reserve: int) -> voi
 
 
 func _ensure_ammo_entry(weapon: WeaponData) -> void:
-	var weapon_id: StringName = weapon.weapon_id
+	var weapon_id: StringName = weapon.instance_id
 	if not magazine_ammo.has(weapon_id):
 		magazine_ammo[weapon_id] = weapon.magazine_size
 		reserve_ammo[weapon_id] = weapon.starting_reserve_ammo
@@ -268,7 +268,7 @@ func _apply_crosshair(weapon: WeaponData) -> void:
 
 
 func _emit_ammo_changed(weapon: WeaponData) -> void:
-	var weapon_id: StringName = weapon.weapon_id
+	var weapon_id: StringName = weapon.instance_id
 	var current_magazine: int = int(magazine_ammo[weapon_id])
 	var current_reserve: int = int(reserve_ammo[weapon_id])
 	ammo_changed.emit(current_magazine, current_reserve, is_reloading)
