@@ -24,7 +24,7 @@ func setup(data: WeaponData, instance_id: StringName, magazine: int, reserve: in
 		return
 
 	add_child(visual)
-	visual.position = Vector3(0.0, 0.55, 0.0)
+	visual.position = Vector3(0.0, 0.8, 0.0)
 	visual.rotation = Vector3(0.0, 0.0, deg_to_rad(-90.0))
 	base_visual_position = visual.position
 
