@@ -13,6 +13,12 @@ height = 1.8
 radius = 0.38
 height = 1.8
 
+[sub_resource type="Resource" id="G34WeaponData"]
+script = ExtResource("3_weapon_data")
+weapon_id = &"g34"
+display_name = "G34"
+weapon_scene = ExtResource("4_g34")
+
 [node name="Player" type="CharacterBody3D"]
 script = ExtResource("1_player")
 
@@ -36,9 +42,3 @@ current = true
 script = ExtResource("2_inventory")
 initial_weapon = SubResource("G34WeaponData")
 weapon_holder_path = NodePath("../Head/Camera3D/WeaponHolder")
-
-[sub_resource type="Resource" id="G34WeaponData"]
-script = ExtResource("3_weapon_data")
-weapon_id = &"g34"
-display_name = "G34"
-weapon_scene = ExtResource("4_g34")
