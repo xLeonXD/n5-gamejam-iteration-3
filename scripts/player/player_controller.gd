@@ -15,6 +15,8 @@ signal health_changed(current_health: int, maximum_health: int)
 
 @export_group("Health")
 @export_range(1, 1000, 1) var max_health: int = 100
+
+@export_group("Recoil")
 @export_range(0.1, 30.0, 0.1) var recoil_recovery_speed: float = 8.0
 
 @onready var head: Node3D = $Head
