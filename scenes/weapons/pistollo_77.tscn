@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://dxmw216g7uy02" path="res://assets/low-poly_pistollo_77.glb" id="1_pistol_model"]
+
+[node name="Pistollo77" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_pistol_model")]
+transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, 0, 0, 0)
