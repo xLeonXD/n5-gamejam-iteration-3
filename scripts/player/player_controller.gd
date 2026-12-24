@@ -13,6 +13,7 @@ class_name PlayerController
 
 @onready var head: Node3D = $Head
 @onready var camera: Camera3D = $Head/Camera3D
+@onready var inventory: PlayerInventory = $Inventory
 
 var look_pitch: float = 0.0
 var network_timer: float = 0.0
@@ -27,6 +28,10 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_multiplayer_authority():
 		return
+
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode >= KEY_1 and event.keycode <= KEY_4:
+			inventory.select_slot(event.keycode - KEY_1)
 
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		rotate_y(-event.relative.x * mouse_sensitivity)
