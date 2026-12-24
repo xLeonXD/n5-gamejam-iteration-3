@@ -104,10 +104,15 @@ func _request_drop() -> void:
 	if arena == null:
 		return
 
+	var weapon: WeaponData = inventory.get_active_weapon()
+	if weapon == null:
+		return
+
+	var ammo: Vector2i = $WeaponController.get_ammo_for_weapon(weapon)
 	if multiplayer.is_server():
-		arena.call("request_drop", inventory.active_slot)
+		arena.call("request_drop", inventory.active_slot, ammo.x, ammo.y)
 	else:
-		arena.rpc_id(1, "request_drop", inventory.active_slot)
+		arena.rpc_id(1, "request_drop", inventory.active_slot, ammo.x, ammo.y)
 
 
 func _physics_process(delta: float) -> void:
