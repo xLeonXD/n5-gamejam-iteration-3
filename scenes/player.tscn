@@ -2,12 +2,11 @@
 
 [ext_resource type="Script" uid="uid://bgow3hkn6fys2" path="res://scripts/player/player_controller.gd" id="1_player"]
 [ext_resource type="Script" uid="uid://celbltn3cxw6n" path="res://scripts/inventory/inventory.gd" id="2_inventory"]
-[ext_resource type="Script" uid="uid://bfhtr3imcrc62" path="res://scripts/weapons/weapon_data.gd" id="3_weapon_data"]
 [ext_resource type="PackedScene" uid="uid://lpltau346lnf" path="res://scenes/weapons/g34.tscn" id="4_g34"]
-[ext_resource type="PackedScene" path="res://scenes/weapons/pistollo_77.tscn" id="5_pistol"]
-[ext_resource type="Script" path="res://scripts/weapons/weapon_controller.gd" id="6_weapon_controller"]
-[ext_resource type="Script" path="res://scripts/weapons/handgun.gd" id="7_handgun"]
-[ext_resource type="Script" path="res://scripts/weapons/assault_rifle.gd" id="8_assault_rifle"]
+[ext_resource type="PackedScene" uid="uid://c71iey2fln6sa" path="res://scenes/weapons/pistollo_77.tscn" id="5_pistol"]
+[ext_resource type="Script" uid="uid://cgh1qgpun7xbc" path="res://scripts/weapons/weapon_controller.gd" id="6_weapon_controller"]
+[ext_resource type="Script" uid="uid://biiaa5oj15cxc" path="res://scripts/weapons/handgun.gd" id="7_handgun"]
+[ext_resource type="Script" uid="uid://c5wf11ibc6irl" path="res://scripts/weapons/assault_rifle.gd" id="8_assault_rifle"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape_player"]
 radius = 0.38
@@ -17,20 +16,6 @@ height = 1.8
 radius = 0.38
 height = 1.8
 
-[sub_resource type="Resource" id="PistolloWeaponData"]
-script = ExtResource("8_assault_rifle")
-weapon_id = &"pistollo_77"
-display_name = "Pistollo 77"
-weapon_scene = ExtResource("5_pistol")
-damage = 20.0
-shooting_cooldown = 0.1667
-magazine_size = 17
-starting_reserve_ammo = 51
-reload_time = 1.6
-range = 80.0
-recoil = 0.8
-spread_degrees = 0.5
-
 [sub_resource type="Resource" id="G34WeaponData"]
 script = ExtResource("7_handgun")
 weapon_id = &"g34"
@@ -38,12 +23,24 @@ display_name = "G34"
 weapon_scene = ExtResource("4_g34")
 damage = 25.0
 shooting_cooldown = 0.3333
-magazine_size = 12
-starting_reserve_ammo = 36
 reload_time = 1.3
 range = 60.0
 recoil = 1.4
 spread_degrees = 0.3
+
+[sub_resource type="Resource" id="PistolloWeaponData"]
+script = ExtResource("8_assault_rifle")
+weapon_id = &"pistollo_77"
+display_name = "Pistollo 77"
+weapon_scene = ExtResource("5_pistol")
+damage = 20.0
+shooting_cooldown = 0.1667
+magazine_size = 20
+starting_reserve_ammo = 60
+reload_time = 1.6
+range = 80.0
+recoil = 0.8
+spread_degrees = 0.5
 
 [node name="Player" type="CharacterBody3D" unique_id=476456942]
 script = ExtResource("1_player")
@@ -79,7 +76,7 @@ script = ExtResource("6_weapon_controller")
 [node name="AmmoHUD" type="CanvasLayer" parent="." unique_id=1834952610]
 
 [node name="AmmoLabel" type="Label" parent="AmmoHUD" unique_id=1834952611]
-anchors_preset = 15
+anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
@@ -94,8 +91,7 @@ text = "17 / 51"
 horizontal_alignment = 2
 vertical_alignment = 1
 
-
-[node name="Crosshair" type="Label" parent="AmmoHUD"]
+[node name="Crosshair" type="Label" parent="AmmoHUD" unique_id=1505419932]
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -112,21 +108,23 @@ text = "+"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="HealthBar" type="ProgressBar" parent="AmmoHUD"]
+[node name="HealthBar" type="ProgressBar" parent="AmmoHUD" unique_id=1645479709]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
 offset_left = 28.0
 offset_top = -76.0
 offset_right = 258.0
 offset_bottom = -48.0
+value = 100.0
+show_percentage = false
+
+[node name="HealthLabel" type="Label" parent="AmmoHUD" unique_id=100809556]
+anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-show_percentage = false
-value = 100.0
-
-[node name="HealthLabel" type="Label" parent="AmmoHUD"]
 offset_left = 28.0
 offset_top = -108.0
 offset_right = 258.0
 offset_bottom = -82.0
-anchor_top = 1.0
-anchor_bottom = 1.0
 text = "HEALTH  100 / 100"
