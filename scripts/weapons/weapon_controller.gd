@@ -5,12 +5,14 @@ signal ammo_changed(current_magazine: int, reserve_ammo: int, reloading: bool)
 signal shot_fired(weapon: WeaponData)
 
 @export_range(0.01, 1.0, 0.01) var tracer_lifetime: float = 0.07
+@export_range(0.1, 30.0, 0.1) var recoil_recovery_speed: float = 9.0
 
 @onready var player: PlayerController = get_parent() as PlayerController
 @onready var inventory: PlayerInventory = get_parent().get_node("Inventory") as PlayerInventory
 @onready var ammo_hud: CanvasLayer = get_parent().get_node_or_null("AmmoHUD") as CanvasLayer
 @onready var ammo_label: Label = get_parent().get_node_or_null("AmmoHUD/AmmoLabel") as Label
 @onready var camera: Camera3D = get_parent().get_node("Head/Camera3D") as Camera3D
+@onready var weapon_holder: Node3D = get_parent().get_node("Head/Camera3D/WeaponHolder") as Node3D
 
 var magazine_ammo: Dictionary = {}
 var reserve_ammo: Dictionary = {}
@@ -18,9 +20,15 @@ var fire_cooldown: float = 0.0
 var reload_time_left: float = 0.0
 var is_reloading: bool = false
 var server_next_shot_time: float = 0.0
+var weapon_recoil_offset: float = 0.0
+var base_holder_position: Vector3
+var base_holder_rotation: Vector3
 
 
 func _ready() -> void:
+	base_holder_position = weapon_holder.position
+	base_holder_rotation = weapon_holder.rotation
+
 	if ammo_hud != null:
 		ammo_hud.visible = is_multiplayer_authority()
 
@@ -32,6 +40,11 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if not is_multiplayer_authority():
 		return
+
+	if weapon_recoil_offset > 0.0:
+		weapon_recoil_offset = maxf(weapon_recoil_offset - recoil_recovery_speed * delta, 0.0)
+		weapon_holder.position.y = base_holder_position.y + weapon_recoil_offset * 0.018
+		weapon_holder.rotation.x = base_holder_rotation.x + deg_to_rad(weapon_recoil_offset)
 
 	if fire_cooldown > 0.0:
 		fire_cooldown = maxf(fire_cooldown - delta, 0.0)
@@ -67,7 +80,7 @@ func _try_fire() -> void:
 	magazine_ammo[weapon_id] -= 1
 	fire_cooldown = 1.0 / maxf(weapon.fire_rate, 0.01)
 	shot_fired.emit(weapon)
-	player.apply_weapon_recoil(weapon.recoil)
+	weapon_recoil_offset = minf(weapon_recoil_offset + weapon.recoil, 8.0)
 	_emit_ammo_changed(weapon)
 
 	if multiplayer.is_server():
