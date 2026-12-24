@@ -1,75 +1,35 @@
-# Orange Survival — clean rebuild
+# Orange Survival
 
-This branch is the clean implementation track. The original branches are left unchanged.
+A Godot 4.8 multiplayer game project.
 
-## Confirmed requirements
+## Current structure
 
-- Competitive shooter for a game jam.
-- LAN multiplayer is in scope; prioritize a simple working implementation.
-- Four weapon inventory slots, selected with number keys 1–4.
-- Inventory logic is separate from the player controller.
+- `project.godot` — project settings, input actions, and autoloads.
+- `main.tscn`, `main.gd` — main menu and LAN host/join flow.
+- `game_manager.gd` — per-player money and orange-juice state.
+- `scenes/player.tscn` — the active player scene.
+- `scripts/player/player_controller.gd` — player movement, camera input, and transform synchronization.
+- `scripts/multiplayer/network_manager.gd` — ENet host/client setup.
+- `worlds/arena.tscn`, `worlds/arena.gd` — active arena and multiplayer player spawning.
+- `scripts/inventory/inventory.gd` — separate four-slot inventory logic.
+- `scripts/weapons/weapon_data.gd` — reusable weapon configuration resource.
+- `ui/Leaderboard.tscn`, `ui/leaderboard.gd` — leaderboard layout and script; retained for future integration.
+
+## Confirmed foundation
+
+- LAN play between separate game instances has been tested by the project owner.
+- Inventory has four slots, intended for selection with number keys 1–4.
 - Each player starts with 250 money.
-- Each player starts with 0 orange juice and a default capacity of 100.
-- Weapon models can be added later.
+- Each player starts with 0 orange juice, with a default capacity of 100.
+- Weapon models and unfinished gameplay rules are intentionally not implemented yet.
 
-## Current foundation
+## Project hygiene
 
-- `scripts/weapons/weapon_data.gd`: reusable weapon configuration resource.
-- `scripts/inventory/inventory.gd`: four-slot inventory and active-slot selection.
-- `game_manager.gd`: player resources keyed by multiplayer peer ID.
+The active player implementation is `scenes/player.tscn` with `scripts/player/player_controller.gd`.
+The older root-level player scene/controller and the unused sandbox scene/assets were removed from this cleanup branch to eliminate duplicate implementations. The unused `game_manager.tscn` wrapper was also removed; `game_manager.gd` remains the autoload.
 
-## Important files
+Godot-generated `.uid` and import metadata files are retained where they belong to active project resources. Do not remove them casually.
 
-### Project and menu
-- `project.godot`: project settings, input actions, and autoload configuration.
-- `main.tscn`: main menu scene and its UI.
-- `main.gd`: main menu behavior, including host and join actions.
-- `game_manager.gd`: shared player resources (money and orange juice).
-- `game_manager.tscn`: GameManager scene resource.
+## Important multiplayer note
 
-### Player
-- `scenes/player.tscn`: player scene and node structure.
-- `scripts/player/player_controller.gd`: player movement, camera input, and movement synchronization.
-
-### Multiplayer and world
-- `scripts/multiplayer/network_manager.gd`: creates and manages LAN host/client connections.
-- `worlds/arena.tscn`: arena scene.
-- `worlds/arena.gd`: player spawning and disconnect cleanup.
-
-### Inventory and weapons
-- `scripts/inventory/inventory.gd`: four-slot inventory state and slot selection.
-- `scripts/weapons/weapon_data.gd`: reusable weapon configuration resource.
-
-### UI
-- `ui/Leaderboard.tscn`: leaderboard layout.
-- `ui/Leaderboard.gd`: leaderboard behavior.
-
-## Files still needing a legacy/reference audit
-
-These files are present in the repository but have not yet been confirmed as obsolete or safe to remove:
-- `player.tscn`
-- `player_body.gd`
-- `worlds/sandbox.tscn`
-- `worlds/concrete ai.png` and its import metadata
-
-Do not delete these files until their scene references and script dependencies have been checked. Their presence alone does not mean they cause bugs.
-
-## Architecture target
-
-- `player/`: player scene, movement, input, health, and player composition.
-- `scripts/inventory/`: inventory state only; no movement or UI code.
-- `scripts/weapons/`: weapon data and weapon behavior.
-- `scripts/multiplayer/`: host/join, player spawning, and replicated game state.
-- `ui/`: menus, HUD, inventory display, and leaderboard.
-- `worlds/`: match maps and spawn points.
-
-## Implementation order
-
-1. Player scene and movement.
-2. Inventory input and HUD.
-3. Weapon firing and damage.
-4. Match flow and player respawning.
-5. LAN host/join and replicated state.
-6. Money/orange-juice gameplay use and polish.
-
-Gameplay rules not yet confirmed are intentionally not hard-coded into the foundation.
+The current transform synchronization is a basic prototype, not authoritative competitive netcode. Keep gameplay validation and important state changes server-authoritative as the multiplayer systems grow.
