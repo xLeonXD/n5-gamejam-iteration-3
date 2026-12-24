@@ -70,15 +70,25 @@ func request_pickup(pickup_id: String) -> void:
 
 	var weapon_id: StringName = pickup.weapon_data.weapon_id
 	if peer_id == 1:
-		player.inventory.add_weapon(pickup.weapon_data)
+		if player.inventory.add_weapon(pickup.weapon_data) != -1:
+			player.get_node("WeaponController").set_ammo_for_weapon(
+				pickup.weapon_data,
+				pickup.magazine_ammo,
+				pickup.reserve_ammo
+			)
 	else:
-		player.inventory.confirm_pickup.rpc_id(peer_id, weapon_id)
+		player.inventory.confirm_pickup.rpc_id(
+			peer_id,
+			weapon_id,
+			pickup.magazine_ammo,
+			pickup.reserve_ammo
+		)
 
 	remove_dropped_weapon.rpc(pickup_id)
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func request_drop(slot_index: int) -> void:
+func request_drop(slot_index: int, magazine: int, reserve: int) -> void:
 	if not multiplayer.is_server():
 		return
 
@@ -103,12 +113,24 @@ func request_drop(slot_index: int) -> void:
 
 	var pickup_id: String = "dropped_%d" % next_dropped_weapon_id
 	next_dropped_weapon_id += 1
-	var drop_position: Vector3 = player.global_position - player.global_basis.z * 1.2 + Vector3.DOWN * 0.35
-	spawn_dropped_weapon.rpc(pickup_id, weapon.weapon_id, drop_position)
+	var drop_position: Vector3 = player.global_position - player.global_basis.z * 1.2 + Vector3.UP * 0.15
+	spawn_dropped_weapon.rpc(
+		pickup_id,
+		weapon.weapon_id,
+		drop_position,
+		clampi(magazine, 0, weapon.magazine_size),
+		maxi(reserve, 0)
+	)
 
 
 @rpc("authority", "call_local", "reliable")
-func spawn_dropped_weapon(pickup_id: String, weapon_id: StringName, world_position: Vector3) -> void:
+func spawn_dropped_weapon(
+	pickup_id: String,
+	weapon_id: StringName,
+	world_position: Vector3,
+	magazine: int,
+	reserve: int
+) -> void:
 	var container: Node3D = get_node_or_null("DroppedWeapons") as Node3D
 	if container == null or container.has_node(pickup_id):
 		return
@@ -125,7 +147,7 @@ func spawn_dropped_weapon(pickup_id: String, weapon_id: StringName, world_positi
 	dropped_weapon.name = pickup_id
 	container.add_child(dropped_weapon)
 	dropped_weapon.global_position = world_position
-	dropped_weapon.setup(weapon_data)
+	dropped_weapon.setup(weapon_data, magazine, reserve)
 
 
 @rpc("authority", "call_local", "reliable")
