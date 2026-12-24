@@ -1,14 +1,41 @@
 extends Node2D
 
+@onready var host_button: Button = $local
+@onready var join_button: Button = $multi
 
-# Called when the node enters the scene tree for the first time.
+var join_dialog: ConfirmationDialog
+var address_input: LineEdit
+
+
 func _ready() -> void:
-	pass # Replace with function body.
+	host_button.text = "Host LAN"
+	join_button.text = "Join LAN"
+	host_button.pressed.connect(_on_host_pressed)
+	join_button.pressed.connect(_on_join_pressed)
+
+	join_dialog = ConfirmationDialog.new()
+	join_dialog.title = "Join LAN game"
+	join_dialog.dialog_text = "Enter the host's local IP address:"
+	address_input = LineEdit.new()
+	address_input.placeholder_text = "e.g. 192.168.1.25"
+	address_input.text = "127.0.0.1"
+	join_dialog.add_child(address_input)
+	join_dialog.confirmed.connect(_on_join_confirmed)
+	add_child(join_dialog)
+
+	NetworkManager.status_changed.connect(_on_network_status)
 
 
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:
-	pass
+func _on_host_pressed() -> void:
+	NetworkManager.host_game()
+
+
+func _on_join_pressed() -> void:
+	join_dialog.popup_centered()
+
+
+func _on_join_confirmed() -> void:
+	NetworkManager.join_game(address_input.text)
 
 
 func _on_quit_pressed() -> void:
@@ -17,3 +44,7 @@ func _on_quit_pressed() -> void:
 
 func _on_sandbox_pressed() -> void:
 	get_tree().change_scene_to_file("res://worlds/sandbox.tscn")
+
+
+func _on_network_status(message: String) -> void:
+	print("[LAN] ", message)
