@@ -6,7 +6,7 @@ signal shot_fired(weapon: WeaponData)
 
 @export_range(0, 20, 1) var starting_reserve_magazines: int = 3
 
-@onready var inventory: PlayerInventory = get_parent().get_node("Inventory")
+@onready var inventory: PlayerInventory = get_parent().get_node("Inventory") as PlayerInventory
 @onready var ammo_hud: CanvasLayer = get_parent().get_node_or_null("AmmoHUD") as CanvasLayer
 @onready var ammo_label: Label = get_parent().get_node_or_null("AmmoHUD/AmmoLabel") as Label
 
@@ -124,8 +124,8 @@ func _refresh_active_weapon() -> void:
 
 func _emit_ammo_changed(weapon: WeaponData) -> void:
 	var weapon_id: StringName = weapon.weapon_id
-	var current_magazine: int = magazine_ammo[weapon_id]
-	var current_reserve: int = reserve_ammo[weapon_id]
+	var current_magazine: int = int(magazine_ammo[weapon_id])
+	var current_reserve: int = int(reserve_ammo[weapon_id])
 	ammo_changed.emit(current_magazine, current_reserve, is_reloading)
 	if ammo_label != null:
 		var status: String = "  RELOADING" if is_reloading else ""
