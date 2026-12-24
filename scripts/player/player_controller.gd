@@ -15,6 +15,7 @@ signal health_changed(current_health: int, maximum_health: int)
 
 @export_group("Health")
 @export_range(1, 1000, 1) var max_health: int = 100
+@export_range(0.1, 30.0, 0.1) var recoil_recovery_speed: float = 8.0
 
 @onready var head: Node3D = $Head
 @onready var camera: Camera3D = $Head/Camera3D
@@ -26,6 +27,7 @@ var look_pitch: float = 0.0
 var network_timer: float = 0.0
 var current_health: int = 100
 var is_dead: bool = false
+var recoil_offset: float = 0.0
 
 
 func _ready() -> void:
@@ -56,7 +58,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			deg_to_rad(-85.0),
 			deg_to_rad(85.0)
 		)
-		head.rotation.x = look_pitch
+		head.rotation.x = clampf(look_pitch + recoil_offset, deg_to_rad(-85.0), deg_to_rad(85.0))
 
 	if event.is_action_pressed("ui_cancel"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -68,6 +70,10 @@ func _unhandled_input(event: InputEvent) -> void:
 func _physics_process(delta: float) -> void:
 	if not is_multiplayer_authority() or is_dead:
 		return
+
+	var recovery_step: float = deg_to_rad(recoil_recovery_speed) * delta
+	recoil_offset = maxf(recoil_offset - recovery_step, 0.0)
+	head.rotation.x = clampf(look_pitch + recoil_offset, deg_to_rad(-85.0), deg_to_rad(85.0))
 
 	if not is_on_floor():
 		velocity.y -= gravity * delta
@@ -106,12 +112,8 @@ func apply_weapon_recoil(recoil_degrees: float) -> void:
 	if not is_multiplayer_authority() or is_dead:
 		return
 
-	look_pitch = clampf(
-		look_pitch + deg_to_rad(recoil_degrees),
-		deg_to_rad(-85.0),
-		deg_to_rad(85.0)
-	)
-	head.rotation.x = look_pitch
+	recoil_offset += deg_to_rad(recoil_degrees)
+	head.rotation.x = clampf(look_pitch + recoil_offset, deg_to_rad(-85.0), deg_to_rad(85.0))
 
 
 func apply_damage(amount: float) -> void:
@@ -144,3 +146,4 @@ func sync_state(remote_position: Vector3, yaw: float, pitch: float) -> void:
 	rotation.y = yaw
 	head.rotation.x = pitch
 	look_pitch = pitch
+	recoil_offset = 0.0
