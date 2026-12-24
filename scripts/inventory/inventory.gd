@@ -31,6 +31,9 @@ func _ready() -> void:
 	_equip_active_weapon()
 	inventory_changed.emit()
 
+	if is_multiplayer_authority():
+		call_deferred("_broadcast_inventory_state")
+
 
 func add_weapon(weapon: WeaponData) -> int:
 	if weapon == null:
@@ -39,6 +42,7 @@ func add_weapon(weapon: WeaponData) -> int:
 	for index in range(SLOT_COUNT):
 		if slots[index] == null:
 			slots[index] = weapon
+			_broadcast_inventory_state()
 			inventory_changed.emit()
 			return index
 
@@ -52,6 +56,7 @@ func set_slot(slot_index: int, weapon: WeaponData) -> bool:
 	slots[slot_index] = weapon
 	if slot_index == active_slot:
 		_equip_active_weapon()
+	_broadcast_inventory_state()
 	inventory_changed.emit()
 	return true
 
@@ -65,6 +70,7 @@ func select_slot(slot_index: int) -> bool:
 
 	active_slot = slot_index
 	active_slot_changed.emit(active_slot)
+	_broadcast_inventory_state()
 	return true
 
 
@@ -86,8 +92,43 @@ func remove_weapon(slot_index: int) -> WeaponData:
 	slots[slot_index] = null
 	if slot_index == active_slot:
 		_equip_active_weapon()
+	_broadcast_inventory_state()
 	inventory_changed.emit()
 	return removed_weapon
+
+
+func _broadcast_inventory_state() -> void:
+	if not is_multiplayer_authority():
+		return
+
+	var occupied_slots := PackedByteArray()
+	for weapon in slots:
+		occupied_slots.append(1 if weapon != null else 0)
+
+	_receive_inventory_state(active_slot, occupied_slots)
+	_receive_inventory_state.rpc(active_slot, occupied_slots)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _receive_inventory_state(remote_active_slot: int, occupied_slots: PackedByteArray) -> void:
+	if is_multiplayer_authority():
+		return
+	if occupied_slots.size() != SLOT_COUNT or not _is_valid_slot(remote_active_slot):
+		return
+
+	# The current starting loadout has G34 in slot 1 and Pistollo 77 in slot 2.
+	# Rebuild those known slots from this player's local WeaponData resources.
+	for index in range(SLOT_COUNT):
+		if occupied_slots[index] == 0:
+			slots[index] = null
+		elif index == 0:
+			slots[index] = initial_weapon
+		elif index == 1:
+			slots[index] = secondary_weapon
+
+	active_slot = remote_active_slot
+	_equip_active_weapon()
+	inventory_changed.emit()
 
 
 func _on_active_slot_changed(_slot_index: int) -> void:
