@@ -6,12 +6,24 @@ signal active_slot_changed(slot_index: int)
 
 const SLOT_COUNT: int = 4
 
+@export var initial_weapon: WeaponData
+@export_node_path("Node3D") var weapon_holder_path: NodePath = NodePath("../Head/Camera3D/WeaponHolder")
+
 var slots: Array[WeaponData] = []
 var active_slot: int = 0
+var weapon_holder: Node3D
 
 
 func _ready() -> void:
 	slots.resize(SLOT_COUNT)
+	weapon_holder = get_node_or_null(weapon_holder_path) as Node3D
+
+	if initial_weapon != null:
+		slots[0] = initial_weapon
+
+	active_slot_changed.connect(_on_active_slot_changed)
+	_equip_active_weapon()
+	inventory_changed.emit()
 
 
 func add_weapon(weapon: WeaponData) -> int:
@@ -32,6 +44,8 @@ func set_slot(slot_index: int, weapon: WeaponData) -> bool:
 		return false
 
 	slots[slot_index] = weapon
+	if slot_index == active_slot:
+		_equip_active_weapon()
 	inventory_changed.emit()
 	return true
 
@@ -64,8 +78,33 @@ func remove_weapon(slot_index: int) -> WeaponData:
 		return null
 
 	slots[slot_index] = null
+	if slot_index == active_slot:
+		_equip_active_weapon()
 	inventory_changed.emit()
 	return removed_weapon
+
+
+func _on_active_slot_changed(_slot_index: int) -> void:
+	_equip_active_weapon()
+
+
+func _equip_active_weapon() -> void:
+	if not is_instance_valid(weapon_holder):
+		return
+
+	for child in weapon_holder.get_children():
+		child.queue_free()
+
+	var weapon: WeaponData = get_active_weapon()
+	if weapon == null or weapon.weapon_scene == null:
+		return
+
+	var weapon_instance: Node3D = weapon.weapon_scene.instantiate() as Node3D
+	if weapon_instance == null:
+		push_warning("Weapon scene root must be a Node3D.")
+		return
+
+	weapon_holder.add_child(weapon_instance)
 
 
 func _is_valid_slot(slot_index: int) -> bool:
