@@ -208,6 +208,28 @@ func _finish_reload() -> void:
 	_emit_ammo_changed(weapon)
 
 
+func get_ammo_for_weapon(weapon: WeaponData) -> Vector2i:
+	if weapon == null:
+		return Vector2i.ZERO
+
+	_ensure_ammo_entry(weapon)
+	var weapon_id: StringName = weapon.weapon_id
+	return Vector2i(int(magazine_ammo[weapon_id]), int(reserve_ammo[weapon_id]))
+
+
+func set_ammo_for_weapon(weapon: WeaponData, magazine: int, reserve: int) -> void:
+	if weapon == null:
+		return
+
+	_ensure_ammo_entry(weapon)
+	var weapon_id: StringName = weapon.weapon_id
+	magazine_ammo[weapon_id] = clampi(magazine, 0, weapon.magazine_size)
+	reserve_ammo[weapon_id] = maxi(reserve, 0)
+
+	if inventory.get_active_weapon() == weapon:
+		_emit_ammo_changed(weapon)
+
+
 func _ensure_ammo_entry(weapon: WeaponData) -> void:
 	var weapon_id: StringName = weapon.weapon_id
 	if not magazine_ammo.has(weapon_id):
