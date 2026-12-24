@@ -46,7 +46,7 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not is_multiplayer_authority():
+	if not is_multiplayer_authority() or player.is_dead:
 		return
 
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R:
@@ -55,7 +55,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _try_fire() -> void:
 	var weapon: WeaponData = inventory.get_active_weapon()
-	if weapon == null or is_reloading or fire_cooldown > 0.0:
+	if weapon == null or player.is_dead or is_reloading or fire_cooldown > 0.0:
 		return
 
 	_ensure_ammo_entry(weapon)
