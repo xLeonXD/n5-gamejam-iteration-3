@@ -35,18 +35,25 @@ func _ready() -> void:
 		call_deferred("_broadcast_inventory_state")
 
 
+func get_first_empty_slot() -> int:
+	for index in range(SLOT_COUNT):
+		if slots[index] == null:
+			return index
+	return -1
+
+
 func add_weapon(weapon: WeaponData) -> int:
 	if weapon == null:
 		return -1
 
-	for index in range(SLOT_COUNT):
-		if slots[index] == null:
-			slots[index] = weapon
-			_broadcast_inventory_state()
-			inventory_changed.emit()
-			return index
+	var empty_slot: int = get_first_empty_slot()
+	if empty_slot == -1:
+		return -1
 
-	return -1
+	slots[empty_slot] = weapon
+	_broadcast_inventory_state()
+	inventory_changed.emit()
+	return empty_slot
 
 
 func set_slot(slot_index: int, weapon: WeaponData) -> bool:
@@ -97,6 +104,36 @@ func remove_weapon(slot_index: int) -> WeaponData:
 	return removed_weapon
 
 
+func get_weapon_data(weapon_id: StringName) -> WeaponData:
+	if initial_weapon != null and initial_weapon.weapon_id == weapon_id:
+		return initial_weapon
+	if secondary_weapon != null and secondary_weapon.weapon_id == weapon_id:
+		return secondary_weapon
+
+	for weapon in slots:
+		if weapon != null and weapon.weapon_id == weapon_id:
+			return weapon
+	return null
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func confirm_pickup(weapon_id: StringName) -> void:
+	if multiplayer.get_remote_sender_id() != 1 or not is_multiplayer_authority():
+		return
+
+	var weapon: WeaponData = get_weapon_data(weapon_id)
+	if weapon != null:
+		add_weapon(weapon)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func confirm_drop(slot_index: int) -> void:
+	if multiplayer.get_remote_sender_id() != 1 or not is_multiplayer_authority():
+		return
+
+	remove_weapon(slot_index)
+
+
 func _broadcast_inventory_state() -> void:
 	if not is_multiplayer_authority():
 		return
@@ -116,15 +153,15 @@ func _receive_inventory_state(remote_active_slot: int, occupied_slots: PackedByt
 	if occupied_slots.size() != SLOT_COUNT or not _is_valid_slot(remote_active_slot):
 		return
 
-	# The current starting loadout has G34 in slot 1 and Pistollo 77 in slot 2.
-	# Rebuild those known slots from this player's local WeaponData resources.
 	for index in range(SLOT_COUNT):
 		if occupied_slots[index] == 0:
 			slots[index] = null
-		elif index == 0:
-			slots[index] = initial_weapon
-		elif index == 1:
-			slots[index] = secondary_weapon
+		elif slots[index] == null:
+			# Restore known weapon resources when a slot becomes occupied.
+			if index == 0 and initial_weapon != null:
+				slots[index] = initial_weapon
+			elif index == 1 and secondary_weapon != null:
+				slots[index] = secondary_weapon
 
 	active_slot = remote_active_slot
 	_equip_active_weapon()
