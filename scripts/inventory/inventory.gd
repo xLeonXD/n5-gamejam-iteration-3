@@ -138,30 +138,26 @@ func _broadcast_inventory_state() -> void:
 	if not is_multiplayer_authority():
 		return
 
-	var occupied_slots := PackedByteArray()
+	var slot_weapon_ids := PackedStringArray()
 	for weapon in slots:
-		occupied_slots.append(1 if weapon != null else 0)
+		slot_weapon_ids.append(str(weapon.weapon_id) if weapon != null else "")
 
-	_receive_inventory_state(active_slot, occupied_slots)
-	_receive_inventory_state.rpc(active_slot, occupied_slots)
+	_receive_inventory_state(active_slot, slot_weapon_ids)
+	_receive_inventory_state.rpc(active_slot, slot_weapon_ids)
 
 
 @rpc("authority", "call_remote", "reliable")
-func _receive_inventory_state(remote_active_slot: int, occupied_slots: PackedByteArray) -> void:
+func _receive_inventory_state(remote_active_slot: int, slot_weapon_ids: PackedStringArray) -> void:
 	if is_multiplayer_authority():
 		return
-	if occupied_slots.size() != SLOT_COUNT or not _is_valid_slot(remote_active_slot):
+	if slot_weapon_ids.size() != SLOT_COUNT or not _is_valid_slot(remote_active_slot):
 		return
 
 	for index in range(SLOT_COUNT):
-		if occupied_slots[index] == 0:
+		if slot_weapon_ids[index].is_empty():
 			slots[index] = null
-		elif slots[index] == null:
-			# Restore known weapon resources when a slot becomes occupied.
-			if index == 0 and initial_weapon != null:
-				slots[index] = initial_weapon
-			elif index == 1 and secondary_weapon != null:
-				slots[index] = secondary_weapon
+		else:
+			slots[index] = get_weapon_data(StringName(slot_weapon_ids[index]))
 
 	active_slot = remote_active_slot
 	_equip_active_weapon()
