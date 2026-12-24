@@ -33,3 +33,5 @@ mesh = SubResource("FloorMesh")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Floor" unique_id=1617918892]
 shape = SubResource("FloorShape")
+
+[node name="DroppedWeapons" type="Node3D" parent="."]

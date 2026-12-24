@@ -1,0 +1,288 @@
+extends Node
+class_name PlayerWeaponController
+
+signal ammo_changed(current_magazine: int, reserve_ammo: int, reloading: bool)
+signal shot_fired(weapon: WeaponData)
+
+@export_range(0.01, 1.0, 0.01) var tracer_lifetime: float = 0.07
+@export_range(0.1, 30.0, 0.1) var recoil_recovery_speed: float = 9.0
+
+@onready var player: PlayerController = get_parent() as PlayerController
+@onready var inventory: PlayerInventory = get_parent().get_node("Inventory") as PlayerInventory
+@onready var ammo_hud: CanvasLayer = get_parent().get_node_or_null("AmmoHUD") as CanvasLayer
+@onready var ammo_label: Label = get_parent().get_node_or_null("AmmoHUD/AmmoLabel") as Label
+@onready var crosshair: Label = get_parent().get_node_or_null("AmmoHUD/Crosshair") as Label
+@onready var camera: Camera3D = get_parent().get_node("Head/Camera3D") as Camera3D
+@onready var weapon_holder: Node3D = get_parent().get_node("Head/Camera3D/WeaponHolder") as Node3D
+
+var tracer_mesh: ImmediateMesh
+var tracer_instance: MeshInstance3D
+var tracer_material: StandardMaterial3D
+var tracer_time_left: float = 0.0
+
+var magazine_ammo: Dictionary = {}
+var reserve_ammo: Dictionary = {}
+var fire_cooldown: float = 0.0
+var reload_time_left: float = 0.0
+var is_reloading: bool = false
+var server_next_shot_time: float = 0.0
+var weapon_recoil_offset: float = 0.0
+var base_holder_position: Vector3
+var base_holder_rotation: Vector3
+
+
+func _ready() -> void:
+	base_holder_position = weapon_holder.position
+	base_holder_rotation = weapon_holder.rotation
+
+	# Allocate one tracer and reuse it for every shot.
+	tracer_mesh = ImmediateMesh.new()
+	tracer_material = StandardMaterial3D.new()
+	tracer_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	tracer_instance = MeshInstance3D.new()
+	tracer_instance.mesh = tracer_mesh
+	tracer_instance.visible = false
+	get_tree().current_scene.add_child(tracer_instance)
+
+	if ammo_hud != null:
+		ammo_hud.visible = is_multiplayer_authority()
+
+	inventory.active_slot_changed.connect(_on_active_slot_changed)
+	inventory.inventory_changed.connect(_on_inventory_changed)
+	_refresh_active_weapon()
+
+
+func _process(delta: float) -> void:
+	if tracer_time_left > 0.0:
+		tracer_time_left = maxf(tracer_time_left - delta, 0.0)
+		if tracer_time_left == 0.0 and is_instance_valid(tracer_instance):
+			tracer_instance.visible = false
+
+	if not is_multiplayer_authority():
+		return
+
+	if weapon_recoil_offset > 0.0:
+		weapon_recoil_offset = maxf(weapon_recoil_offset - recoil_recovery_speed * delta, 0.0)
+		weapon_holder.position.y = base_holder_position.y + weapon_recoil_offset * 0.018
+		weapon_holder.rotation.x = base_holder_rotation.x + deg_to_rad(weapon_recoil_offset)
+
+	if fire_cooldown > 0.0:
+		fire_cooldown = maxf(fire_cooldown - delta, 0.0)
+
+	if is_reloading:
+		reload_time_left -= delta
+		if reload_time_left <= 0.0:
+			_finish_reload()
+
+	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		_try_fire()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not is_multiplayer_authority() or player.is_dead:
+		return
+
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R:
+		_start_reload()
+
+
+func _try_fire() -> void:
+	var weapon: WeaponData = inventory.get_active_weapon()
+	if weapon == null or player.is_dead or is_reloading or fire_cooldown > 0.0:
+		return
+
+	_ensure_ammo_entry(weapon)
+	var weapon_id: StringName = weapon.instance_id
+
+	if magazine_ammo[weapon_id] <= 0:
+		return
+
+	magazine_ammo[weapon_id] -= 1
+	fire_cooldown = maxf(weapon.shooting_cooldown, 0.01)
+	shot_fired.emit(weapon)
+	weapon_recoil_offset = minf(weapon_recoil_offset + weapon.recoil, 8.0)
+	_emit_ammo_changed(weapon)
+
+	if multiplayer.is_server():
+		_server_fire()
+	else:
+		_request_server_shot.rpc_id(1)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _request_server_shot() -> void:
+	if not multiplayer.is_server():
+		return
+	if multiplayer.get_remote_sender_id() != get_multiplayer_authority():
+		return
+
+	_server_fire()
+
+
+func _server_fire() -> void:
+	if not multiplayer.is_server():
+		return
+
+	var weapon: WeaponData = inventory.get_active_weapon()
+	if weapon == null:
+		return
+
+	var now: float = float(Time.get_ticks_msec()) / 1000.0
+	if now < server_next_shot_time:
+		return
+	server_next_shot_time = now + maxf(weapon.shooting_cooldown, 0.01)
+
+	var origin: Vector3 = camera.global_position
+	var spread: float = deg_to_rad(weapon.spread_degrees)
+	var local_direction := Vector3(
+		randf_range(-spread, spread),
+		randf_range(-spread, spread),
+		-1.0
+	).normalized()
+	var direction: Vector3 = (camera.global_basis * local_direction).normalized()
+	var destination: Vector3 = origin + direction * weapon.range
+
+	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
+		origin,
+		destination
+	)
+	query.exclude = [player.get_rid()]
+
+	var hit: Dictionary = player.get_world_3d().direct_space_state.intersect_ray(query)
+	var hit_position: Vector3 = destination
+
+	if not hit.is_empty():
+		hit_position = hit["position"]
+		var hit_player: PlayerController = hit["collider"] as PlayerController
+		if hit_player != null:
+			hit_player.apply_damage(weapon.damage)
+
+	_show_tracer.rpc(origin, hit_position, weapon.tracer_color)
+
+
+@rpc("any_peer", "call_local", "unreliable")
+func _show_tracer(origin: Vector3, destination: Vector3, color: Color) -> void:
+	tracer_material.albedo_color = color
+	tracer_mesh.clear_surfaces()
+	tracer_mesh.surface_begin(Mesh.PRIMITIVE_LINES, tracer_material)
+	tracer_mesh.surface_add_vertex(Vector3.ZERO)
+	tracer_mesh.surface_add_vertex(destination - origin)
+	tracer_mesh.surface_end()
+
+	tracer_instance.global_position = origin
+	tracer_instance.visible = true
+	tracer_time_left = tracer_lifetime
+
+
+func _start_reload() -> void:
+	var weapon: WeaponData = inventory.get_active_weapon()
+	if weapon == null or is_reloading:
+		return
+
+	_ensure_ammo_entry(weapon)
+	var weapon_id: StringName = weapon.instance_id
+
+	if magazine_ammo[weapon_id] >= weapon.magazine_size or reserve_ammo[weapon_id] <= 0:
+		return
+
+	is_reloading = true
+	reload_time_left = weapon.reload_time
+	_emit_ammo_changed(weapon)
+
+
+func _finish_reload() -> void:
+	var weapon: WeaponData = inventory.get_active_weapon()
+	is_reloading = false
+	reload_time_left = 0.0
+
+	if weapon == null:
+		return
+
+	_ensure_ammo_entry(weapon)
+	var weapon_id: StringName = weapon.instance_id
+	var needed: int = weapon.magazine_size - magazine_ammo[weapon_id]
+	var transferred: int = mini(needed, reserve_ammo[weapon_id])
+
+	magazine_ammo[weapon_id] += transferred
+	reserve_ammo[weapon_id] -= transferred
+	_emit_ammo_changed(weapon)
+
+
+func get_ammo_for_weapon(weapon: WeaponData) -> Vector2i:
+	if weapon == null:
+		return Vector2i.ZERO
+
+	_ensure_ammo_entry(weapon)
+	var weapon_id: StringName = weapon.instance_id
+	return Vector2i(int(magazine_ammo[weapon_id]), int(reserve_ammo[weapon_id]))
+
+
+func set_ammo_for_weapon(weapon: WeaponData, magazine: int, reserve: int) -> void:
+	if weapon == null:
+		return
+
+	_ensure_ammo_entry(weapon)
+	var weapon_id: StringName = weapon.instance_id
+	magazine_ammo[weapon_id] = clampi(magazine, 0, weapon.magazine_size)
+	reserve_ammo[weapon_id] = maxi(reserve, 0)
+
+	if inventory.get_active_weapon() == weapon:
+		_emit_ammo_changed(weapon)
+
+
+func _ensure_ammo_entry(weapon: WeaponData) -> void:
+	var weapon_id: StringName = weapon.instance_id
+	if not magazine_ammo.has(weapon_id):
+		magazine_ammo[weapon_id] = weapon.magazine_size
+		reserve_ammo[weapon_id] = weapon.starting_reserve_ammo
+
+
+func _refresh_active_weapon() -> void:
+	var weapon: WeaponData = inventory.get_active_weapon()
+	if weapon == null:
+		is_reloading = false
+		reload_time_left = 0.0
+		ammo_changed.emit(0, 0, false)
+		if crosshair != null:
+			crosshair.visible = false
+		if ammo_label != null:
+			ammo_label.text = "-- / --"
+		return
+
+	_ensure_ammo_entry(weapon)
+	_apply_crosshair(weapon)
+	_emit_ammo_changed(weapon)
+
+
+func _apply_crosshair(weapon: WeaponData) -> void:
+	if crosshair == null:
+		return
+	crosshair.visible = true
+	crosshair.text = weapon.crosshair_text
+	crosshair.add_theme_font_size_override("font_size", weapon.crosshair_font_size)
+	crosshair.offset_left = -float(weapon.crosshair_font_size)
+	crosshair.offset_top = -float(weapon.crosshair_font_size)
+	crosshair.offset_right = float(weapon.crosshair_font_size)
+	crosshair.offset_bottom = float(weapon.crosshair_font_size)
+	crosshair.modulate = weapon.crosshair_color
+
+
+func _emit_ammo_changed(weapon: WeaponData) -> void:
+	var weapon_id: StringName = weapon.instance_id
+	var current_magazine: int = int(magazine_ammo[weapon_id])
+	var current_reserve: int = int(reserve_ammo[weapon_id])
+	ammo_changed.emit(current_magazine, current_reserve, is_reloading)
+	if ammo_label != null:
+		var status: String = "  RELOADING" if is_reloading else ""
+		ammo_label.text = "%d / %d%s" % [current_magazine, current_reserve, status]
+
+
+func _on_active_slot_changed(_slot_index: int) -> void:
+	is_reloading = false
+	reload_time_left = 0.0
+	fire_cooldown = 0.0
+	_refresh_active_weapon()
+
+
+func _on_inventory_changed() -> void:
+	_refresh_active_weapon()

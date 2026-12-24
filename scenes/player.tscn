@@ -1,6 +1,12 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3 uid="uid://w7dnbwh8ccle"]
 
-[ext_resource type="Script" path="res://scripts/player/player_controller.gd" id="1_player"]
+[ext_resource type="Script" uid="uid://bgow3hkn6fys2" path="res://scripts/player/player_controller.gd" id="1_player"]
+[ext_resource type="Script" uid="uid://celbltn3cxw6n" path="res://scripts/inventory/inventory.gd" id="2_inventory"]
+[ext_resource type="PackedScene" uid="uid://lpltau346lnf" path="res://scenes/weapons/g34.tscn" id="4_g34"]
+[ext_resource type="PackedScene" uid="uid://c71iey2fln6sa" path="res://scenes/weapons/pistollo_77.tscn" id="5_pistol"]
+[ext_resource type="Script" uid="uid://cgh1qgpun7xbc" path="res://scripts/weapons/weapon_controller.gd" id="6_weapon_controller"]
+[ext_resource type="Script" uid="uid://biiaa5oj15cxc" path="res://scripts/weapons/handgun.gd" id="7_handgun"]
+[ext_resource type="Script" uid="uid://c5wf11ibc6irl" path="res://scripts/weapons/assault_rifle.gd" id="8_assault_rifle"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape_player"]
 radius = 0.38
@@ -10,19 +16,115 @@ height = 1.8
 radius = 0.38
 height = 1.8
 
-[node name="Player" type="CharacterBody3D"]
+[sub_resource type="Resource" id="G34WeaponData"]
+script = ExtResource("7_handgun")
+weapon_id = &"g34"
+display_name = "G34"
+weapon_scene = ExtResource("4_g34")
+damage = 25.0
+shooting_cooldown = 0.3333
+reload_time = 1.3
+range = 60.0
+recoil = 1.4
+spread_degrees = 0.3
+
+[sub_resource type="Resource" id="PistolloWeaponData"]
+script = ExtResource("8_assault_rifle")
+weapon_id = &"pistollo_77"
+display_name = "Pistollo 77"
+weapon_scene = ExtResource("5_pistol")
+damage = 20.0
+shooting_cooldown = 0.1667
+magazine_size = 20
+starting_reserve_ammo = 60
+reload_time = 1.6
+range = 80.0
+recoil = 0.8
+spread_degrees = 0.5
+
+[node name="Player" type="CharacterBody3D" unique_id=476456942]
 script = ExtResource("1_player")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
-position = Vector3(0, 0.9, 0)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1072897521]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 shape = SubResource("CapsuleShape_player")
 
-[node name="BodyMesh" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.9, 0)
+[node name="BodyMesh" type="MeshInstance3D" parent="." unique_id=961452362]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 mesh = SubResource("CapsuleMesh_player")
 
-[node name="Head" type="Node3D" parent="."]
-position = Vector3(0, 1.55, 0)
+[node name="Head" type="Node3D" parent="." unique_id=700456242]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
 
-[node name="Camera3D" type="Camera3D" parent="Head"]
+[node name="Camera3D" type="Camera3D" parent="Head" unique_id=1903482631]
 current = true
+
+[node name="WeaponHolder" type="Node3D" parent="Head/Camera3D" unique_id=310705407]
+transform = Transform3D(0.06825939, 0.031230405, 0.9971787, -0.14595431, 0.9890687, -0.020985588, -0.9869337, -0.1441101, 0.07207141, 0.58509874, -0.36729884, -0.6952613)
+
+[node name="WorldWeaponHolder" type="Node3D" parent="Head" unique_id=310705408]
+transform = Transform3D(0.06825939, 0.031230405, 0.9971787, -0.14595431, 0.9890687, -0.020985588, -0.9869337, -0.1441101, 0.07207141, 0.58509874, -0.36729884, -0.6952613)
+
+[node name="Inventory" type="Node" parent="." unique_id=1834952608]
+script = ExtResource("2_inventory")
+initial_weapon = SubResource("G34WeaponData")
+secondary_weapon = SubResource("PistolloWeaponData")
+
+[node name="WeaponController" type="Node" parent="." unique_id=1834952609]
+script = ExtResource("6_weapon_controller")
+
+[node name="AmmoHUD" type="CanvasLayer" parent="." unique_id=1834952610]
+
+[node name="AmmoLabel" type="Label" parent="AmmoHUD" unique_id=1834952611]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -230.0
+offset_top = -105.0
+offset_right = -35.0
+offset_bottom = -55.0
+grow_horizontal = 0
+grow_vertical = 0
+text = "17 / 51"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Crosshair" type="Label" parent="AmmoHUD" unique_id=1505419932]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -12.0
+offset_top = -18.0
+offset_right = 12.0
+offset_bottom = 18.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 24
+text = "+"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HealthBar" type="ProgressBar" parent="AmmoHUD" unique_id=1645479709]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 28.0
+offset_top = -76.0
+offset_right = 258.0
+offset_bottom = -48.0
+value = 100.0
+show_percentage = false
+
+[node name="HealthLabel" type="Label" parent="AmmoHUD" unique_id=100809556]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 28.0
+offset_top = -108.0
+offset_right = 258.0
+offset_bottom = -82.0
+text = "HEALTH  100 / 100"
