@@ -12,10 +12,6 @@ var next_dropped_weapon_id: int = 1
 func _ready() -> void:
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 
-	var dropped_weapons: Node3D = Node3D.new()
-	dropped_weapons.name = "DroppedWeapons"
-	add_child(dropped_weapons)
-
 	if multiplayer.is_server():
 		spawn_player(multiplayer.get_unique_id())
 	else:
