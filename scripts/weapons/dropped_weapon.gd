@@ -2,6 +2,7 @@ extends Area3D
 class_name DroppedWeapon
 
 var weapon_data: WeaponData
+var weapon_instance_id: StringName = &""
 var magazine_ammo: int = 0
 var reserve_ammo: int = 0
 var visual: Node3D
@@ -9,8 +10,9 @@ var float_time: float = 0.0
 var base_visual_position: Vector3
 
 
-func setup(data: WeaponData, magazine: int, reserve: int) -> void:
+func setup(data: WeaponData, instance_id: StringName, magazine: int, reserve: int) -> void:
 	weapon_data = data
+	weapon_instance_id = instance_id
 	magazine_ammo = magazine
 	reserve_ammo = reserve
 
@@ -22,7 +24,7 @@ func setup(data: WeaponData, magazine: int, reserve: int) -> void:
 		return
 
 	add_child(visual)
-	visual.position = Vector3(0.0, 0.2, 0.0)
+	visual.position = Vector3(0.0, 0.55, 0.0)
 	visual.rotation = Vector3(0.0, 0.0, deg_to_rad(-90.0))
 	base_visual_position = visual.position
 
