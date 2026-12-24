@@ -11,6 +11,7 @@ signal shot_fired(weapon: WeaponData)
 @onready var inventory: PlayerInventory = get_parent().get_node("Inventory") as PlayerInventory
 @onready var ammo_hud: CanvasLayer = get_parent().get_node_or_null("AmmoHUD") as CanvasLayer
 @onready var ammo_label: Label = get_parent().get_node_or_null("AmmoHUD/AmmoLabel") as Label
+@onready var crosshair: Label = get_parent().get_node_or_null("AmmoHUD/Crosshair") as Label
 @onready var camera: Camera3D = get_parent().get_node("Head/Camera3D") as Camera3D
 @onready var weapon_holder: Node3D = get_parent().get_node("Head/Camera3D/WeaponHolder") as Node3D
 
@@ -52,6 +53,11 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if tracer_time_left > 0.0:
+		tracer_time_left = maxf(tracer_time_left - delta, 0.0)
+		if tracer_time_left == 0.0 and is_instance_valid(tracer_instance):
+			tracer_instance.visible = false
+
 	if not is_multiplayer_authority():
 		return
 
@@ -92,7 +98,7 @@ func _try_fire() -> void:
 		return
 
 	magazine_ammo[weapon_id] -= 1
-	fire_cooldown = 1.0 / maxf(weapon.fire_rate, 0.01)
+	fire_cooldown = maxf(weapon.shooting_cooldown, 0.01)
 	shot_fired.emit(weapon)
 	weapon_recoil_offset = minf(weapon_recoil_offset + weapon.recoil, 8.0)
 	_emit_ammo_changed(weapon)
@@ -124,7 +130,7 @@ func _server_fire() -> void:
 	var now: float = float(Time.get_ticks_msec()) / 1000.0
 	if now < server_next_shot_time:
 		return
-	server_next_shot_time = now + (1.0 / maxf(weapon.fire_rate, 0.01))
+	server_next_shot_time = now + maxf(weapon.shooting_cooldown, 0.01)
 
 	var origin: Vector3 = camera.global_position
 	var spread: float = deg_to_rad(weapon.spread_degrees)
@@ -215,12 +221,24 @@ func _refresh_active_weapon() -> void:
 		is_reloading = false
 		reload_time_left = 0.0
 		ammo_changed.emit(0, 0, false)
+		if crosshair != null:
+			crosshair.visible = false
 		if ammo_label != null:
 			ammo_label.text = "-- / --"
 		return
 
 	_ensure_ammo_entry(weapon)
+	_apply_crosshair(weapon)
 	_emit_ammo_changed(weapon)
+
+
+func _apply_crosshair(weapon: WeaponData) -> void:
+	if crosshair == null:
+		return
+	crosshair.visible = true
+	crosshair.text = weapon.crosshair_text
+	crosshair.add_theme_font_size_override("font_size", weapon.crosshair_font_size)
+	crosshair.modulate = weapon.crosshair_color
 
 
 func _emit_ammo_changed(weapon: WeaponData) -> void:
