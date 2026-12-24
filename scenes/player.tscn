@@ -38,8 +38,6 @@ current = true
 
 [node name="WeaponHolder" type="Node3D" parent="Head/Camera3D" unique_id=310705407]
 
-[node name="G34" parent="Head/Camera3D" unique_id=1070131041 instance=ExtResource("4_g34")]
-transform = Transform3D(0.06825939, 0.031230405, 0.9971787, -0.14595431, 0.9890687, -0.020985588, -0.9869337, -0.1441101, 0.07207141, 0.58509874, -0.36729884, -0.6952613)
 
 [node name="Inventory" type="Node" parent="." unique_id=1834952608]
 script = ExtResource("2_inventory")
