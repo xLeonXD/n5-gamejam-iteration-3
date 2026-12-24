@@ -89,25 +89,25 @@ func _request_pickup() -> void:
 	if dropped_weapon == null:
 		return
 
-	var arena: ArenaController = get_tree().current_scene as ArenaController
+	var arena: Node = get_tree().current_scene
 	if arena == null:
 		return
 
 	if multiplayer.is_server():
-		arena.request_pickup(dropped_weapon.name)
+		arena.call("request_pickup", dropped_weapon.name)
 	else:
-		arena.request_pickup.rpc_id(1, dropped_weapon.name)
+		arena.rpc_id(1, "request_pickup", dropped_weapon.name)
 
 
 func _request_drop() -> void:
-	var arena: ArenaController = get_tree().current_scene as ArenaController
+	var arena: Node = get_tree().current_scene
 	if arena == null:
 		return
 
 	if multiplayer.is_server():
-		arena.request_drop(inventory.active_slot)
+		arena.call("request_drop", inventory.active_slot)
 	else:
-		arena.request_drop.rpc_id(1, inventory.active_slot)
+		arena.rpc_id(1, "request_drop", inventory.active_slot)
 
 
 func _physics_process(delta: float) -> void:
