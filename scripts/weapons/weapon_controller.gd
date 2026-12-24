@@ -115,7 +115,7 @@ func _server_fire() -> void:
 	)
 	query.exclude = [player.get_rid()]
 
-	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
+	var hit: Dictionary = player.get_world_3d().direct_space_state.intersect_ray(query)
 	var hit_position: Vector3 = destination
 
 	if not hit.is_empty():
