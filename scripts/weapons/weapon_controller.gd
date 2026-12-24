@@ -238,6 +238,10 @@ func _apply_crosshair(weapon: WeaponData) -> void:
 	crosshair.visible = true
 	crosshair.text = weapon.crosshair_text
 	crosshair.add_theme_font_size_override("font_size", weapon.crosshair_font_size)
+	crosshair.offset_left = -float(weapon.crosshair_font_size)
+	crosshair.offset_top = -float(weapon.crosshair_font_size)
+	crosshair.offset_right = float(weapon.crosshair_font_size)
+	crosshair.offset_bottom = float(weapon.crosshair_font_size)
 	crosshair.modulate = weapon.crosshair_color
 
 
