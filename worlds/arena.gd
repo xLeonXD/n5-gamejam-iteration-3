@@ -69,10 +69,12 @@ func request_pickup(pickup_id: String) -> void:
 		return
 
 	var weapon_id: StringName = pickup.weapon_data.weapon_id
+	var instance_id: StringName = pickup.weapon_instance_id
 	if peer_id == 1:
-		if player.inventory.add_weapon(pickup.weapon_data) != -1:
+		var slot_index: int = player.inventory.add_weapon(pickup.weapon_data, instance_id)
+		if slot_index != -1:
 			player.get_node("WeaponController").set_ammo_for_weapon(
-				pickup.weapon_data,
+				player.inventory.slots[slot_index],
 				pickup.magazine_ammo,
 				pickup.reserve_ammo
 			)
@@ -80,6 +82,7 @@ func request_pickup(pickup_id: String) -> void:
 		player.inventory.confirm_pickup.rpc_id(
 			peer_id,
 			weapon_id,
+			instance_id,
 			pickup.magazine_ammo,
 			pickup.reserve_ammo
 		)
@@ -117,6 +120,7 @@ func request_drop(slot_index: int, magazine: int, reserve: int) -> void:
 	spawn_dropped_weapon.rpc(
 		pickup_id,
 		weapon.weapon_id,
+		weapon.instance_id,
 		drop_position,
 		clampi(magazine, 0, weapon.magazine_size),
 		maxi(reserve, 0)
@@ -127,6 +131,7 @@ func request_drop(slot_index: int, magazine: int, reserve: int) -> void:
 func spawn_dropped_weapon(
 	pickup_id: String,
 	weapon_id: StringName,
+	instance_id: StringName,
 	world_position: Vector3,
 	magazine: int,
 	reserve: int
@@ -147,7 +152,7 @@ func spawn_dropped_weapon(
 	dropped_weapon.name = pickup_id
 	container.add_child(dropped_weapon)
 	dropped_weapon.global_position = world_position
-	dropped_weapon.setup(weapon_data, magazine, reserve)
+	dropped_weapon.setup(weapon_data, instance_id, magazine, reserve)
 
 
 @rpc("authority", "call_local", "reliable")
