@@ -55,6 +55,8 @@ func add_weapon(weapon: WeaponData, instance_id: StringName = &"") -> int:
 	if unique_id.is_empty():
 		unique_id = StringName("%d_pickup_%d" % [get_multiplayer_authority(), Time.get_ticks_usec()])
 	slots[empty_slot] = _create_weapon_instance(weapon, unique_id)
+	if empty_slot == active_slot:
+		_equip_active_weapon()
 	_broadcast_inventory_state()
 	inventory_changed.emit()
 	return empty_slot
