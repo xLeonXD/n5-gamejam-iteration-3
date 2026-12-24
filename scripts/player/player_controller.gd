@@ -13,6 +13,7 @@ class_name PlayerController
 
 @onready var head: Node3D = $Head
 @onready var camera: Camera3D = $Head/Camera3D
+@onready var weapon_holder: Node3D = $Head/Camera3D/WeaponHolder
 @onready var inventory: PlayerInventory = $Inventory
 
 var look_pitch: float = 0.0
@@ -20,8 +21,11 @@ var network_timer: float = 0.0
 
 
 func _ready() -> void:
-	camera.current = is_multiplayer_authority()
-	if is_multiplayer_authority():
+	var is_local_player: bool = is_multiplayer_authority()
+	camera.current = is_local_player
+	weapon_holder.visible = is_local_player
+
+	if is_local_player:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
