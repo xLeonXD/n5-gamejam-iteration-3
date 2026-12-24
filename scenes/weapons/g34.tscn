@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/low-poly_g34_gen6.glb" id="1_g34_model"]
+
+[node name="G34" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_g34_model")]
