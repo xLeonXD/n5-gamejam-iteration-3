@@ -1,11 +1,21 @@
 extends Node3D
+class_name ArenaController
 
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player.tscn")
+const DROPPED_WEAPON_SCENE: PackedScene = preload("res://scenes/weapons/dropped_weapon.tscn")
 const SPAWN_DISTANCE: float = 2.0
+const PICKUP_RANGE: float = 4.0
+
+var next_dropped_weapon_id: int = 1
 
 
 func _ready() -> void:
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
+
+	var dropped_weapons: Node3D = Node3D.new()
+	dropped_weapons.name = "DroppedWeapons"
+	add_child(dropped_weapons)
+
 	if multiplayer.is_server():
 		spawn_player(multiplayer.get_unique_id())
 	else:
@@ -32,6 +42,114 @@ func spawn_player(peer_id: int) -> void:
 	player.set_multiplayer_authority(peer_id)
 	add_child(player)
 	player.global_position = Vector3(float(get_child_count() - 1) * SPAWN_DISTANCE, 1.0, 0.0)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func request_pickup(pickup_id: String) -> void:
+	if not multiplayer.is_server():
+		return
+
+	var peer_id: int = multiplayer.get_remote_sender_id()
+	if peer_id == 0:
+		peer_id = multiplayer.get_unique_id()
+
+	var player: PlayerController = get_node_or_null(str(peer_id)) as PlayerController
+	var pickup: DroppedWeapon = get_node_or_null("DroppedWeapons/" + pickup_id) as DroppedWeapon
+	if player == null or pickup == null:
+		return
+	if player.is_dead or player.camera.global_position.distance_to(pickup.global_position) > PICKUP_RANGE:
+		return
+	if player.inventory.get_first_empty_slot() == -1:
+		return
+
+	var ray_query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
+		player.camera.global_position,
+		pickup.global_position
+	)
+	ray_query.collide_with_areas = true
+	ray_query.exclude = [player.get_rid()]
+	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(ray_query)
+	if hit.is_empty() or hit.get("collider") != pickup:
+		return
+
+	var weapon_id: StringName = pickup.weapon_data.weapon_id
+	if peer_id == 1:
+		player.inventory.add_weapon(pickup.weapon_data)
+	else:
+		player.inventory.confirm_pickup.rpc_id(peer_id, weapon_id)
+
+	remove_dropped_weapon.rpc(pickup_id)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func request_drop(slot_index: int) -> void:
+	if not multiplayer.is_server():
+		return
+
+	var peer_id: int = multiplayer.get_remote_sender_id()
+	if peer_id == 0:
+		peer_id = multiplayer.get_unique_id()
+
+	var player: PlayerController = get_node_or_null(str(peer_id)) as PlayerController
+	if player == null or player.is_dead:
+		return
+	if slot_index < 0 or slot_index >= PlayerInventory.SLOT_COUNT:
+		return
+
+	var weapon: WeaponData = player.inventory.slots[slot_index]
+	if weapon == null:
+		return
+
+	if peer_id == 1:
+		player.inventory.remove_weapon(slot_index)
+	else:
+		player.inventory.confirm_drop.rpc_id(peer_id, slot_index)
+
+	var pickup_id: String = "dropped_%d" % next_dropped_weapon_id
+	next_dropped_weapon_id += 1
+	var drop_position: Vector3 = player.global_position - player.global_basis.z * 1.2 + Vector3.DOWN * 0.35
+	spawn_dropped_weapon.rpc(pickup_id, weapon.weapon_id, drop_position)
+
+
+@rpc("authority", "call_local", "reliable")
+func spawn_dropped_weapon(pickup_id: String, weapon_id: StringName, world_position: Vector3) -> void:
+	var container: Node3D = get_node_or_null("DroppedWeapons") as Node3D
+	if container == null or container.has_node(pickup_id):
+		return
+
+	var weapon_data: WeaponData = _find_weapon_data(weapon_id)
+	if weapon_data == null:
+		push_warning("Could not resolve dropped weapon: %s" % weapon_id)
+		return
+
+	var dropped_weapon: DroppedWeapon = DROPPED_WEAPON_SCENE.instantiate() as DroppedWeapon
+	if dropped_weapon == null:
+		return
+
+	dropped_weapon.name = pickup_id
+	container.add_child(dropped_weapon)
+	dropped_weapon.global_position = world_position
+	dropped_weapon.setup(weapon_data)
+
+
+@rpc("authority", "call_local", "reliable")
+func remove_dropped_weapon(pickup_id: String) -> void:
+	var pickup: Node = get_node_or_null("DroppedWeapons/" + pickup_id)
+	if pickup != null:
+		pickup.queue_free()
+
+
+func _find_weapon_data(weapon_id: StringName) -> WeaponData:
+	for child in get_children():
+		var player: PlayerController = child as PlayerController
+		if player == null:
+			continue
+
+		var weapon: WeaponData = player.inventory.get_weapon_data(weapon_id)
+		if weapon != null:
+			return weapon
+
+	return null
 
 
 func _on_peer_disconnected(peer_id: int) -> void:
