@@ -2,18 +2,35 @@ extends Area3D
 class_name DroppedWeapon
 
 var weapon_data: WeaponData
+var magazine_ammo: int = 0
+var reserve_ammo: int = 0
+var visual: Node3D
+var float_time: float = 0.0
+var base_visual_position: Vector3
 
 
-func setup(data: WeaponData) -> void:
+func setup(data: WeaponData, magazine: int, reserve: int) -> void:
 	weapon_data = data
+	magazine_ammo = magazine
+	reserve_ammo = reserve
 
 	if weapon_data == null or weapon_data.weapon_scene == null:
 		return
 
-	var visual: Node3D = weapon_data.weapon_scene.instantiate() as Node3D
+	visual = weapon_data.weapon_scene.instantiate() as Node3D
 	if visual == null:
 		return
 
 	add_child(visual)
-	visual.position = Vector3(0.0, -0.15, 0.0)
+	visual.position = Vector3(0.0, 0.25, 0.0)
 	visual.rotation = Vector3(0.0, 0.0, deg_to_rad(-90.0))
+	base_visual_position = visual.position
+
+
+func _process(delta: float) -> void:
+	if visual == null:
+		return
+
+	float_time += delta
+	visual.position.y = base_visual_position.y + sin(float_time * 2.5) * 0.06
+	visual.rotate_y(delta * 0.7)
