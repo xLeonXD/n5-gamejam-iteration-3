@@ -14,6 +14,11 @@ signal shot_fired(weapon: WeaponData)
 @onready var camera: Camera3D = get_parent().get_node("Head/Camera3D") as Camera3D
 @onready var weapon_holder: Node3D = get_parent().get_node("Head/Camera3D/WeaponHolder") as Node3D
 
+var tracer_mesh: ImmediateMesh
+var tracer_instance: MeshInstance3D
+var tracer_material: StandardMaterial3D
+var tracer_time_left: float = 0.0
+
 var magazine_ammo: Dictionary = {}
 var reserve_ammo: Dictionary = {}
 var fire_cooldown: float = 0.0
@@ -28,6 +33,15 @@ var base_holder_rotation: Vector3
 func _ready() -> void:
 	base_holder_position = weapon_holder.position
 	base_holder_rotation = weapon_holder.rotation
+
+	# Allocate one tracer and reuse it for every shot.
+	tracer_mesh = ImmediateMesh.new()
+	tracer_material = StandardMaterial3D.new()
+	tracer_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	tracer_instance = MeshInstance3D.new()
+	tracer_instance.mesh = tracer_mesh
+	tracer_instance.visible = false
+	get_tree().current_scene.add_child(tracer_instance)
 
 	if ammo_hud != null:
 		ammo_hud.visible = is_multiplayer_authority()
@@ -142,22 +156,16 @@ func _server_fire() -> void:
 
 @rpc("any_peer", "call_local", "unreliable")
 func _show_tracer(origin: Vector3, destination: Vector3, color: Color) -> void:
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.albedo_color = color
+	tracer_material.albedo_color = color
+	tracer_mesh.clear_surfaces()
+	tracer_mesh.surface_begin(Mesh.PRIMITIVE_LINES, tracer_material)
+	tracer_mesh.surface_add_vertex(Vector3.ZERO)
+	tracer_mesh.surface_add_vertex(destination - origin)
+	tracer_mesh.surface_end()
 
-	var line_mesh := ImmediateMesh.new()
-	line_mesh.surface_begin(Mesh.PRIMITIVE_LINES, material)
-	line_mesh.surface_add_vertex(Vector3.ZERO)
-	line_mesh.surface_add_vertex(destination - origin)
-	line_mesh.surface_end()
-
-	var tracer := MeshInstance3D.new()
-	tracer.mesh = line_mesh
-	get_tree().current_scene.add_child(tracer)
-	tracer.global_position = origin
-
-	get_tree().create_timer(tracer_lifetime).timeout.connect(tracer.queue_free)
+	tracer_instance.global_position = origin
+	tracer_instance.visible = true
+	tracer_time_left = tracer_lifetime
 
 
 func _start_reload() -> void:
