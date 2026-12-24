@@ -22,10 +22,11 @@ func _ready() -> void:
 	weapon_holder = get_node_or_null(weapon_holder_path) as Node3D
 	world_weapon_holder = get_node_or_null(world_weapon_holder_path) as Node3D
 
+	var owner_id: int = get_multiplayer_authority()
 	if initial_weapon != null:
-		slots[0] = initial_weapon
+		slots[0] = _create_weapon_instance(initial_weapon, StringName("%d_initial_0" % owner_id))
 	if secondary_weapon != null:
-		slots[1] = secondary_weapon
+		slots[1] = _create_weapon_instance(secondary_weapon, StringName("%d_initial_1" % owner_id))
 
 	active_slot_changed.connect(_on_active_slot_changed)
 	_equip_active_weapon()
@@ -42,7 +43,7 @@ func get_first_empty_slot() -> int:
 	return -1
 
 
-func add_weapon(weapon: WeaponData) -> int:
+func add_weapon(weapon: WeaponData, instance_id: StringName = &"") -> int:
 	if weapon == null:
 		return -1
 
@@ -50,10 +51,19 @@ func add_weapon(weapon: WeaponData) -> int:
 	if empty_slot == -1:
 		return -1
 
-	slots[empty_slot] = weapon
+	var unique_id: StringName = instance_id
+	if unique_id.is_empty():
+		unique_id = StringName("%d_pickup_%d" % [get_multiplayer_authority(), Time.get_ticks_usec()])
+	slots[empty_slot] = _create_weapon_instance(weapon, unique_id)
 	_broadcast_inventory_state()
 	inventory_changed.emit()
 	return empty_slot
+
+
+func _create_weapon_instance(template: WeaponData, unique_id: StringName) -> WeaponData:
+	var instance: WeaponData = template.duplicate(true) as WeaponData
+	instance.instance_id = unique_id
+	return instance
 
 
 func set_slot(slot_index: int, weapon: WeaponData) -> bool:
@@ -117,14 +127,15 @@ func get_weapon_data(weapon_id: StringName) -> WeaponData:
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func confirm_pickup(weapon_id: StringName, magazine: int, reserve: int) -> void:
+func confirm_pickup(weapon_id: StringName, instance_id: StringName, magazine: int, reserve: int) -> void:
 	if multiplayer.get_remote_sender_id() != 1 or not is_multiplayer_authority():
 		return
 
 	var weapon: WeaponData = get_weapon_data(weapon_id)
 	if weapon != null:
-		if add_weapon(weapon) != -1:
-			get_parent().get_node("WeaponController").set_ammo_for_weapon(weapon, magazine, reserve)
+		var slot_index: int = add_weapon(weapon, instance_id)
+		if slot_index != -1:
+			get_parent().get_node("WeaponController").set_ammo_for_weapon(slots[slot_index], magazine, reserve)
 
 
 @rpc("any_peer", "call_remote", "reliable")
@@ -140,25 +151,31 @@ func _broadcast_inventory_state() -> void:
 		return
 
 	var slot_weapon_ids := PackedStringArray()
+	var slot_instance_ids := PackedStringArray()
 	for weapon in slots:
 		slot_weapon_ids.append(str(weapon.weapon_id) if weapon != null else "")
+		slot_instance_ids.append(str(weapon.instance_id) if weapon != null else "")
 
-	_receive_inventory_state(active_slot, slot_weapon_ids)
-	_receive_inventory_state.rpc(active_slot, slot_weapon_ids)
+	_receive_inventory_state(active_slot, slot_weapon_ids, slot_instance_ids)
+	_receive_inventory_state.rpc(active_slot, slot_weapon_ids, slot_instance_ids)
 
 
 @rpc("authority", "call_remote", "reliable")
-func _receive_inventory_state(remote_active_slot: int, slot_weapon_ids: PackedStringArray) -> void:
+func _receive_inventory_state(remote_active_slot: int, slot_weapon_ids: PackedStringArray, slot_instance_ids: PackedStringArray) -> void:
 	if is_multiplayer_authority():
 		return
-	if slot_weapon_ids.size() != SLOT_COUNT or not _is_valid_slot(remote_active_slot):
+	if slot_weapon_ids.size() != SLOT_COUNT or slot_instance_ids.size() != SLOT_COUNT or not _is_valid_slot(remote_active_slot):
 		return
 
 	for index in range(SLOT_COUNT):
 		if slot_weapon_ids[index].is_empty():
 			slots[index] = null
 		else:
-			slots[index] = get_weapon_data(StringName(slot_weapon_ids[index]))
+			var weapon_template: WeaponData = get_weapon_data(StringName(slot_weapon_ids[index]))
+			if weapon_template == null:
+				slots[index] = null
+			else:
+				slots[index] = _create_weapon_instance(weapon_template, StringName(slot_instance_ids[index]))
 
 	active_slot = remote_active_slot
 	_equip_active_weapon()
