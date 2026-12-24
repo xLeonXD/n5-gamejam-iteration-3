@@ -7,6 +7,7 @@ signal active_slot_changed(slot_index: int)
 const SLOT_COUNT: int = 4
 
 @export var initial_weapon: WeaponData
+@export var secondary_weapon: WeaponData
 @export_node_path("Node3D") var weapon_holder_path: NodePath = NodePath("../Head/Camera3D/WeaponHolder")
 
 var slots: Array[WeaponData] = []
@@ -20,6 +21,8 @@ func _ready() -> void:
 
 	if initial_weapon != null:
 		slots[0] = initial_weapon
+	if secondary_weapon != null:
+		slots[1] = secondary_weapon
 
 	active_slot_changed.connect(_on_active_slot_changed)
 	_equip_active_weapon()
