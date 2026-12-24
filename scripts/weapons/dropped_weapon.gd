@@ -24,7 +24,7 @@ func setup(data: WeaponData, instance_id: StringName, magazine: int, reserve: in
 		return
 
 	add_child(visual)
-	visual.position = Vector3(0.0, 0.8, 0.0)
+	visual.position = Vector3(0.0, 1.0, 0.0)
 	visual.rotation = Vector3(0.0, 0.0, deg_to_rad(-90.0))
 	base_visual_position = visual.position
 
@@ -34,5 +34,5 @@ func _process(delta: float) -> void:
 		return
 
 	float_time += delta
-	visual.position.y = base_visual_position.y + sin(float_time * 2.5) * 0.06
+	visual.position.x = base_visual_position.x + sin(float_time * 2.5) * 0.06
 	visual.rotate_y(delta * 0.7)
