@@ -5,4 +5,4 @@
 [node name="G34" type="Node3D" unique_id=1070131041]
 
 [node name="Model" parent="." unique_id=155843669 instance=ExtResource("1_g34_model")]
-transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, 0, 0, 0)
+transform = Transform3D(0.3, 0, 0, 0, 0.3, 0, 0, 0, 0.3, 0, 0, 0)
