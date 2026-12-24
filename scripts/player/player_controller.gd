@@ -53,6 +53,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode >= KEY_1 and event.keycode <= KEY_4:
 			inventory.select_slot(event.keycode - KEY_1)
+		elif event.keycode == KEY_E:
+			_request_pickup()
+		elif event.keycode == KEY_G:
+			_request_drop()
 
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		rotate_y(-event.relative.x * mouse_sensitivity)
@@ -68,6 +72,42 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if event is InputEventMouseButton and event.pressed and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _request_pickup() -> void:
+	var from: Vector3 = camera.global_position
+	var to: Vector3 = from - camera.global_basis.z * 3.5
+	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(from, to)
+	query.collide_with_areas = true
+	query.exclude = [get_rid()]
+
+	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return
+
+	var dropped_weapon: DroppedWeapon = hit.get("collider") as DroppedWeapon
+	if dropped_weapon == null:
+		return
+
+	var arena: ArenaController = get_tree().current_scene as ArenaController
+	if arena == null:
+		return
+
+	if multiplayer.is_server():
+		arena.request_pickup(dropped_weapon.name)
+	else:
+		arena.request_pickup.rpc_id(1, dropped_weapon.name)
+
+
+func _request_drop() -> void:
+	var arena: ArenaController = get_tree().current_scene as ArenaController
+	if arena == null:
+		return
+
+	if multiplayer.is_server():
+		arena.request_drop(inventory.active_slot)
+	else:
+		arena.request_drop.rpc_id(1, inventory.active_slot)
 
 
 func _physics_process(delta: float) -> void:
