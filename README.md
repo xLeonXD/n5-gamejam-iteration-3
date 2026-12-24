@@ -18,6 +18,42 @@ This branch is the clean implementation track. The original branches are left un
 - `scripts/inventory/inventory.gd`: four-slot inventory and active-slot selection.
 - `game_manager.gd`: player resources keyed by multiplayer peer ID.
 
+## Important files
+
+### Project and menu
+- `project.godot`: project settings, input actions, and autoload configuration.
+- `main.tscn`: main menu scene and its UI.
+- `main.gd`: main menu behavior, including host and join actions.
+- `game_manager.gd`: shared player resources (money and orange juice).
+- `game_manager.tscn`: GameManager scene resource.
+
+### Player
+- `scenes/player.tscn`: player scene and node structure.
+- `scripts/player/player_controller.gd`: player movement, camera input, and movement synchronization.
+
+### Multiplayer and world
+- `scripts/multiplayer/network_manager.gd`: creates and manages LAN host/client connections.
+- `worlds/arena.tscn`: arena scene.
+- `worlds/arena.gd`: player spawning and disconnect cleanup.
+
+### Inventory and weapons
+- `scripts/inventory/inventory.gd`: four-slot inventory state and slot selection.
+- `scripts/weapons/weapon_data.gd`: reusable weapon configuration resource.
+
+### UI
+- `ui/Leaderboard.tscn`: leaderboard layout.
+- `ui/Leaderboard.gd`: leaderboard behavior.
+
+## Files still needing a legacy/reference audit
+
+These files are present in the repository but have not yet been confirmed as obsolete or safe to remove:
+- `player.tscn`
+- `player_body.gd`
+- `worlds/sandbox.tscn`
+- `worlds/concrete ai.png` and its import metadata
+
+Do not delete these files until their scene references and script dependencies have been checked. Their presence alone does not mean they cause bugs.
+
 ## Architecture target
 
 - `player/`: player scene, movement, input, health, and player composition.
