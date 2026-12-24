@@ -117,13 +117,14 @@ func get_weapon_data(weapon_id: StringName) -> WeaponData:
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func confirm_pickup(weapon_id: StringName) -> void:
+func confirm_pickup(weapon_id: StringName, magazine: int, reserve: int) -> void:
 	if multiplayer.get_remote_sender_id() != 1 or not is_multiplayer_authority():
 		return
 
 	var weapon: WeaponData = get_weapon_data(weapon_id)
 	if weapon != null:
-		add_weapon(weapon)
+		if add_weapon(weapon) != -1:
+			get_parent().get_node("WeaponController").set_ammo_for_weapon(weapon, magazine, reserve)
 
 
 @rpc("any_peer", "call_remote", "reliable")
