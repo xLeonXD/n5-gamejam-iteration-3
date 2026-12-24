@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://bfhtr3imcrc62" path="res://scripts/weapons/weapon_data.gd" id="3_weapon_data"]
 [ext_resource type="PackedScene" uid="uid://lpltau346lnf" path="res://scenes/weapons/g34.tscn" id="4_g34"]
 [ext_resource type="PackedScene" path="res://scenes/weapons/pistollo_77.tscn" id="5_pistol"]
+[ext_resource type="Script" path="res://scripts/weapons/weapon_controller.gd" id="6_weapon_controller"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape_player"]
 radius = 0.38
@@ -53,3 +54,6 @@ transform = Transform3D(0.06825939, 0.031230405, 0.9971787, -0.14595431, 0.98906
 script = ExtResource("2_inventory")
 initial_weapon = SubResource("G34WeaponData")
 secondary_weapon = SubResource("PistolloWeaponData")
+
+[node name="WeaponController" type="Node" parent="." unique_id=1834952609]
+script = ExtResource("6_weapon_controller")
