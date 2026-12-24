@@ -1,14 +1,6 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene format=3 uid="uid://b100v62g8m04u"]
 
-[ext_resource type="Script" path="res://worlds/arena.gd" id="2_arena"]
-
-[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
-
-[sub_resource type="BoxShape3D" id="FloorShape"]
-size = Vector3(40, 1, 40)
-
-[sub_resource type="BoxMesh" id="FloorMesh"]
-size = Vector3(40, 1, 40)
+[ext_resource type="Script" uid="uid://cnhf416car201" path="res://worlds/arena.gd" id="2_arena"]
 
 [sub_resource type="Environment" id="Environment_arena"]
 background_mode = 1
@@ -17,21 +9,27 @@ ambient_light_source = 1
 ambient_light_color = Color(0.65, 0.7, 0.8, 1)
 ambient_light_energy = 0.7
 
-[node name="Arena" type="Node3D"]
+[sub_resource type="BoxMesh" id="FloorMesh"]
+size = Vector3(80, 1, 80)
+
+[sub_resource type="BoxShape3D" id="FloorShape"]
+size = Vector3(80, 1, 80)
+
+[node name="Arena" type="Node3D" unique_id=1720170582]
 script = ExtResource("2_arena")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1540141044]
 environment = SubResource("Environment_arena")
 
-[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
-rotation = Vector3(-0.9, -0.5, 0)
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1353066295]
+transform = Transform3D(0.99721926, -0.07102967, 0.02254913, -0.027012661, -0.06252001, 0.99767816, -0.069454975, -0.99551296, -0.064264864, 0, 18.282894, 0)
 shadow_enabled = true
+shadow_opacity = 0.24
 
-[node name="Floor" type="StaticBody3D" parent="."]
+[node name="Floor" type="StaticBody3D" parent="." unique_id=47164553]
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Floor"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Floor" unique_id=69718592]
 mesh = SubResource("FloorMesh")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor" unique_id=1617918892]
 shape = SubResource("FloorShape")
-

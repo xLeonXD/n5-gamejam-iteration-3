@@ -9,7 +9,7 @@ script = ExtResource("1_xhk8u")
 
 [node name="player_panel_1" type="Panel" parent="." unique_id=588366973]
 layout_mode = 0
-offset_right = 40.0
+offset_right = 228.0
 offset_bottom = 40.0
 
 [node name="money" type="Label" parent="player_panel_1" unique_id=1750859061]
@@ -26,7 +26,7 @@ offset_bottom = 40.0
 [node name="player_panel_2" type="Panel" parent="." unique_id=1955103562]
 layout_mode = 0
 offset_top = 40.0
-offset_right = 40.0
+offset_right = 228.0
 offset_bottom = 80.0
 
 [node name="money" type="Label" parent="player_panel_2" unique_id=499774197]
