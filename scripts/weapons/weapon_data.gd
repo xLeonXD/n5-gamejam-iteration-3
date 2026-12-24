@@ -3,6 +3,7 @@ class_name WeaponData
 
 @export_group("Identity")
 @export var weapon_id: StringName
+var instance_id: StringName = &""
 @export var display_name: String = "Unnamed Weapon"
 @export var weapon_scene: PackedScene
 
