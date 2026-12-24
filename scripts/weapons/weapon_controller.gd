@@ -7,6 +7,8 @@ signal shot_fired(weapon: WeaponData)
 @export_range(0, 20, 1) var starting_reserve_magazines: int = 3
 
 @onready var inventory: PlayerInventory = get_parent().get_node("Inventory")
+@onready var ammo_hud: CanvasLayer = get_parent().get_node_or_null("AmmoHUD") as CanvasLayer
+@onready var ammo_label: Label = get_parent().get_node_or_null("AmmoHUD/AmmoLabel") as Label
 
 var magazine_ammo: Dictionary = {}
 var reserve_ammo: Dictionary = {}
@@ -16,6 +18,9 @@ var is_reloading: bool = false
 
 
 func _ready() -> void:
+	if ammo_hud != null:
+		ammo_hud.visible = is_multiplayer_authority()
+
 	inventory.active_slot_changed.connect(_on_active_slot_changed)
 	inventory.inventory_changed.connect(_on_inventory_changed)
 	_refresh_active_weapon()
@@ -108,7 +113,9 @@ func _refresh_active_weapon() -> void:
 	if weapon == null:
 		is_reloading = false
 		reload_time_left = 0.0
-		emit_signal("ammo_changed", 0, 0, false)
+		ammo_changed.emit(0, 0, false)
+		if ammo_label != null:
+			ammo_label.text = "-- / --"
 		return
 
 	_ensure_ammo_entry(weapon)
@@ -117,11 +124,12 @@ func _refresh_active_weapon() -> void:
 
 func _emit_ammo_changed(weapon: WeaponData) -> void:
 	var weapon_id: StringName = weapon.weapon_id
-	ammo_changed.emit(
-		magazine_ammo[weapon_id],
-		reserve_ammo[weapon_id],
-		is_reloading
-	)
+	var current_magazine: int = magazine_ammo[weapon_id]
+	var current_reserve: int = reserve_ammo[weapon_id]
+	ammo_changed.emit(current_magazine, current_reserve, is_reloading)
+	if ammo_label != null:
+		var status: String = "  RELOADING" if is_reloading else ""
+		ammo_label.text = "%d / %d%s" % [current_magazine, current_reserve, status]
 
 
 func _on_active_slot_changed(_slot_index: int) -> void:
