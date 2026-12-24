@@ -1,6 +1,8 @@
 extends CharacterBody3D
 class_name PlayerController
 
+signal health_changed(current_health: int, maximum_health: int)
+
 @export_group("Movement")
 @export var walk_speed: float = 6.0
 @export var sprint_speed: float = 9.0
@@ -11,6 +13,9 @@ class_name PlayerController
 @export var gravity: float = 18.0
 @export var network_update_rate: float = 0.05
 
+@export_group("Health")
+@export_range(1, 1000, 1) var max_health: int = 100
+
 @onready var head: Node3D = $Head
 @onready var camera: Camera3D = $Head/Camera3D
 @onready var weapon_holder: Node3D = $Head/Camera3D/WeaponHolder
@@ -19,9 +24,14 @@ class_name PlayerController
 
 var look_pitch: float = 0.0
 var network_timer: float = 0.0
+var current_health: int = 100
+var is_dead: bool = false
 
 
 func _ready() -> void:
+	current_health = max_health
+	health_changed.emit(current_health, max_health)
+
 	var is_local_player: bool = is_multiplayer_authority()
 	camera.current = is_local_player
 	weapon_holder.visible = is_local_player
@@ -32,7 +42,7 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not is_multiplayer_authority():
+	if not is_multiplayer_authority() or is_dead:
 		return
 
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -56,7 +66,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if not is_multiplayer_authority():
+	if not is_multiplayer_authority() or is_dead:
 		return
 
 	if not is_on_floor():
@@ -92,6 +102,38 @@ func _physics_process(delta: float) -> void:
 		sync_state.rpc(global_position, rotation.y, head.rotation.x)
 
 
+func apply_weapon_recoil(recoil_degrees: float) -> void:
+	if not is_multiplayer_authority() or is_dead:
+		return
+
+	look_pitch = clampf(
+		look_pitch + deg_to_rad(recoil_degrees),
+		deg_to_rad(-85.0),
+		deg_to_rad(85.0)
+	)
+	head.rotation.x = look_pitch
+
+
+func apply_damage(amount: float) -> void:
+	if not multiplayer.is_server() or is_dead or amount <= 0.0:
+		return
+
+	current_health = maxi(current_health - int(ceil(amount)), 0)
+	is_dead = current_health <= 0
+	health_changed.emit(current_health, max_health)
+	_sync_health.rpc(current_health)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _sync_health(new_health: int) -> void:
+	if multiplayer.get_remote_sender_id() != 1:
+		return
+
+	current_health = clampi(new_health, 0, max_health)
+	is_dead = current_health <= 0
+	health_changed.emit(current_health, max_health)
+
+
 @rpc("any_peer", "unreliable")
 func sync_state(remote_position: Vector3, yaw: float, pitch: float) -> void:
 	if multiplayer.get_remote_sender_id() != get_multiplayer_authority():
@@ -101,3 +143,4 @@ func sync_state(remote_position: Vector3, yaw: float, pitch: float) -> void:
 	global_position = remote_position
 	rotation.y = yaw
 	head.rotation.x = pitch
+	look_pitch = pitch
