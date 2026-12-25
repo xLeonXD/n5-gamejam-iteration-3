@@ -40,7 +40,7 @@ func spawn_player(peer_id: int) -> void:
 	player.set_multiplayer_authority(peer_id)
 	add_child(player)
 	if NetworkManager.sandbox_mode:
-		player.global_position = Vector3(0.0, 1.0, -3.0)
+		player.global_position = Vector3(0.0, 1.0, 2.5)
 	else:
 		player.global_position = Vector3(float(get_child_count() - 1) * SPAWN_DISTANCE, 1.0, 0.0)
 
