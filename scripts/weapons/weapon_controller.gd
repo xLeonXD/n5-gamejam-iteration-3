@@ -140,15 +140,25 @@ func _try_melee(weapon: MeleeWeaponData) -> void:
 	if multiplayer.is_server():
 		_server_melee()
 	else:
-		_request_server_melee.rpc_id(1)
+		_request_server_melee.rpc_id(1, inventory.active_slot, weapon.weapon_id)
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func _request_server_melee() -> void:
+func _request_server_melee(slot_index: int, weapon_id: StringName) -> void:
 	if not multiplayer.is_server():
 		return
 	if multiplayer.get_remote_sender_id() != get_multiplayer_authority():
 		return
+	if slot_index < 0 or slot_index >= PlayerInventory.SLOT_COUNT:
+		return
+
+	var requested_weapon: WeaponData = inventory.slots[slot_index]
+	if not requested_weapon is MeleeWeaponData or requested_weapon.weapon_id != weapon_id:
+		return
+
+	if inventory.active_slot != slot_index:
+		inventory.active_slot = slot_index
+		inventory.active_slot_changed.emit(slot_index)
 
 	_server_melee()
 
