@@ -238,13 +238,28 @@ func _sync_health(new_health: int) -> void:
 	health_changed.emit(current_health, max_health)
 
 
-@rpc("any_peer", "unreliable")
+@rpc("any_peer", "call_remote", "unreliable")
 func sync_state(remote_position: Vector3, yaw: float, pitch: float) -> void:
-	if multiplayer.get_remote_sender_id() != get_multiplayer_authority():
-		return
-	if is_multiplayer_authority():
+	var sender_id: int = multiplayer.get_remote_sender_id()
+
+	if multiplayer.is_server():
+		# Only accept movement from the peer that owns this player.
+		if sender_id != get_multiplayer_authority():
+			return
+
+		_store_remote_snapshot(remote_position, yaw, pitch)
+		# Clients only send to the server; relay the validated state to everyone.
+		sync_state.rpc(remote_position, yaw, pitch)
 		return
 
+	# All client replicas receive movement updates from the server.
+	if sender_id != 1 or is_multiplayer_authority():
+		return
+
+	_store_remote_snapshot(remote_position, yaw, pitch)
+
+
+func _store_remote_snapshot(remote_position: Vector3, yaw: float, pitch: float) -> void:
 	var received_at: float = float(Time.get_ticks_usec()) / 1000000.0
 	remote_snapshots.append({
 		"time": received_at,
