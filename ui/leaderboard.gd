@@ -98,7 +98,7 @@ func _refresh(_player_id: int) -> void:
 		row.add_theme_constant_override("separation", 8)
 		rows_container.add_child(row)
 
-		_add_column(row, "Player %d" % player_id, 0.25, Color(0.92, 0.94, 0.97))
+		_add_column(row, GameManager.get_player_display_name(player_id), 0.25, Color(0.92, 0.94, 0.97))
 		_add_column(row, "$%d" % GameManager.get_money(player_id), 0.20, Color(0.55, 0.86, 0.58))
 		_add_column(
 			row,
