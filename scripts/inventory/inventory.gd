@@ -129,7 +129,6 @@ func _server_set_active_slot(slot_index: int) -> void:
 		slot_weapon_ids.append(str(weapon.weapon_id) if weapon != null else "")
 		slot_instance_ids.append(str(weapon.instance_id) if weapon != null else "")
 
-	_receive_inventory_state_from_server(active_slot, slot_weapon_ids, slot_instance_ids)
 	_receive_inventory_state_from_server.rpc(active_slot, slot_weapon_ids, slot_instance_ids)
 
 
