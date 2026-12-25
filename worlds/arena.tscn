@@ -15,6 +15,33 @@ size = Vector3(80, 1, 80)
 [sub_resource type="BoxShape3D" id="FloorShape"]
 size = Vector3(80, 1, 80)
 
+[sub_resource type="BoxMesh" id="DeskTopMesh"]
+size = Vector3(2.4, 0.12, 1.2)
+
+[sub_resource type="BoxMesh" id="DeskLegMesh"]
+size = Vector3(0.12, 0.75, 0.12)
+
+[sub_resource type="BoxMesh" id="MonitorMesh"]
+size = Vector3(1.25, 0.78, 0.09)
+
+[sub_resource type="BoxMesh" id="MonitorStandMesh"]
+size = Vector3(0.12, 0.35, 0.12)
+
+[sub_resource type="BoxMesh" id="MonitorBaseMesh"]
+size = Vector3(0.55, 0.06, 0.3)
+
+[sub_resource type="BoxMesh" id="KeyboardMesh"]
+size = Vector3(0.8, 0.04, 0.28)
+
+[sub_resource type="BoxShape3D" id="ComputerInteractionShape"]
+size = Vector3(1.8, 1.8, 1.6)
+
+[sub_resource type="StandardMaterial3D" id="MonitorScreenMaterial"]
+albedo_color = Color(0.025, 0.12, 0.16, 1)
+emission_enabled = true
+emission = Color(0.02, 0.45, 0.58, 1)
+emission_energy_multiplier = 1.2
+
 [node name="Arena" type="Node3D" unique_id=1720170582]
 script = ExtResource("2_arena")
 
@@ -35,3 +62,51 @@ mesh = SubResource("FloorMesh")
 shape = SubResource("FloorShape")
 
 [node name="DroppedWeapons" type="Node3D" parent="."]
+
+[node name="DeskComputer" type="Node3D" parent="."]
+position = Vector3(0, 0, -6)
+
+[node name="DeskTop" type="MeshInstance3D" parent="DeskComputer"]
+position = Vector3(0, 0.78, 0)
+mesh = SubResource("DeskTopMesh")
+
+[node name="LegFrontLeft" type="MeshInstance3D" parent="DeskComputer"]
+position = Vector3(-1.05, 0.375, 0.48)
+mesh = SubResource("DeskLegMesh")
+
+[node name="LegFrontRight" type="MeshInstance3D" parent="DeskComputer"]
+position = Vector3(1.05, 0.375, 0.48)
+mesh = SubResource("DeskLegMesh")
+
+[node name="LegBackLeft" type="MeshInstance3D" parent="DeskComputer"]
+position = Vector3(-1.05, 0.375, -0.48)
+mesh = SubResource("DeskLegMesh")
+
+[node name="LegBackRight" type="MeshInstance3D" parent="DeskComputer"]
+position = Vector3(1.05, 0.375, -0.48)
+mesh = SubResource("DeskLegMesh")
+
+[node name="Monitor" type="MeshInstance3D" parent="DeskComputer"]
+position = Vector3(0, 1.38, -0.32)
+mesh = SubResource("MonitorMesh")
+surface_material_override/0 = SubResource("MonitorScreenMaterial")
+
+[node name="MonitorStand" type="MeshInstance3D" parent="DeskComputer"]
+position = Vector3(0, 1.0, -0.32)
+mesh = SubResource("MonitorStandMesh")
+
+[node name="MonitorBase" type="MeshInstance3D" parent="DeskComputer"]
+position = Vector3(0, 0.86, -0.32)
+mesh = SubResource("MonitorBaseMesh")
+
+[node name="Keyboard" type="MeshInstance3D" parent="DeskComputer"]
+position = Vector3(0, 0.87, 0.28)
+mesh = SubResource("KeyboardMesh")
+
+[node name="ComputerInteractable" type="Area3D" parent="DeskComputer" groups=["computer_interactable"]]
+position = Vector3(0, 1.15, 0)
+collision_layer = 0
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="DeskComputer/ComputerInteractable"]
+shape = SubResource("ComputerInteractionShape")
