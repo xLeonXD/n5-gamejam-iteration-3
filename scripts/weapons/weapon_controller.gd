@@ -84,6 +84,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not is_multiplayer_authority() or player.is_dead:
 		return
 
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		var weapon: WeaponData = inventory.get_active_weapon()
+		if weapon is MeleeWeaponData and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+			_try_melee(weapon as MeleeWeaponData)
+		return
+
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R:
 		_start_reload()
 
@@ -94,8 +100,6 @@ func _try_fire() -> void:
 		return
 
 	if weapon is MeleeWeaponData:
-		if Input.is_mouse_button_just_pressed(MOUSE_BUTTON_LEFT):
-			_try_melee(weapon as MeleeWeaponData)
 		return
 
 	_ensure_ammo_entry(weapon)
