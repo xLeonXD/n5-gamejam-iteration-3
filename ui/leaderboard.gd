@@ -48,9 +48,10 @@ func _build_interface() -> void:
 	var header := HBoxContainer.new()
 	header.add_theme_constant_override("separation", 8)
 	content.add_child(header)
-	_add_column(header, "PLAYER", 0.30, Color(0.72, 0.76, 0.82), 16)
-	_add_column(header, "MONEY", 0.22, Color(0.72, 0.76, 0.82), 16)
-	_add_column(header, "ORANGE JUICE", 0.33, Color(0.72, 0.76, 0.82), 16)
+	_add_column(header, "PLAYER", 0.25, Color(0.72, 0.76, 0.82), 16)
+	_add_column(header, "MONEY", 0.20, Color(0.72, 0.76, 0.82), 16)
+	_add_column(header, "ORANGE JUICE", 0.35, Color(0.72, 0.76, 0.82), 16)
+	_add_column(header, "KILLS", 0.15, Color(0.72, 0.76, 0.82), 16)
 
 	var separator := HSeparator.new()
 	content.add_child(separator)
@@ -97,14 +98,15 @@ func _refresh(_player_id: int) -> void:
 		row.add_theme_constant_override("separation", 8)
 		rows_container.add_child(row)
 
-		_add_column(row, "Player %d" % player_id, 0.30, Color(0.92, 0.94, 0.97))
-		_add_column(row, "$%d" % GameManager.get_money(player_id), 0.22, Color(0.55, 0.86, 0.58))
+		_add_column(row, "Player %d" % player_id, 0.25, Color(0.92, 0.94, 0.97))
+		_add_column(row, "$%d" % GameManager.get_money(player_id), 0.20, Color(0.55, 0.86, 0.58))
 		_add_column(
 			row,
 			"%d / %d" % [
 				GameManager.get_orange_juice(player_id),
 				GameManager.get_orange_juice_limit(player_id)
 			],
-			0.33,
+			0.35,
 			Color(1.0, 0.68, 0.3)
 		)
+		_add_column(row, "%d" % GameManager.get_kills(player_id), 0.15, Color(1.0, 0.55, 0.2))
