@@ -44,6 +44,31 @@ func spawn_player(peer_id: int) -> void:
 	else:
 		player.global_position = Vector3(float(get_child_count() - 1) * SPAWN_DISTANCE, 1.0, 0.0)
 
+	# A joining client requests snapshots only after its player nodes exist.
+	if not multiplayer.is_server() and peer_id == multiplayer.get_unique_id():
+		call_deferred("_request_existing_player_states")
+
+
+func _request_existing_player_states() -> void:
+	if not multiplayer.is_server():
+		_request_existing_player_states_from_server.rpc_id(1)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _request_existing_player_states_from_server() -> void:
+	if not multiplayer.is_server():
+		return
+
+	var joining_peer_id: int = multiplayer.get_remote_sender_id()
+	if joining_peer_id <= 1:
+		return
+
+	for child in get_children():
+		var player: PlayerController = child as PlayerController
+		if player == null:
+			continue
+		player.inventory.send_state_to_peer(joining_peer_id)
+
 
 func _spawn_sandbox_weapons() -> void:
 	var player: PlayerController = get_node_or_null("1") as PlayerController
