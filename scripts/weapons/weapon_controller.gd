@@ -31,12 +31,16 @@ var server_next_melee_time: float = 0.0
 var weapon_recoil_offset: float = 0.0
 var base_holder_position: Vector3
 var base_holder_rotation: Vector3
+var base_world_holder_position: Vector3
+var base_world_holder_rotation: Vector3
 var melee_swing_tween: Tween
 
 
 func _ready() -> void:
 	base_holder_position = weapon_holder.position
 	base_holder_rotation = weapon_holder.rotation
+	base_world_holder_position = player.world_weapon_holder.position
+	base_world_holder_rotation = player.world_weapon_holder.rotation
 
 	# Allocate one tracer and reuse it for every shot.
 	tracer_mesh = ImmediateMesh.new()
@@ -431,6 +435,8 @@ func _on_active_slot_changed(_slot_index: int) -> void:
 		melee_swing_tween.kill()
 	weapon_holder.position = base_holder_position
 	weapon_holder.rotation = base_holder_rotation
+	player.world_weapon_holder.position = base_world_holder_position
+	player.world_weapon_holder.rotation = base_world_holder_rotation
 	is_reloading = false
 	reload_time_left = 0.0
 	fire_cooldown = 0.0
