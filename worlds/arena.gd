@@ -42,10 +42,7 @@ func spawn_player(peer_id: int) -> void:
 	if multiplayer.is_server():
 		GameManager.register_player(peer_id)
 
-	if NetworkManager.sandbox_mode:
-		player.global_position = Vector3(0.0, 1.0, 2.5)
-	else:
-		player.global_position = Vector3(float(get_child_count() - 1) * SPAWN_DISTANCE, 1.0, 0.0)
+	player.global_position = get_player_spawn_position(peer_id)
 
 	# A joining client requests snapshots only after its player nodes exist.
 	if not multiplayer.is_server() and peer_id == multiplayer.get_unique_id():
@@ -71,6 +68,17 @@ func _request_existing_player_states_from_server() -> void:
 		if player == null:
 			continue
 		player.inventory.send_state_to_peer(joining_peer_id)
+
+
+func get_player_spawn_position(peer_id: int) -> Vector3:
+	if NetworkManager.sandbox_mode:
+		return Vector3(0.0, 1.0, 2.5)
+
+	var player_ids: Array[int] = GameManager.get_player_ids()
+	var spawn_index: int = player_ids.find(peer_id)
+	if spawn_index < 0:
+		spawn_index = maxi(player_ids.size() - 1, 0)
+	return Vector3(float(spawn_index) * SPAWN_DISTANCE, 1.0, 0.0)
 
 
 func _spawn_sandbox_weapons() -> void:
