@@ -325,7 +325,7 @@ func _on_computer_resources_changed(player_id: int) -> void:
 
 func _request_sell_juice() -> void:
 	if multiplayer.is_server():
-		GameManager.sell_orange_juice(get_multiplayer_authority())
+		_server_sell_juice(get_multiplayer_authority())
 	else:
 		request_sell_juice.rpc_id(1)
 
@@ -335,9 +335,15 @@ func request_sell_juice() -> void:
 	if not multiplayer.is_server():
 		return
 	var sender_id: int = multiplayer.get_remote_sender_id()
-	if sender_id != get_multiplayer_authority() or not _is_near_computer():
+	if sender_id != get_multiplayer_authority():
 		return
-	GameManager.sell_orange_juice(sender_id)
+	_server_sell_juice(sender_id)
+
+
+func _server_sell_juice(player_id: int) -> void:
+	if not multiplayer.is_server() or is_dead or not _is_near_computer():
+		return
+	GameManager.sell_orange_juice(player_id)
 
 
 func _request_weapon_purchase(weapon_id: StringName) -> void:
@@ -358,7 +364,7 @@ func request_weapon_purchase(weapon_id: StringName) -> void:
 
 
 func _server_buy_weapon(player_id: int, weapon_id: StringName) -> void:
-	if not multiplayer.is_server() or is_dead:
+	if not multiplayer.is_server() or is_dead or not _is_near_computer():
 		return
 
 	var price: int = -1
