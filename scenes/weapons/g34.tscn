@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://lpltau346lnf"]
 
-[ext_resource type="PackedScene" uid="uid://cxywcjodi6x5t" path="res://assets/low-poly_g34_gen6.glb" id="1_g34_model"]
+[ext_resource type="PackedScene" uid="uid://cbpcn7bqpruct" path="res://assets/handgun_g34_gen6-edited.glb" id="1_g34_model"]
 
 [node name="G34" type="Node3D" unique_id=1070131041]
 
