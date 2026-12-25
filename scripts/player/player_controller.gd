@@ -43,16 +43,30 @@ var computer_juice_label: Label
 var sell_juice_button: Button
 var shop_status_label: Label
 var shop_buttons: Dictionary = {}
+var upgrade_buttons: Dictionary = {}
 
 const SHOP_WEAPONS: Array[Dictionary] = [
-	{"id": &"g34", "name": "G34", "category": "Handgun", "price": 120},
-	{"id": &"pistollo_77", "name": "Pistollo 77", "category": "Assault rifle", "price": 180},
-	{"id": &"franchi_spas_12", "name": "Franchi SPAS-12", "category": "Shotgun", "price": 250},
-	{"id": &"ks_23", "name": "KS-23", "category": "Shotgun", "price": 300},
-	{"id": &"sniper_hera_h6", "name": "Hera H6 Sniper", "category": "Sniper rifle", "price": 400},
-	{"id": &"melee_knife", "name": "Knife", "category": "Melee", "price": 60},
-	{"id": &"melee_karambit", "name": "Karambit", "category": "Melee", "price": 90},
-	{"id": &"melee_hatchet", "name": "Hatchet", "category": "Melee", "price": 120}
+	{"id": &"g34", "name": "Handgun", "category": "G34", "price": 20},
+	{"id": &"melee_knife", "name": "Knife", "category": "Melee", "price": 5},
+	{"id": &"melee_karambit", "name": "Karambit", "category": "Melee", "price": 30},
+	{"id": &"melee_hatchet", "name": "Hatchet", "category": "Melee", "price": 30},
+	{"id": &"pistollo_77", "name": "Pistollo", "category": "Assault rifle", "price": 85},
+	{"id": &"franchi_spas_12", "name": "SPAS-12", "category": "Shotgun", "price": 60},
+	{"id": &"ks_23", "name": "KS-23", "category": "Shotgun", "price": 110},
+	{"id": &"sniper_hera_h6", "name": "Sniper", "category": "Sniper rifle", "price": 100}
+]
+
+
+const SHOP_UPGRADES: Array[Dictionary] = [
+	{"id": &"health_50", "name": "+50 Maximum HP", "description": "Adds 50 to maximum and current HP.", "price": 30, "type": &"health", "value": 50},
+	{"id": &"juice_capacity_100", "name": "+100 Orange Juice Capacity", "description": "Adds 100 to your orange juice capacity.", "price": 20, "type": &"juice_capacity", "value": 100},
+	{"id": &"health_25_a", "name": "+25 Maximum HP", "description": "Adds 25 to maximum and current HP.", "price": 200, "type": &"health", "value": 25},
+	{"id": &"juice_capacity_200", "name": "+200 Orange Juice Capacity", "description": "Adds 200 to your orange juice capacity.", "price": 60, "type": &"juice_capacity", "value": 200},
+	{"id": &"health_25_b", "name": "+25 Maximum HP", "description": "Adds 25 to maximum and current HP.", "price": 400, "type": &"health", "value": 25},
+	{"id": &"juice_capacity_300", "name": "+300 Orange Juice Capacity", "description": "Adds 300 to your orange juice capacity.", "price": 200, "type": &"juice_capacity", "value": 300},
+	{"id": &"juice_sell_2", "name": "Orange Juice Sale: $2 / 10", "description": "Sell each 10 orange juice for $2.", "price": 60, "type": &"sell_rate", "value": 2},
+	{"id": &"juice_sell_5", "name": "Orange Juice Sale: $5 / 10", "description": "Sell each 10 orange juice for $5.", "price": 130, "type": &"sell_rate", "value": 5},
+	{"id": &"juice_sell_8", "name": "Orange Juice Sale: $8 / 10", "description": "Sell each 10 orange juice for $8.", "price": 200, "type": &"sell_rate", "value": 8}
 ]
 
 
@@ -227,12 +241,12 @@ func _build_computer_screen() -> void:
 	tabs.add_child(sell_tab)
 
 	var sell_description := Label.new()
-	sell_description.text = "Sell orange juice in batches of 10. Each batch pays $1."
+	sell_description.text = "Sell orange juice in batches of 10. Current payout: $%d per batch." % GameManager.get_orange_juice_sell_rate(get_multiplayer_authority())
 	sell_description.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sell_tab.add_child(sell_description)
 
 	sell_juice_button = Button.new()
-	sell_juice_button.text = "SELL 10 ORANGE JUICE  —  $1"
+	sell_juice_button.text = "SELL 10 ORANGE JUICE  —  $%d" % GameManager.get_orange_juice_sell_rate(get_multiplayer_authority())
 	sell_juice_button.custom_minimum_size = Vector2(280.0, 52.0)
 	sell_juice_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	sell_juice_button.pressed.connect(_request_sell_juice)
@@ -288,9 +302,45 @@ func _build_computer_screen() -> void:
 	shop_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	shop_tab.add_child(shop_status_label)
 
-	var upgrades_tab := Control.new()
+	var upgrades_tab := VBoxContainer.new()
 	upgrades_tab.name = "Upgrades"
+	upgrades_tab.add_theme_constant_override("separation", 6)
 	tabs.add_child(upgrades_tab)
+
+	var upgrade_scroll := ScrollContainer.new()
+	upgrade_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	upgrades_tab.add_child(upgrade_scroll)
+
+	var upgrade_list := VBoxContainer.new()
+	upgrade_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	upgrade_list.add_theme_constant_override("separation", 8)
+	upgrade_scroll.add_child(upgrade_list)
+
+	for upgrade_info: Dictionary in SHOP_UPGRADES:
+		var upgrade_entry := HBoxContainer.new()
+		upgrade_entry.custom_minimum_size = Vector2(0.0, 52.0)
+		upgrade_list.add_child(upgrade_entry)
+
+		var upgrade_details := VBoxContainer.new()
+		upgrade_details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		upgrade_entry.add_child(upgrade_details)
+
+		var upgrade_name := Label.new()
+		upgrade_name.text = str(upgrade_info["name"])
+		upgrade_name.add_theme_font_size_override("font_size", 16)
+		upgrade_details.add_child(upgrade_name)
+
+		var upgrade_description := Label.new()
+		upgrade_description.text = "%s  •  $%d" % [str(upgrade_info["description"]), int(upgrade_info["price"])]
+		upgrade_description.add_theme_font_size_override("font_size", 12)
+		upgrade_details.add_child(upgrade_description)
+
+		var upgrade_button := Button.new()
+		upgrade_button.text = "BUY"
+		upgrade_button.custom_minimum_size = Vector2(100.0, 38.0)
+		upgrade_button.pressed.connect(_request_upgrade_purchase.bind(StringName(upgrade_info["id"])))
+		upgrade_entry.add_child(upgrade_button)
+		upgrade_buttons[StringName(upgrade_info["id"])] = upgrade_button
 
 	var close_button := Button.new()
 	close_button.text = "CLOSE"
@@ -310,12 +360,20 @@ func _refresh_computer_ui() -> void:
 		GameManager.get_orange_juice(player_id),
 		GameManager.get_orange_juice_limit(player_id)
 	]
+	sell_juice_button.text = "SELL 10 ORANGE JUICE  —  $%d" % GameManager.get_orange_juice_sell_rate(player_id)
 	sell_juice_button.disabled = GameManager.get_orange_juice(player_id) < 10
 
 	for weapon_info: Dictionary in SHOP_WEAPONS:
 		var weapon_id: StringName = StringName(weapon_info["id"])
 		var buy_button: Button = shop_buttons[weapon_id]
 		buy_button.disabled = GameManager.get_money(player_id) < int(weapon_info["price"])
+
+	for upgrade_info: Dictionary in SHOP_UPGRADES:
+		var upgrade_id: StringName = StringName(upgrade_info["id"])
+		var upgrade_button: Button = upgrade_buttons[upgrade_id]
+		var already_owned: bool = GameManager.has_upgrade(player_id, upgrade_id)
+		upgrade_button.disabled = already_owned or GameManager.get_money(player_id) < int(upgrade_info["price"])
+		upgrade_button.text = "OWNED" if already_owned else "BUY"
 
 
 func _on_computer_resources_changed(player_id: int) -> void:
@@ -386,6 +444,54 @@ func _server_buy_weapon(player_id: int, weapon_id: StringName) -> void:
 		return
 
 	arena.call("spawn_shop_weapon", weapon_id, instance_id)
+
+
+func _request_upgrade_purchase(upgrade_id: StringName) -> void:
+	if multiplayer.is_server():
+		_server_buy_upgrade(get_multiplayer_authority(), upgrade_id)
+	else:
+		request_upgrade_purchase.rpc_id(1, upgrade_id)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func request_upgrade_purchase(upgrade_id: StringName) -> void:
+	if not multiplayer.is_server():
+		return
+	var sender_id: int = multiplayer.get_remote_sender_id()
+	if sender_id != get_multiplayer_authority() or not _is_near_computer():
+		return
+	_server_buy_upgrade(sender_id, upgrade_id)
+
+
+func _server_buy_upgrade(player_id: int, upgrade_id: StringName) -> void:
+	if not multiplayer.is_server() or is_dead or not _is_near_computer():
+		return
+
+	for upgrade_info: Dictionary in SHOP_UPGRADES:
+		if StringName(upgrade_info["id"]) != upgrade_id:
+			continue
+
+		var price: int = int(upgrade_info["price"])
+		var effect_type: StringName = StringName(upgrade_info["type"])
+		var effect_value: int = int(upgrade_info["value"])
+		if not GameManager.purchase_upgrade(player_id, upgrade_id, price, effect_type, effect_value):
+			return
+
+		if effect_type == &"health":
+			max_health += effect_value
+			current_health += effect_value
+			_sync_max_health.rpc(max_health, current_health)
+			_update_health_hud()
+			health_changed.emit(current_health, max_health)
+		return
+
+
+@rpc("authority", "call_remote", "reliable")
+func _sync_max_health(new_max_health: int, new_current_health: int) -> void:
+	max_health = new_max_health
+	current_health = new_current_health
+	_update_health_hud()
+	health_changed.emit(current_health, max_health)
 
 
 func _is_near_computer() -> bool:
