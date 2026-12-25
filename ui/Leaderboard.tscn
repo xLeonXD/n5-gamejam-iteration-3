@@ -5,38 +5,6 @@
 [node name="Leaderboard" type="Control" unique_id=827217135]
 layout_mode = 3
 anchors_preset = 0
+offset_right = 430.0
+offset_bottom = 240.0
 script = ExtResource("1_xhk8u")
-
-[node name="player_panel_1" type="Panel" parent="." unique_id=588366973]
-layout_mode = 0
-offset_right = 228.0
-offset_bottom = 40.0
-
-[node name="money" type="Label" parent="player_panel_1" unique_id=1750859061]
-layout_mode = 0
-offset_right = 40.0
-offset_bottom = 23.0
-
-[node name="orange_juice" type="Label" parent="player_panel_1" unique_id=1172468056]
-layout_mode = 0
-offset_top = 17.0
-offset_right = 40.0
-offset_bottom = 40.0
-
-[node name="player_panel_2" type="Panel" parent="." unique_id=1955103562]
-layout_mode = 0
-offset_top = 40.0
-offset_right = 228.0
-offset_bottom = 80.0
-
-[node name="money" type="Label" parent="player_panel_2" unique_id=499774197]
-layout_mode = 0
-offset_top = 2.0
-offset_right = 40.0
-offset_bottom = 25.0
-
-[node name="orange_juice" type="Label" parent="player_panel_2" unique_id=784241440]
-layout_mode = 0
-offset_top = 18.0
-offset_right = 40.0
-offset_bottom = 41.0
