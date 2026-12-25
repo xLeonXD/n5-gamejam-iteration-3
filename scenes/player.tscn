@@ -47,6 +47,7 @@ range = 80.0
 recoil = 0.8
 spread_degrees = 0.5
 
+
 [node name="Player" type="CharacterBody3D" unique_id=476456942]
 script = ExtResource("1_player")
 
@@ -72,8 +73,9 @@ transform = Transform3D(0.06825939, 0.031230405, 0.9971787, -0.14595431, 0.98906
 
 [node name="Inventory" type="Node" parent="." unique_id=1834952608]
 script = ExtResource("2_inventory")
-initial_weapon = SubResource("G34WeaponData")
-secondary_weapon = SubResource("PistolloWeaponData")
+initial_weapon = ExtResource("9_melee_knife")
+secondary_weapon = ExtResource("10_melee_karambit")
+tertiary_weapon = ExtResource("11_melee_hatchet")
 melee_knife = ExtResource("9_melee_knife")
 melee_karambit = ExtResource("10_melee_karambit")
 melee_hatchet = ExtResource("11_melee_hatchet")
