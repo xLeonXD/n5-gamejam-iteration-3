@@ -41,6 +41,7 @@ var computer_screen: Control
 var computer_money_label: Label
 var computer_juice_label: Label
 var sell_juice_button: Button
+var sell_description_label: Label
 var shop_status_label: Label
 var shop_buttons: Dictionary = {}
 var upgrade_buttons: Dictionary = {}
@@ -240,10 +241,10 @@ func _build_computer_screen() -> void:
 	sell_tab.add_theme_constant_override("separation", 16)
 	tabs.add_child(sell_tab)
 
-	var sell_description := Label.new()
-	sell_description.text = "Sell orange juice in batches of 10. Current payout: $%d per batch." % GameManager.get_orange_juice_sell_rate(get_multiplayer_authority())
-	sell_description.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sell_tab.add_child(sell_description)
+	sell_description_label = Label.new()
+	sell_description_label.text = "Sell orange juice in batches of 10. Current payout: $%d per batch." % GameManager.get_orange_juice_sell_rate(get_multiplayer_authority())
+	sell_description_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sell_tab.add_child(sell_description_label)
 
 	sell_juice_button = Button.new()
 	sell_juice_button.text = "SELL 10 ORANGE JUICE  —  $%d" % GameManager.get_orange_juice_sell_rate(get_multiplayer_authority())
@@ -360,6 +361,7 @@ func _refresh_computer_ui() -> void:
 		GameManager.get_orange_juice(player_id),
 		GameManager.get_orange_juice_limit(player_id)
 	]
+	sell_description_label.text = "Sell orange juice in batches of 10. Current payout: $%d per batch." % GameManager.get_orange_juice_sell_rate(player_id)
 	sell_juice_button.text = "SELL 10 ORANGE JUICE  —  $%d" % GameManager.get_orange_juice_sell_rate(player_id)
 	sell_juice_button.disabled = GameManager.get_orange_juice(player_id) < 10
 
@@ -486,8 +488,10 @@ func _server_buy_upgrade(player_id: int, upgrade_id: StringName) -> void:
 		return
 
 
-@rpc("authority", "call_remote", "reliable")
+@rpc("any_peer", "call_remote", "reliable")
 func _sync_max_health(new_max_health: int, new_current_health: int) -> void:
+	if multiplayer.get_remote_sender_id() != 1:
+		return
 	max_health = new_max_health
 	current_health = new_current_health
 	_update_health_hud()
