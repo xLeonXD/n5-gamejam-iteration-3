@@ -7,6 +7,8 @@
 [ext_resource type="Script" path="res://scripts/weapons/shotgun.gd" id="12_shotgun"]
 [ext_resource type="PackedScene" path="res://scenes/weapons/franchi_spas_12.tscn" id="13_franchi"]
 [ext_resource type="PackedScene" path="res://scenes/weapons/ks_23.tscn" id="14_ks23"]
+[ext_resource type="Script" uid="uid://c5i1k00ltj2wx" path="res://scripts/weapons/sniper_rifle.gd" id="15_sniper"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/sniper_hera_h6.tscn" id="16_sniper_scene"]
 [ext_resource type="Script" uid="uid://cgh1qgpun7xbc" path="res://scripts/weapons/weapon_controller.gd" id="6_weapon_controller"]
 [ext_resource type="Script" uid="uid://biiaa5oj15cxc" path="res://scripts/weapons/handgun.gd" id="7_handgun"]
 [ext_resource type="Script" uid="uid://c5wf11ibc6irl" path="res://scripts/weapons/assault_rifle.gd" id="8_assault_rifle"]
@@ -80,6 +82,20 @@ recoil = 2.5
 spread_degrees = 6.0
 pellet_count = 10
 
+[sub_resource type="Resource" id="SniperHeraH6WeaponData"]
+script = ExtResource("15_sniper")
+weapon_id = &"sniper_hera_h6"
+display_name = "Hera H6 Sniper"
+weapon_scene = ExtResource("16_sniper_scene")
+damage = 45.0
+shooting_cooldown = 1.2
+magazine_size = 4
+starting_reserve_ammo = 8
+reload_time = 2.8
+range = 200.0
+recoil = 4.0
+spread_degrees = 0.0
+
 [node name="Player" type="CharacterBody3D" unique_id=476456942]
 script = ExtResource("1_player")
 
@@ -115,6 +131,7 @@ g34_weapon = SubResource("G34WeaponData")
 pistollo_77_weapon = SubResource("PistolloWeaponData")
 shotgun_franchi_weapon = SubResource("FranchiSPAS12WeaponData")
 shotgun_ks23_weapon = SubResource("KS23WeaponData")
+sniper_hera_h6_weapon = SubResource("SniperHeraH6WeaponData")
 
 [node name="WeaponController" type="Node" parent="." unique_id=1834952609]
 script = ExtResource("6_weapon_controller")
