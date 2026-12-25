@@ -11,6 +11,12 @@ func _ready() -> void:
 	_refresh(-1)
 
 
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_TAB:
+		visible = not visible
+		get_viewport().set_input_as_handled()
+
+
 func _build_interface() -> void:
 	var panel := PanelContainer.new()
 	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
