@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://o4rfin1fckk6"]
+
+[ext_resource type="PackedScene" uid="uid://cx0mgwt1vj0o0" path="res://assets/shotgun_franchi_spas_12-edited.glb" id="1_model"]
+
+[node name="FranchiSPAS12" type="Node3D" unique_id=323316473]
+
+[node name="Model" parent="." unique_id=1696601001 instance=ExtResource("1_model")]
+transform = Transform3D(1.7, 0, 0, 0, 1.7, 0, 0, 0, 1.7, 0.47359306, 0, 0)

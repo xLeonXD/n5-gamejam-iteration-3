@@ -1,14 +1,13 @@
-[gd_resource type="Resource" script_class="MeleeWeaponData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="MeleeWeaponData" format=3 uid="uid://cj8coavtjbmpv"]
 
-[ext_resource type="Script" path="res://scripts/weapons/melee.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://scenes/weapons/melee_hatchet.tscn" id="2_scene"]
+[ext_resource type="Script" uid="uid://sjcus1cgathu" path="res://scripts/weapons/melee.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://csw2gxd6748k8" path="res://scenes/weapons/melee_hatchet.tscn" id="2_scene"]
 
 [resource]
 script = ExtResource("1_script")
+melee_range = 3.0
 weapon_id = &"melee_hatchet"
 display_name = "Hatchet"
 weapon_scene = ExtResource("2_scene")
 damage = 20.0
-shooting_cooldown = 0.70
-melee_range = 3.0
-hit_angle_degrees = 100.0
+shooting_cooldown = 0.7

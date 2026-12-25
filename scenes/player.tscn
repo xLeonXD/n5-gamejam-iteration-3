@@ -4,6 +4,9 @@
 [ext_resource type="Script" uid="uid://celbltn3cxw6n" path="res://scripts/inventory/inventory.gd" id="2_inventory"]
 [ext_resource type="PackedScene" uid="uid://lpltau346lnf" path="res://scenes/weapons/g34.tscn" id="4_g34"]
 [ext_resource type="PackedScene" uid="uid://c71iey2fln6sa" path="res://scenes/weapons/pistollo_77.tscn" id="5_pistol"]
+[ext_resource type="Script" path="res://scripts/weapons/shotgun.gd" id="12_shotgun"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/franchi_spas_12.tscn" id="13_franchi"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/ks_23.tscn" id="14_ks23"]
 [ext_resource type="Script" uid="uid://cgh1qgpun7xbc" path="res://scripts/weapons/weapon_controller.gd" id="6_weapon_controller"]
 [ext_resource type="Script" uid="uid://biiaa5oj15cxc" path="res://scripts/weapons/handgun.gd" id="7_handgun"]
 [ext_resource type="Script" uid="uid://c5wf11ibc6irl" path="res://scripts/weapons/assault_rifle.gd" id="8_assault_rifle"]
@@ -47,6 +50,35 @@ range = 80.0
 recoil = 0.8
 spread_degrees = 0.5
 
+[sub_resource type="Resource" id="FranchiSPAS12WeaponData"]
+script = ExtResource("12_shotgun")
+weapon_id = &"franchi_spas_12"
+display_name = "Franchi SPAS-12"
+weapon_scene = ExtResource("13_franchi")
+damage = 2.0
+shooting_cooldown = 0.65
+magazine_size = 6
+starting_reserve_ammo = 18
+reload_time = 2.0
+range = 45.0
+recoil = 2.2
+spread_degrees = 12.0
+pellet_count = 12
+
+[sub_resource type="Resource" id="KS23WeaponData"]
+script = ExtResource("12_shotgun")
+weapon_id = &"ks_23"
+display_name = "KS-23"
+weapon_scene = ExtResource("14_ks23")
+damage = 4.0
+shooting_cooldown = 0.85
+magazine_size = 4
+starting_reserve_ammo = 12
+reload_time = 2.2
+range = 50.0
+recoil = 2.5
+spread_degrees = 6.0
+pellet_count = 10
 
 [node name="Player" type="CharacterBody3D" unique_id=476456942]
 script = ExtResource("1_player")
@@ -73,14 +105,16 @@ transform = Transform3D(0.06825939, 0.031230405, 0.9971787, -0.14595431, 0.98906
 
 [node name="Inventory" type="Node" parent="." unique_id=1834952608]
 script = ExtResource("2_inventory")
-initial_weapon = ExtResource("9_melee_knife")
-secondary_weapon = ExtResource("10_melee_karambit")
+initial_weapon = SubResource("FranchiSPAS12WeaponData")
+secondary_weapon = SubResource("KS23WeaponData")
 tertiary_weapon = ExtResource("11_melee_hatchet")
 melee_knife = ExtResource("9_melee_knife")
 melee_karambit = ExtResource("10_melee_karambit")
 melee_hatchet = ExtResource("11_melee_hatchet")
 g34_weapon = SubResource("G34WeaponData")
 pistollo_77_weapon = SubResource("PistolloWeaponData")
+shotgun_franchi_weapon = SubResource("FranchiSPAS12WeaponData")
+shotgun_ks23_weapon = SubResource("KS23WeaponData")
 
 [node name="WeaponController" type="Node" parent="." unique_id=1834952609]
 script = ExtResource("6_weapon_controller")

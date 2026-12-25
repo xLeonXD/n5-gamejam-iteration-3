@@ -1,6 +1,8 @@
 extends Node
 class_name PlayerWeaponController
 
+const SHOTGUN_WEAPON_SCRIPT: Script = preload("res://scripts/weapons/shotgun.gd")
+
 signal ammo_changed(current_magazine: int, reserve_ammo: int, reloading: bool)
 signal shot_fired(weapon: WeaponData)
 signal melee_swing_started(weapon: MeleeWeaponData)
@@ -276,6 +278,10 @@ func _server_fire() -> void:
 		return
 	server_next_shot_time = now + maxf(weapon.shooting_cooldown, 0.01)
 
+	if weapon.get_script() == SHOTGUN_WEAPON_SCRIPT:
+		_server_fire_shotgun(weapon)
+		return
+
 	var origin: Vector3 = camera.global_position
 	var spread: float = deg_to_rad(weapon.spread_degrees)
 	var local_direction := Vector3(
@@ -302,6 +308,50 @@ func _server_fire() -> void:
 			hit_player.apply_damage(weapon.damage)
 
 	_show_tracer.rpc(origin, hit_position, weapon.tracer_color)
+
+
+func _server_fire_shotgun(weapon: WeaponData) -> void:
+	var origin: Vector3 = camera.global_position
+	var spread: float = deg_to_rad(weapon.spread_degrees)
+	var hit_positions := PackedVector3Array()
+
+	var pellet_count: int = int(weapon.get("pellet_count"))
+	for _pellet_index in range(pellet_count):
+		var local_direction := Vector3(
+			randf_range(-spread, spread),
+			randf_range(-spread, spread),
+			-1.0
+		).normalized()
+		var direction: Vector3 = (camera.global_basis * local_direction).normalized()
+		var destination: Vector3 = origin + direction * weapon.range
+		var query := PhysicsRayQueryParameters3D.create(origin, destination)
+		query.exclude = [player.get_rid()]
+
+		var hit: Dictionary = player.get_world_3d().direct_space_state.intersect_ray(query)
+		var hit_position: Vector3 = destination
+		if not hit.is_empty():
+			hit_position = hit["position"]
+			var hit_player: PlayerController = hit["collider"] as PlayerController
+			if hit_player != null:
+				hit_player.apply_damage(weapon.damage)
+		hit_positions.append(hit_position)
+
+	_show_shotgun_tracers.rpc(origin, hit_positions, weapon.tracer_color)
+
+
+@rpc("any_peer", "call_local", "unreliable")
+func _show_shotgun_tracers(origin: Vector3, destinations: PackedVector3Array, color: Color) -> void:
+	tracer_material.albedo_color = color
+	tracer_mesh.clear_surfaces()
+	tracer_mesh.surface_begin(Mesh.PRIMITIVE_LINES, tracer_material)
+	for destination in destinations:
+		tracer_mesh.surface_add_vertex(Vector3.ZERO)
+		tracer_mesh.surface_add_vertex(destination - origin)
+	tracer_mesh.surface_end()
+
+	tracer_instance.global_position = origin
+	tracer_instance.visible = true
+	tracer_time_left = tracer_lifetime
 
 
 @rpc("any_peer", "call_local", "unreliable")
@@ -410,9 +460,13 @@ func _apply_crosshair(weapon: WeaponData) -> void:
 	crosshair.visible = true
 	crosshair.text = weapon.crosshair_text
 	crosshair.add_theme_font_size_override("font_size", weapon.crosshair_font_size)
-	crosshair.offset_left = -float(weapon.crosshair_font_size)
+	var crosshair_half_width: float = maxf(
+		float(weapon.crosshair_font_size),
+		float(weapon.crosshair_text.length()) * float(weapon.crosshair_font_size) * 0.275
+	)
+	crosshair.offset_left = -crosshair_half_width
 	crosshair.offset_top = -float(weapon.crosshair_font_size)
-	crosshair.offset_right = float(weapon.crosshair_font_size)
+	crosshair.offset_right = crosshair_half_width
 	crosshair.offset_bottom = float(weapon.crosshair_font_size)
 	crosshair.modulate = weapon.crosshair_color
 

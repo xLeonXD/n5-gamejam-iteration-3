@@ -14,6 +14,8 @@ const SLOT_COUNT: int = 4
 @export var melee_hatchet: WeaponData
 @export var g34_weapon: WeaponData
 @export var pistollo_77_weapon: WeaponData
+@export var shotgun_franchi_weapon: WeaponData
+@export var shotgun_ks23_weapon: WeaponData
 @export_node_path("Node3D") var weapon_holder_path: NodePath = NodePath("../Head/Camera3D/WeaponHolder")
 @export_node_path("Node3D") var world_weapon_holder_path: NodePath = NodePath("../Head/WorldWeaponHolder")
 
@@ -196,6 +198,10 @@ func get_weapon_data(weapon_id: StringName) -> WeaponData:
 		return g34_weapon
 	if pistollo_77_weapon != null and pistollo_77_weapon.weapon_id == weapon_id:
 		return pistollo_77_weapon
+	if shotgun_franchi_weapon != null and shotgun_franchi_weapon.weapon_id == weapon_id:
+		return shotgun_franchi_weapon
+	if shotgun_ks23_weapon != null and shotgun_ks23_weapon.weapon_id == weapon_id:
+		return shotgun_ks23_weapon
 
 	for weapon in slots:
 		if weapon != null and weapon.weapon_id == weapon_id:
@@ -221,6 +227,24 @@ func confirm_drop(slot_index: int) -> void:
 		return
 
 	remove_weapon(slot_index)
+
+
+func send_state_to_peer(peer_id: int) -> void:
+	if not multiplayer.is_server() or peer_id <= 1:
+		return
+
+	var slot_weapon_ids := PackedStringArray()
+	var slot_instance_ids := PackedStringArray()
+	for weapon in slots:
+		slot_weapon_ids.append(str(weapon.weapon_id) if weapon != null else "")
+		slot_instance_ids.append(str(weapon.instance_id) if weapon != null else "")
+
+	_receive_inventory_state_from_server.rpc_id(
+		peer_id,
+		active_slot,
+		slot_weapon_ids,
+		slot_instance_ids
+	)
 
 
 func _broadcast_inventory_state() -> void:
