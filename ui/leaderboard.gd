@@ -42,15 +42,15 @@ func _build_interface() -> void:
 	var title := Label.new()
 	title.text = "SERVER LEADERBOARD"
 	title.add_theme_color_override("font_color", Color(1.0, 0.55, 0.2))
-	title.add_theme_font_size_override("font_size", 17)
+	title.add_theme_font_size_override("font_size", 24)
 	content.add_child(title)
 
 	var header := HBoxContainer.new()
 	header.add_theme_constant_override("separation", 8)
 	content.add_child(header)
-	_add_column(header, "PLAYER", 0.30, Color(0.72, 0.76, 0.82))
-	_add_column(header, "MONEY", 0.22, Color(0.72, 0.76, 0.82))
-	_add_column(header, "ORANGE JUICE", 0.33, Color(0.72, 0.76, 0.82))
+	_add_column(header, "PLAYER", 0.30, Color(0.72, 0.76, 0.82), 16)
+	_add_column(header, "MONEY", 0.22, Color(0.72, 0.76, 0.82), 16)
+	_add_column(header, "ORANGE JUICE", 0.33, Color(0.72, 0.76, 0.82), 16)
 
 	var separator := HSeparator.new()
 	content.add_child(separator)
@@ -60,13 +60,19 @@ func _build_interface() -> void:
 	content.add_child(rows_container)
 
 
-func _add_column(parent: HBoxContainer, text_value: String, width_ratio: float, color: Color) -> void:
+func _add_column(
+	parent: HBoxContainer,
+	text_value: String,
+	width_ratio: float,
+	color: Color,
+	font_size: int = 16
+) -> void:
 	var label := Label.new()
 	label.text = text_value
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	label.custom_minimum_size.x = PANEL_WIDTH * width_ratio
 	label.add_theme_color_override("font_color", color)
-	label.add_theme_font_size_override("font_size", 11)
+	label.add_theme_font_size_override("font_size", font_size)
 	parent.add_child(label)
 
 
@@ -82,6 +88,7 @@ func _refresh(_player_id: int) -> void:
 		var empty_label := Label.new()
 		empty_label.text = "Waiting for players..."
 		empty_label.add_theme_color_override("font_color", Color(0.7, 0.73, 0.78))
+		empty_label.add_theme_font_size_override("font_size", 16)
 		rows_container.add_child(empty_label)
 		return
 
