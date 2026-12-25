@@ -53,9 +53,9 @@ func _spawn_sandbox_weapons() -> void:
 	var weapon_ids: Array[StringName] = [
 		&"g34",
 		&"pistollo_77",
-		&"knife",
-		&"karambit",
-		&"hatchet"
+		&"melee_knife",
+		&"melee_karambit",
+		&"melee_hatchet"
 	]
 	var positions: Array[Vector3] = [
 		Vector3(-4.0, 0.25, 0.0),
