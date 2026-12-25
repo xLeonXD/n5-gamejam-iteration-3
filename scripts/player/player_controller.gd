@@ -244,7 +244,7 @@ func _build_computer_screen() -> void:
 	tabs.add_child(shop_tab)
 
 	var shop_hint := Label.new()
-	shop_hint.text = "Purchases replace the weapon in your currently selected slot (keys 1–4)."
+	shop_hint.text = "Purchased weapons spawn on the ground beside the computer. Press E to pick one up."
 	shop_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	shop_tab.add_child(shop_hint)
 
@@ -379,9 +379,13 @@ func _server_buy_weapon(player_id: int, weapon_id: StringName) -> void:
 	if weapon_template == null or not GameManager.spend_money(player_id, price):
 		return
 
-	var slot_index: int = inventory.active_slot
 	var instance_id: StringName = StringName("%d_shop_%d" % [player_id, Time.get_ticks_usec()])
-	inventory.sync_purchased_weapon.rpc(slot_index, weapon_id, instance_id)
+	var arena: Node = get_tree().current_scene
+	if arena == null or not arena.has_method("spawn_shop_weapon"):
+		GameManager.add_money(player_id, price)
+		return
+
+	arena.call("spawn_shop_weapon", weapon_id, instance_id)
 
 
 func _is_near_computer() -> bool:
