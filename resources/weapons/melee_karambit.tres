@@ -1,14 +1,13 @@
-[gd_resource type="Resource" script_class="MeleeWeaponData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="MeleeWeaponData" format=3 uid="uid://b1ylphutkdh74"]
 
-[ext_resource type="Script" path="res://scripts/weapons/melee.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://scenes/weapons/melee_karambit.tscn" id="2_scene"]
+[ext_resource type="Script" uid="uid://sjcus1cgathu" path="res://scripts/weapons/melee.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://d1v5xeeoy18u" path="res://scenes/weapons/melee_karambit.tscn" id="2_scene"]
 
 [resource]
 script = ExtResource("1_script")
+melee_range = 1.6
 weapon_id = &"melee_karambit"
 display_name = "Karambit"
 weapon_scene = ExtResource("2_scene")
 damage = 8.0
-shooting_cooldown = 0.30
-melee_range = 1.6
-hit_angle_degrees = 100.0
+shooting_cooldown = 0.3
