@@ -140,6 +140,20 @@ func consume_orange_juice(player_id: int, amount: int) -> bool:
 	return true
 
 
+func sell_orange_juice(player_id: int) -> bool:
+	const JUICE_PER_SALE: int = 10
+	if not multiplayer.is_server() or not orange_juice.has(player_id):
+		return false
+	if orange_juice[player_id] < JUICE_PER_SALE:
+		return false
+
+	orange_juice[player_id] -= JUICE_PER_SALE
+	money[player_id] += 1
+	player_resources_changed.emit(player_id)
+	_broadcast_resource_snapshot()
+	return true
+
+
 func set_orange_juice_limit(player_id: int, new_limit: int) -> void:
 	if not multiplayer.is_server() or new_limit < 0:
 		return
