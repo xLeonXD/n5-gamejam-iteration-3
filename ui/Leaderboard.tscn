@@ -7,5 +7,5 @@ layout_mode = 3
 anchors_preset = 0
 offset_right = 430.0
 offset_bottom = 240.0
-scale = Vector2(0.333333, 0.333333)
+scale = Vector2(0.65, 0.65)
 script = ExtResource("1_xhk8u")
