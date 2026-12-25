@@ -131,6 +131,7 @@ g34_weapon = SubResource("G34WeaponData")
 pistollo_77_weapon = SubResource("PistolloWeaponData")
 shotgun_franchi_weapon = SubResource("FranchiSPAS12WeaponData")
 shotgun_ks23_weapon = SubResource("KS23WeaponData")
+quaternary_weapon = SubResource("SniperHeraH6WeaponData")
 sniper_hera_h6_weapon = SubResource("SniperHeraH6WeaponData")
 
 [node name="WeaponController" type="Node" parent="." unique_id=1834952609]
