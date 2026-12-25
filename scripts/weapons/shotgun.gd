@@ -5,6 +5,6 @@ class_name ShotgunWeaponData
 
 
 func _init() -> void:
-	crosshair_text = "+"
+	crosshair_text = "(      )"
 	crosshair_font_size = 28
 	crosshair_color = Color(1.0, 0.82, 0.55, 1.0)
