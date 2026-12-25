@@ -1,8 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://mrtjd5n43r01"]
 
 [ext_resource type="PackedScene" uid="uid://cdrkxwi7moh3l" path="res://assets/sniper-rifle_hera_h6.glb" id="1_model"]
 
-[node name="SniperHeraH6" type="Node3D"]
+[node name="SniperHeraH6" type="Node3D" unique_id=1347132213]
 
-[node name="Model" parent="." instance=ExtResource("1_model")]
-transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, 0.3, 0, 0)
+[node name="Model" parent="." unique_id=681691025 instance=ExtResource("1_model")]
+transform = Transform3D(0.6989583, -0.038174465, 0, 0.038174465, 0.6989583, 0, 0, 0, 0.7, 0.3, 0, 0)
