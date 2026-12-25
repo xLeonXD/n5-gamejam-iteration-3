@@ -11,7 +11,7 @@ signal health_changed(current_health: int, maximum_health: int)
 @export var jump_velocity: float = 5.0
 @export var mouse_sensitivity: float = 0.002
 @export var gravity: float = 18.0
-@export var network_update_rate: float = 0.05
+@export var network_update_rate: float = 1.0 / 30.0
 
 @export_group("Health")
 @export_range(1, 1000, 1) var max_health: int = 100
@@ -27,6 +27,9 @@ signal health_changed(current_health: int, maximum_health: int)
 
 var look_pitch: float = 0.0
 var network_timer: float = 0.0
+const REMOTE_INTERPOLATION_DELAY: float = 0.1
+const MAX_REMOTE_EXTRAPOLATION: float = 0.05
+var remote_snapshots: Array[Dictionary] = []
 var current_health: int = 100
 var is_dead: bool = false
 
@@ -44,6 +47,52 @@ func _ready() -> void:
 
 	if is_local_player:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _process(_delta: float) -> void:
+	if is_multiplayer_authority() or remote_snapshots.is_empty():
+		return
+
+	_update_remote_transform()
+
+
+func _update_remote_transform() -> void:
+	var render_time: float = float(Time.get_ticks_usec()) / 1000000.0 - REMOTE_INTERPOLATION_DELAY
+
+	while remote_snapshots.size() > 2 and float(remote_snapshots[1]["time"]) <= render_time:
+		remote_snapshots.pop_front()
+
+	if remote_snapshots.size() == 1:
+		_apply_remote_snapshot(remote_snapshots[0])
+		return
+
+	var older: Dictionary = remote_snapshots[0]
+	var newer: Dictionary = remote_snapshots[1]
+	var older_time: float = float(older["time"])
+	var newer_time: float = float(newer["time"])
+	var sample_duration: float = maxf(newer_time - older_time, 0.0001)
+
+	if render_time <= newer_time:
+		var weight: float = clampf((render_time - older_time) / sample_duration, 0.0, 1.0)
+		global_position = (older["position"] as Vector3).lerp(newer["position"] as Vector3, weight)
+		rotation.y = lerp_angle(float(older["yaw"]), float(newer["yaw"]), weight)
+		head.rotation.x = lerpf(float(older["pitch"]), float(newer["pitch"]), weight)
+		return
+
+	# Briefly extrapolate through small packet gaps instead of freezing in place.
+	var extrapolation: float = minf(render_time - newer_time, MAX_REMOTE_EXTRAPOLATION)
+	var position_velocity: Vector3 = ((newer["position"] as Vector3) - (older["position"] as Vector3)) / sample_duration
+	var yaw_velocity: float = angle_difference(float(older["yaw"]), float(newer["yaw"])) / sample_duration
+	var pitch_velocity: float = (float(newer["pitch"]) - float(older["pitch"])) / sample_duration
+	global_position = (newer["position"] as Vector3) + position_velocity * extrapolation
+	rotation.y = float(newer["yaw"]) + yaw_velocity * extrapolation
+	head.rotation.x = clampf(float(newer["pitch"]) + pitch_velocity * extrapolation, deg_to_rad(-85.0), deg_to_rad(85.0))
+
+
+func _apply_remote_snapshot(snapshot: Dictionary) -> void:
+	global_position = snapshot["position"]
+	rotation.y = float(snapshot["yaw"])
+	head.rotation.x = float(snapshot["pitch"])
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -189,7 +238,15 @@ func sync_state(remote_position: Vector3, yaw: float, pitch: float) -> void:
 		return
 	if is_multiplayer_authority():
 		return
-	global_position = remote_position
-	rotation.y = yaw
-	head.rotation.x = pitch
+
+	var received_at: float = float(Time.get_ticks_usec()) / 1000000.0
+	remote_snapshots.append({
+		"time": received_at,
+		"position": remote_position,
+		"yaw": yaw,
+		"pitch": pitch
+	})
+
+	while remote_snapshots.size() > 8:
+		remote_snapshots.pop_front()
 	look_pitch = pitch
