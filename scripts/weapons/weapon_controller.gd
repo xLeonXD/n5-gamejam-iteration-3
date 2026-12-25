@@ -3,6 +3,7 @@ class_name PlayerWeaponController
 
 signal ammo_changed(current_magazine: int, reserve_ammo: int, reloading: bool)
 signal shot_fired(weapon: WeaponData)
+signal melee_swing_started(weapon: MeleeWeaponData)
 
 @export_range(0.01, 1.0, 0.01) var tracer_lifetime: float = 0.07
 @export_range(0.1, 30.0, 0.1) var recoil_recovery_speed: float = 9.0
@@ -26,6 +27,7 @@ var fire_cooldown: float = 0.0
 var reload_time_left: float = 0.0
 var is_reloading: bool = false
 var server_next_shot_time: float = 0.0
+var server_next_melee_time: float = 0.0
 var weapon_recoil_offset: float = 0.0
 var base_holder_position: Vector3
 var base_holder_rotation: Vector3
@@ -91,6 +93,11 @@ func _try_fire() -> void:
 	if weapon == null or player.is_dead or is_reloading or fire_cooldown > 0.0:
 		return
 
+	if weapon is MeleeWeaponData:
+		if Input.is_mouse_button_just_pressed(MOUSE_BUTTON_LEFT):
+			_try_melee(weapon as MeleeWeaponData)
+		return
+
 	_ensure_ammo_entry(weapon)
 	var weapon_id: StringName = weapon.instance_id
 
@@ -119,12 +126,92 @@ func _request_server_shot() -> void:
 	_server_fire()
 
 
+func _try_melee(weapon: MeleeWeaponData) -> void:
+	if weapon == null or player.is_dead or fire_cooldown > 0.0:
+		return
+
+	fire_cooldown = maxf(weapon.shooting_cooldown, 0.1)
+	melee_swing_started.emit(weapon)
+
+	if multiplayer.is_server():
+		_server_melee()
+	else:
+		_request_server_melee.rpc_id(1)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _request_server_melee() -> void:
+	if not multiplayer.is_server():
+		return
+	if multiplayer.get_remote_sender_id() != get_multiplayer_authority():
+		return
+
+	_server_melee()
+
+
+func _server_melee() -> void:
+	if not multiplayer.is_server() or player.is_dead:
+		return
+
+	var weapon: WeaponData = inventory.get_active_weapon()
+	if not weapon is MeleeWeaponData:
+		return
+
+	var melee_weapon := weapon as MeleeWeaponData
+	var now: float = float(Time.get_ticks_msec()) / 1000.0
+	if now < server_next_melee_time:
+		return
+	server_next_melee_time = now + maxf(melee_weapon.shooting_cooldown, 0.1)
+
+	var origin: Vector3 = camera.global_position
+	var direction: Vector3 = -camera.global_basis.z.normalized()
+	var sphere := SphereShape3D.new()
+	sphere.radius = melee_weapon.melee_range * 0.55
+
+	var overlap := PhysicsShapeQueryParameters3D.new()
+	overlap.shape = sphere
+	overlap.transform = Transform3D(Basis.IDENTITY, origin + direction * melee_weapon.melee_range * 0.5)
+	overlap.collision_mask = player.collision_mask
+	overlap.exclude = [player.get_rid()]
+
+	var candidates: Array[Dictionary] = player.get_world_3d().direct_space_state.intersect_shape(overlap, 32)
+	var already_hit: Dictionary = {}
+
+	for candidate in candidates:
+		var target := candidate.get("collider") as PlayerController
+		if target == null or target == player or target.is_dead:
+			continue
+		if already_hit.has(target.get_instance_id()):
+			continue
+
+		var target_point: Vector3 = target.global_position + Vector3.UP * 0.9
+		var to_target: Vector3 = target_point - origin
+		var distance: float = to_target.length()
+		if distance > melee_weapon.melee_range or distance <= 0.001:
+			continue
+
+		var direction_to_target: Vector3 = to_target / distance
+		var minimum_dot: float = cos(deg_to_rad(melee_weapon.hit_angle_degrees * 0.5))
+		if direction.dot(direction_to_target) < minimum_dot:
+			continue
+
+		var sight_query := PhysicsRayQueryParameters3D.create(origin, target_point)
+		sight_query.exclude = [player.get_rid()]
+		sight_query.collision_mask = player.collision_mask
+		var sight_hit: Dictionary = player.get_world_3d().direct_space_state.intersect_ray(sight_query)
+		if sight_hit.is_empty() or sight_hit.get("collider") != target:
+			continue
+
+		already_hit[target.get_instance_id()] = true
+		target.apply_damage(melee_weapon.damage)
+
+
 func _server_fire() -> void:
 	if not multiplayer.is_server():
 		return
 
 	var weapon: WeaponData = inventory.get_active_weapon()
-	if weapon == null:
+	if weapon == null or weapon is MeleeWeaponData:
 		return
 
 	var now: float = float(Time.get_ticks_msec()) / 1000.0
@@ -176,7 +263,7 @@ func _show_tracer(origin: Vector3, destination: Vector3, color: Color) -> void:
 
 func _start_reload() -> void:
 	var weapon: WeaponData = inventory.get_active_weapon()
-	if weapon == null or is_reloading:
+	if weapon == null or weapon is MeleeWeaponData or is_reloading:
 		return
 
 	_ensure_ammo_entry(weapon)
@@ -249,8 +336,14 @@ func _refresh_active_weapon() -> void:
 			ammo_label.text = "-- / --"
 		return
 
-	_ensure_ammo_entry(weapon)
 	_apply_crosshair(weapon)
+	if weapon is MeleeWeaponData:
+		ammo_changed.emit(0, 0, false)
+		if ammo_label != null:
+			ammo_label.text = weapon.display_name
+		return
+
+	_ensure_ammo_entry(weapon)
 	_emit_ammo_changed(weapon)
 
 
@@ -268,6 +361,12 @@ func _apply_crosshair(weapon: WeaponData) -> void:
 
 
 func _emit_ammo_changed(weapon: WeaponData) -> void:
+	if weapon is MeleeWeaponData:
+		ammo_changed.emit(0, 0, false)
+		if ammo_label != null:
+			ammo_label.text = weapon.display_name
+		return
+
 	var weapon_id: StringName = weapon.instance_id
 	var current_magazine: int = int(magazine_ammo[weapon_id])
 	var current_reserve: int = int(reserve_ammo[weapon_id])
