@@ -12,6 +12,8 @@ const SLOT_COUNT: int = 4
 @export var melee_knife: WeaponData
 @export var melee_karambit: WeaponData
 @export var melee_hatchet: WeaponData
+@export var g34_weapon: WeaponData
+@export var pistollo_77_weapon: WeaponData
 @export_node_path("Node3D") var weapon_holder_path: NodePath = NodePath("../Head/Camera3D/WeaponHolder")
 @export_node_path("Node3D") var world_weapon_holder_path: NodePath = NodePath("../Head/WorldWeaponHolder")
 
@@ -190,6 +192,10 @@ func get_weapon_data(weapon_id: StringName) -> WeaponData:
 		return melee_karambit
 	if melee_hatchet != null and melee_hatchet.weapon_id == weapon_id:
 		return melee_hatchet
+	if g34_weapon != null and g34_weapon.weapon_id == weapon_id:
+		return g34_weapon
+	if pistollo_77_weapon != null and pistollo_77_weapon.weapon_id == weapon_id:
+		return pistollo_77_weapon
 
 	for weapon in slots:
 		if weapon != null and weapon.weapon_id == weapon_id:
