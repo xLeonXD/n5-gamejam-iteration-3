@@ -12,6 +12,8 @@ var orange_juice: Dictionary[int, int] = {}
 var orange_juice_limit: Dictionary[int, int] = {}
 var kills: Dictionary[int, int] = {}
 var deaths: Dictionary[int, int] = {}
+var display_names: Dictionary[int, String] = {}
+var next_player_number: int = 1
 
 
 func register_player(player_id: int) -> void:
@@ -23,6 +25,8 @@ func register_player(player_id: int) -> void:
 	orange_juice_limit[player_id] = DEFAULT_ORANGE_JUICE_LIMIT
 	kills[player_id] = 0
 	deaths[player_id] = 0
+	display_names[player_id] = "Player %d" % next_player_number
+	next_player_number += 1
 	player_resources_changed.emit(player_id)
 	_broadcast_resource_snapshot()
 
@@ -36,6 +40,7 @@ func unregister_player(player_id: int) -> void:
 	orange_juice_limit.erase(player_id)
 	kills.erase(player_id)
 	deaths.erase(player_id)
+	display_names.erase(player_id)
 	player_resources_changed.emit(player_id)
 	_broadcast_resource_snapshot()
 
@@ -58,6 +63,10 @@ func get_kills(player_id: int) -> int:
 
 func get_deaths(player_id: int) -> int:
 	return deaths.get(player_id, 0)
+
+
+func get_player_display_name(player_id: int) -> String:
+	return display_names.get(player_id, "Player")
 
 
 func record_player_death(victim_id: int, killer_id: int = 0) -> void:
@@ -150,7 +159,8 @@ func _broadcast_resource_snapshot() -> void:
 			orange_juice.duplicate(true),
 			orange_juice_limit.duplicate(true),
 			kills.duplicate(true),
-			deaths.duplicate(true)
+			deaths.duplicate(true),
+			display_names.duplicate(true)
 		)
 
 
@@ -160,7 +170,8 @@ func _sync_resource_snapshot(
 	server_orange_juice: Dictionary,
 	server_juice_limits: Dictionary,
 	server_kills: Dictionary,
-	server_deaths: Dictionary
+	server_deaths: Dictionary,
+	server_display_names: Dictionary
 ) -> void:
 	var affected_ids: Array[int] = get_player_ids()
 	for player_id in server_money.keys():
@@ -180,10 +191,13 @@ func _sync_resource_snapshot(
 		orange_juice_limit[int(player_id)] = int(server_juice_limits[player_id])
 	kills.clear()
 	deaths.clear()
+	display_names.clear()
 	for player_id in server_kills:
 		kills[int(player_id)] = int(server_kills[player_id])
 	for player_id in server_deaths:
 		deaths[int(player_id)] = int(server_deaths[player_id])
+	for player_id in server_display_names:
+		display_names[int(player_id)] = str(server_display_names[player_id])
 
 	for player_id in affected_ids:
 		player_resources_changed.emit(player_id)
