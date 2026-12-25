@@ -9,6 +9,7 @@ const SLOT_COUNT: int = 4
 @export var initial_weapon: WeaponData
 @export var secondary_weapon: WeaponData
 @export var tertiary_weapon: WeaponData
+@export var quaternary_weapon: WeaponData
 @export var melee_knife: WeaponData
 @export var melee_karambit: WeaponData
 @export var melee_hatchet: WeaponData
@@ -38,6 +39,8 @@ func _ready() -> void:
 		slots[1] = _create_weapon_instance(secondary_weapon, StringName("%d_initial_1" % owner_id))
 	if tertiary_weapon != null:
 		slots[2] = _create_weapon_instance(tertiary_weapon, StringName("%d_initial_2" % owner_id))
+	if quaternary_weapon != null:
+		slots[3] = _create_weapon_instance(quaternary_weapon, StringName("%d_initial_3" % owner_id))
 
 	active_slot_changed.connect(_on_active_slot_changed)
 	_equip_active_weapon()
