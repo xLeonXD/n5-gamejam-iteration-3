@@ -12,6 +12,7 @@ func _ready() -> void:
 
 
 func _on_host_pressed() -> void:
+	NetworkManager.sandbox_mode = false
 	var error: Error = NetworkManager.host_game()
 	if error != OK:
 		status_label.text = "Host failed: " + error_string(error)
@@ -20,6 +21,7 @@ func _on_host_pressed() -> void:
 
 
 func _on_join_pressed() -> void:
+	NetworkManager.sandbox_mode = false
 	var address: String = ip_input.text.strip_edges()
 	if address.is_empty():
 		status_label.text = "Enter the host's IP address."
@@ -38,6 +40,7 @@ func _on_connection_failed() -> void:
 
 
 func _on_sandbox_pressed() -> void:
+	NetworkManager.sandbox_mode = true
 	NetworkManager.disconnect_game()
 	get_tree().change_scene_to_file("res://worlds/arena.tscn")
 
