@@ -95,8 +95,64 @@ func select_slot(slot_index: int) -> bool:
 
 	active_slot = slot_index
 	active_slot_changed.emit(active_slot)
-	_broadcast_inventory_state()
+
+	if multiplayer.is_server():
+		_server_set_active_slot(slot_index)
+	else:
+		_request_select_slot.rpc_id(1, slot_index)
+
 	return true
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _request_select_slot(slot_index: int) -> void:
+	if not multiplayer.is_server():
+		return
+	if multiplayer.get_remote_sender_id() != get_multiplayer_authority():
+		return
+	if not _is_valid_slot(slot_index):
+		return
+
+	_server_set_active_slot(slot_index)
+
+
+func _server_set_active_slot(slot_index: int) -> void:
+	if not multiplayer.is_server() or not _is_valid_slot(slot_index):
+		return
+
+	active_slot = slot_index
+	active_slot_changed.emit(active_slot)
+
+	var slot_weapon_ids := PackedStringArray()
+	var slot_instance_ids := PackedStringArray()
+	for weapon in slots:
+		slot_weapon_ids.append(str(weapon.weapon_id) if weapon != null else "")
+		slot_instance_ids.append(str(weapon.instance_id) if weapon != null else "")
+
+	_receive_inventory_state_from_server(active_slot, slot_weapon_ids, slot_instance_ids)
+	_receive_inventory_state_from_server.rpc(active_slot, slot_weapon_ids, slot_instance_ids)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _receive_inventory_state_from_server(remote_active_slot: int, slot_weapon_ids: PackedStringArray, slot_instance_ids: PackedStringArray) -> void:
+	if not multiplayer.is_server() and multiplayer.get_remote_sender_id() != 1:
+		return
+	if slot_weapon_ids.size() != SLOT_COUNT or slot_instance_ids.size() != SLOT_COUNT or not _is_valid_slot(remote_active_slot):
+		return
+
+	for index in range(SLOT_COUNT):
+		if slot_weapon_ids[index].is_empty():
+			slots[index] = null
+		else:
+			var weapon_template: WeaponData = get_weapon_data(StringName(slot_weapon_ids[index]))
+			if weapon_template == null:
+				slots[index] = null
+			else:
+				slots[index] = _create_weapon_instance(weapon_template, StringName(slot_instance_ids[index]))
+
+	active_slot = remote_active_slot
+	_equip_active_weapon()
+	inventory_changed.emit()
 
 
 func get_active_weapon() -> WeaponData:
@@ -176,9 +232,12 @@ func _broadcast_inventory_state() -> void:
 	_receive_inventory_state.rpc(active_slot, slot_weapon_ids, slot_instance_ids)
 
 
-@rpc("authority", "call_remote", "reliable")
+@rpc("any_peer", "call_remote", "reliable")
 func _receive_inventory_state(remote_active_slot: int, slot_weapon_ids: PackedStringArray, slot_instance_ids: PackedStringArray) -> void:
-	if is_multiplayer_authority():
+	var sender_id: int = multiplayer.get_remote_sender_id()
+	if sender_id != get_multiplayer_authority() and sender_id != 1:
+		return
+	if is_multiplayer_authority() and sender_id != 1:
 		return
 	if slot_weapon_ids.size() != SLOT_COUNT or slot_instance_ids.size() != SLOT_COUNT or not _is_valid_slot(remote_active_slot):
 		return
