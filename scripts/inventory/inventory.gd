@@ -215,6 +215,23 @@ func get_weapon_data(weapon_id: StringName) -> WeaponData:
 	return null
 
 
+@rpc("any_peer", "call_local", "reliable")
+func sync_purchased_weapon(slot_index: int, weapon_id: StringName, instance_id: StringName) -> void:
+	if not multiplayer.is_server() and multiplayer.get_remote_sender_id() != 1:
+		return
+	if not _is_valid_slot(slot_index):
+		return
+
+	var weapon_template: WeaponData = get_weapon_data(weapon_id)
+	if weapon_template == null:
+		return
+
+	slots[slot_index] = _create_weapon_instance(weapon_template, instance_id)
+	if slot_index == active_slot:
+		_equip_active_weapon()
+	inventory_changed.emit()
+
+
 @rpc("any_peer", "call_remote", "reliable")
 func confirm_pickup(weapon_id: StringName, instance_id: StringName, magazine: int, reserve: int) -> void:
 	if multiplayer.get_remote_sender_id() != 1 or not is_multiplayer_authority():
