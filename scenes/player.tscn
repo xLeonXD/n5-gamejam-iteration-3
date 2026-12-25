@@ -79,6 +79,8 @@ tertiary_weapon = ExtResource("11_melee_hatchet")
 melee_knife = ExtResource("9_melee_knife")
 melee_karambit = ExtResource("10_melee_karambit")
 melee_hatchet = ExtResource("11_melee_hatchet")
+g34_weapon = SubResource("G34WeaponData")
+pistollo_77_weapon = SubResource("PistolloWeaponData")
 
 [node name="WeaponController" type="Node" parent="." unique_id=1834952609]
 script = ExtResource("6_weapon_controller")
