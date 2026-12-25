@@ -1,6 +1,8 @@
 extends Node
 class_name PlayerWeaponController
 
+const SHOTGUN_WEAPON_SCRIPT: Script = preload("res://scripts/weapons/shotgun.gd")
+
 signal ammo_changed(current_magazine: int, reserve_ammo: int, reloading: bool)
 signal shot_fired(weapon: WeaponData)
 signal melee_swing_started(weapon: MeleeWeaponData)
@@ -276,8 +278,8 @@ func _server_fire() -> void:
 		return
 	server_next_shot_time = now + maxf(weapon.shooting_cooldown, 0.01)
 
-	if weapon is ShotgunWeaponData:
-		_server_fire_shotgun(weapon as ShotgunWeaponData)
+	if weapon.get_script() == SHOTGUN_WEAPON_SCRIPT:
+		_server_fire_shotgun(weapon)
 		return
 
 	var origin: Vector3 = camera.global_position
@@ -308,12 +310,13 @@ func _server_fire() -> void:
 	_show_tracer.rpc(origin, hit_position, weapon.tracer_color)
 
 
-func _server_fire_shotgun(weapon: ShotgunWeaponData) -> void:
+func _server_fire_shotgun(weapon: WeaponData) -> void:
 	var origin: Vector3 = camera.global_position
 	var spread: float = deg_to_rad(weapon.spread_degrees)
 	var hit_positions := PackedVector3Array()
 
-	for _pellet_index in range(weapon.pellet_count):
+	var pellet_count: int = int(weapon.get("pellet_count"))
+	for _pellet_index in range(pellet_count):
 		var local_direction := Vector3(
 			randf_range(-spread, spread),
 			randf_range(-spread, spread),
