@@ -229,6 +229,24 @@ func confirm_drop(slot_index: int) -> void:
 	remove_weapon(slot_index)
 
 
+func send_state_to_peer(peer_id: int) -> void:
+	if not multiplayer.is_server() or peer_id <= 1:
+		return
+
+	var slot_weapon_ids := PackedStringArray()
+	var slot_instance_ids := PackedStringArray()
+	for weapon in slots:
+		slot_weapon_ids.append(str(weapon.weapon_id) if weapon != null else "")
+		slot_instance_ids.append(str(weapon.instance_id) if weapon != null else "")
+
+	_receive_inventory_state_from_server.rpc_id(
+		peer_id,
+		active_slot,
+		slot_weapon_ids,
+		slot_instance_ids
+	)
+
+
 func _broadcast_inventory_state() -> void:
 	if not is_multiplayer_authority():
 		return
