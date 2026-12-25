@@ -212,6 +212,7 @@ func _build_computer_screen() -> void:
 
 func _open_computer() -> void:
 	computer_open = true
+	velocity = Vector3.ZERO
 	computer_screen.visible = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
