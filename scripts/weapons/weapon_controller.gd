@@ -313,7 +313,7 @@ func _server_fire_shotgun(weapon: ShotgunWeaponData) -> void:
 	var spread: float = deg_to_rad(weapon.spread_degrees)
 	var hit_positions := PackedVector3Array()
 
-	for pellet_index in range(weapon.pellet_count):
+	for _pellet_index in range(weapon.pellet_count):
 		var local_direction := Vector3(
 			randf_range(-spread, spread),
 			randf_range(-spread, spread),
