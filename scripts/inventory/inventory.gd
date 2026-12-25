@@ -215,6 +215,7 @@ func _replace_weapon_in_holder(holder: Node3D, weapon_scene: PackedScene) -> voi
 		return
 
 	for child in holder.get_children():
+		holder.remove_child(child)
 		child.queue_free()
 
 	if weapon_scene == null:
