@@ -180,8 +180,10 @@ func _play_melee_swing() -> void:
 	if melee_swing_tween != null and melee_swing_tween.is_running():
 		melee_swing_tween.kill()
 
-	var rest_position: Vector3 = target_holder.position
-	var rest_rotation: Vector3 = target_holder.rotation
+	# Always animate relative to the holder's original resting transform.
+	# Using its current transform here makes interrupted swings accumulate offsets.
+	var rest_position: Vector3 = base_holder_position if target_holder == weapon_holder else base_world_holder_position
+	var rest_rotation: Vector3 = base_holder_rotation if target_holder == weapon_holder else base_world_holder_rotation
 	var windup_position: Vector3 = rest_position + Vector3(0.16, 0.12, 0.14)
 	var strike_position: Vector3 = rest_position + Vector3(-0.18, -0.13, -0.34)
 	var follow_position: Vector3 = rest_position + Vector3(-0.24, -0.08, -0.20)
