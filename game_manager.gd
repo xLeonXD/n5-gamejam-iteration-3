@@ -58,7 +58,7 @@ func add_money(player_id: int, amount: int) -> void:
 
 
 func spend_money(player_id: int, amount: int) -> bool:
-	if not multiplayer.is_server() or amount < 0 or get_money(player_id) < amount:
+	if not multiplayer.is_server() or not money.has(player_id) or amount < 0 or get_money(player_id) < amount:
 		return false
 
 	money[player_id] -= amount
@@ -90,7 +90,7 @@ func add_orange_juice(player_id: int, amount: int) -> void:
 
 
 func consume_orange_juice(player_id: int, amount: int) -> bool:
-	if not multiplayer.is_server() or amount < 0 or get_orange_juice(player_id) < amount:
+	if not multiplayer.is_server() or not orange_juice.has(player_id) or amount < 0 or get_orange_juice(player_id) < amount:
 		return false
 
 	orange_juice[player_id] -= amount
