@@ -71,22 +71,28 @@ func _update_remote_transform() -> void:
 	var older_time: float = float(older["time"])
 	var newer_time: float = float(newer["time"])
 	var sample_duration: float = maxf(newer_time - older_time, 0.0001)
+	var older_position: Vector3 = older["position"]
+	var newer_position: Vector3 = newer["position"]
+	var older_yaw: float = float(older["yaw"])
+	var newer_yaw: float = float(newer["yaw"])
+	var older_pitch: float = float(older["pitch"])
+	var newer_pitch: float = float(newer["pitch"])
 
 	if render_time <= newer_time:
 		var weight: float = clampf((render_time - older_time) / sample_duration, 0.0, 1.0)
-		global_position = (older["position"] as Vector3).lerp(newer["position"] as Vector3, weight)
-		rotation.y = lerp_angle(float(older["yaw"]), float(newer["yaw"]), weight)
-		head.rotation.x = lerpf(float(older["pitch"]), float(newer["pitch"]), weight)
+		global_position = older_position.lerp(newer_position, weight)
+		rotation.y = lerp_angle(older_yaw, newer_yaw, weight)
+		head.rotation.x = lerpf(older_pitch, newer_pitch, weight)
 		return
 
 	# Briefly extrapolate through small packet gaps instead of freezing in place.
 	var extrapolation: float = minf(render_time - newer_time, MAX_REMOTE_EXTRAPOLATION)
-	var position_velocity: Vector3 = ((newer["position"] as Vector3) - (older["position"] as Vector3)) / sample_duration
-	var yaw_velocity: float = angle_difference(float(older["yaw"]), float(newer["yaw"])) / sample_duration
-	var pitch_velocity: float = (float(newer["pitch"]) - float(older["pitch"])) / sample_duration
-	global_position = (newer["position"] as Vector3) + position_velocity * extrapolation
-	rotation.y = float(newer["yaw"]) + yaw_velocity * extrapolation
-	head.rotation.x = clampf(float(newer["pitch"]) + pitch_velocity * extrapolation, deg_to_rad(-85.0), deg_to_rad(85.0))
+	var position_velocity: Vector3 = (newer_position - older_position) / sample_duration
+	var yaw_velocity: float = angle_difference(older_yaw, newer_yaw) / sample_duration
+	var pitch_velocity: float = (newer_pitch - older_pitch) / sample_duration
+	global_position = newer_position + position_velocity * extrapolation
+	rotation.y = newer_yaw + yaw_velocity * extrapolation
+	head.rotation.x = clampf(newer_pitch + pitch_velocity * extrapolation, deg_to_rad(-85.0), deg_to_rad(85.0))
 
 
 func _apply_remote_snapshot(snapshot: Dictionary) -> void:
