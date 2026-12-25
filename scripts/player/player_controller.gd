@@ -24,6 +24,8 @@ signal health_changed(current_health: int, maximum_health: int)
 @onready var ammo_hud: CanvasLayer = $AmmoHUD
 @onready var health_bar: ProgressBar = $AmmoHUD/HealthBar
 @onready var health_label: Label = $AmmoHUD/HealthLabel
+@onready var body_mesh: MeshInstance3D = $BodyMesh
+@onready var collision_shape: CollisionShape3D = $CollisionShape3D
 
 var look_pitch: float = 0.0
 var network_timer: float = 0.0
@@ -46,6 +48,7 @@ func _ready() -> void:
 	weapon_holder.visible = is_local_player
 	world_weapon_holder.visible = not is_local_player
 	ammo_hud.visible = is_local_player
+	_set_dead_visuals(false)
 
 	if is_local_player:
 		_build_death_screen()
@@ -218,6 +221,7 @@ func apply_damage(amount: float, attacker_id: int = 0) -> void:
 	is_dead = current_health <= 0
 	_update_health_hud()
 	health_changed.emit(current_health, max_health)
+	_set_dead_visuals(is_dead)
 
 	if is_dead:
 		GameManager.record_player_death(get_multiplayer_authority(), attacker_id)
@@ -244,6 +248,7 @@ func _sync_health(new_health: int, attacker_id: int = 0) -> void:
 	is_dead = current_health <= 0
 	_update_health_hud()
 	health_changed.emit(current_health, max_health)
+	_set_dead_visuals(is_dead)
 	if is_dead:
 		_show_death_screen(attacker_id)
 
@@ -289,12 +294,19 @@ func _build_death_screen() -> void:
 	content.add_child(respawn_button)
 
 
+func _set_dead_visuals(dead: bool) -> void:
+	body_mesh.visible = not dead
+	world_weapon_holder.visible = not dead and not is_multiplayer_authority()
+	weapon_holder.visible = not dead and is_multiplayer_authority()
+	collision_shape.set_deferred("disabled", dead)
+
+
 func _show_death_screen(attacker_id: int) -> void:
 	if not is_multiplayer_authority() or death_screen == null:
 		return
 
 	if attacker_id > 0 and attacker_id != get_multiplayer_authority():
-		death_message.text = "YOU DIED\nKilled by Player %d" % attacker_id
+		death_message.text = "YOU DIED\nKilled by %s" % GameManager.get_player_display_name(attacker_id)
 	else:
 		death_message.text = "YOU DIED"
 
@@ -345,6 +357,7 @@ func _sync_respawn(spawn_position: Vector3) -> void:
 	current_health = max_health
 	is_dead = false
 	remote_snapshots.clear()
+	_set_dead_visuals(false)
 	_update_health_hud()
 	health_changed.emit(current_health, max_health)
 
