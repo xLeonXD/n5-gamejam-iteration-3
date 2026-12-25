@@ -42,7 +42,10 @@ func spawn_player(peer_id: int) -> void:
 	if multiplayer.is_server():
 		GameManager.register_player(peer_id)
 
-	player.global_position = get_player_spawn_position(peer_id)
+	if NetworkManager.sandbox_mode:
+		player.global_position = Vector3(0.0, 1.0, 2.5)
+	else:
+		player.global_position = Vector3(float(get_child_count() - 1) * SPAWN_DISTANCE, 1.0, 0.0)
 
 	# A joining client requests snapshots only after its player nodes exist.
 	if not multiplayer.is_server() and peer_id == multiplayer.get_unique_id():
