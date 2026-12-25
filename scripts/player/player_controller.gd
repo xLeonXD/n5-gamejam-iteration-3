@@ -238,7 +238,7 @@ func _sync_health(new_health: int) -> void:
 	health_changed.emit(current_health, max_health)
 
 
-@rpc("any_peer", "call_remote", "unreliable")
+@rpc("any_peer", "call_remote", "unreliable_ordered")
 func sync_state(remote_position: Vector3, yaw: float, pitch: float) -> void:
 	var sender_id: int = multiplayer.get_remote_sender_id()
 
