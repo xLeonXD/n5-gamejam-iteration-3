@@ -80,14 +80,20 @@ func _spawn_sandbox_weapons() -> void:
 		&"pistollo_77",
 		&"franchi_spas_12",
 		&"ks_23",
-		&"sniper_hera_h6"
+		&"sniper_hera_h6",
+		&"melee_knife",
+		&"melee_karambit",
+		&"melee_hatchet"
 	]
 	var positions: Array[Vector3] = [
-		Vector3(-4.0, 0.25, 0.0),
-		Vector3(-2.0, 0.25, 0.0),
-		Vector3(0.0, 0.25, 0.0),
-		Vector3(2.0, 0.25, 0.0),
-		Vector3(4.0, 0.25, 0.0)
+		Vector3(-7.0, 0.25, 0.0),
+		Vector3(-5.0, 0.25, 0.0),
+		Vector3(-3.0, 0.25, 0.0),
+		Vector3(-1.0, 0.25, 0.0),
+		Vector3(1.0, 0.25, 0.0),
+		Vector3(3.0, 0.25, 0.0),
+		Vector3(5.0, 0.25, 0.0),
+		Vector3(7.0, 0.25, 0.0)
 	]
 
 	for index in range(weapon_ids.size()):
