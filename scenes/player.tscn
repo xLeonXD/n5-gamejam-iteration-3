@@ -15,6 +15,7 @@
 [ext_resource type="Resource" path="res://resources/weapons/melee_knife.tres" id="9_melee_knife"]
 [ext_resource type="Resource" path="res://resources/weapons/melee_karambit.tres" id="10_melee_karambit"]
 [ext_resource type="Resource" path="res://resources/weapons/melee_hatchet.tres" id="11_melee_hatchet"]
+[ext_resource type="PackedScene" uid="uid://c8lqjij6c3mb" path="res://ui/Leaderboard.tscn" id="17_leaderboard"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape_player"]
 radius = 0.38
@@ -192,3 +193,5 @@ offset_top = -108.0
 offset_right = 258.0
 offset_bottom = -82.0
 text = "HEALTH  100 / 100"
+
+[node name="Leaderboard" parent="AmmoHUD" instance=ExtResource("17_leaderboard")]
