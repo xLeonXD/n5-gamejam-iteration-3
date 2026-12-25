@@ -31,6 +31,7 @@ var server_next_melee_time: float = 0.0
 var weapon_recoil_offset: float = 0.0
 var base_holder_position: Vector3
 var base_holder_rotation: Vector3
+var melee_swing_tween: Tween
 
 
 func _ready() -> void:
@@ -135,6 +136,7 @@ func _try_melee(weapon: MeleeWeaponData) -> void:
 		return
 
 	fire_cooldown = maxf(weapon.shooting_cooldown, 0.1)
+	_play_melee_swing()
 	melee_swing_started.emit(weapon)
 
 	if multiplayer.is_server():
@@ -151,6 +153,39 @@ func _request_server_melee() -> void:
 		return
 
 	_server_melee()
+
+
+func _play_melee_swing() -> void:
+	if not is_instance_valid(weapon_holder):
+		return
+
+	if melee_swing_tween != null and melee_swing_tween.is_running():
+		melee_swing_tween.kill()
+
+	weapon_holder.position = base_holder_position
+	weapon_holder.rotation = base_holder_rotation
+
+	var pullback_position: Vector3 = base_holder_position + Vector3(0.0, -0.06, 0.12)
+	var slash_position: Vector3 = base_holder_position + Vector3(0.02, -0.08, -0.24)
+	var pullback_rotation: Vector3 = base_holder_rotation + Vector3(
+		deg_to_rad(-18.0),
+		deg_to_rad(-10.0),
+		deg_to_rad(6.0)
+	)
+	var slash_rotation: Vector3 = base_holder_rotation + Vector3(
+		deg_to_rad(34.0),
+		deg_to_rad(18.0),
+		deg_to_rad(-12.0)
+	)
+
+	melee_swing_tween = create_tween()
+	melee_swing_tween.set_trans(Tween.TRANS_CUBIC)
+	melee_swing_tween.tween_property(weapon_holder, "position", pullback_position, 0.07).set_ease(Tween.EASE_OUT)
+	melee_swing_tween.parallel().tween_property(weapon_holder, "rotation", pullback_rotation, 0.07).set_ease(Tween.EASE_OUT)
+	melee_swing_tween.tween_property(weapon_holder, "position", slash_position, 0.11).set_ease(Tween.EASE_IN)
+	melee_swing_tween.parallel().tween_property(weapon_holder, "rotation", slash_rotation, 0.11).set_ease(Tween.EASE_IN)
+	melee_swing_tween.tween_property(weapon_holder, "position", base_holder_position, 0.16).set_ease(Tween.EASE_OUT)
+	melee_swing_tween.parallel().tween_property(weapon_holder, "rotation", base_holder_rotation, 0.16).set_ease(Tween.EASE_OUT)
 
 
 func _server_melee() -> void:
@@ -381,6 +416,10 @@ func _emit_ammo_changed(weapon: WeaponData) -> void:
 
 
 func _on_active_slot_changed(_slot_index: int) -> void:
+	if melee_swing_tween != null and melee_swing_tween.is_running():
+		melee_swing_tween.kill()
+	weapon_holder.position = base_holder_position
+	weapon_holder.rotation = base_holder_rotation
 	is_reloading = false
 	reload_time_left = 0.0
 	fire_cooldown = 0.0
