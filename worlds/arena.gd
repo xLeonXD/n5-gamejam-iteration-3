@@ -14,6 +14,8 @@ func _ready() -> void:
 
 	if multiplayer.is_server():
 		spawn_player(multiplayer.get_unique_id())
+		if NetworkManager.sandbox_mode:
+			call_deferred("_spawn_sandbox_weapons")
 	else:
 		request_spawn.rpc_id(1)
 
@@ -37,7 +39,47 @@ func spawn_player(peer_id: int) -> void:
 	player.name = player_name
 	player.set_multiplayer_authority(peer_id)
 	add_child(player)
-	player.global_position = Vector3(float(get_child_count() - 1) * SPAWN_DISTANCE, 1.0, 0.0)
+	if NetworkManager.sandbox_mode:
+		player.global_position = Vector3(0.0, 1.0, -3.0)
+	else:
+		player.global_position = Vector3(float(get_child_count() - 1) * SPAWN_DISTANCE, 1.0, 0.0)
+
+
+func _spawn_sandbox_weapons() -> void:
+	var player: PlayerController = get_node_or_null("1") as PlayerController
+	if player == null:
+		return
+
+	var weapon_ids: Array[StringName] = [
+		&"g34",
+		&"pistollo_77",
+		&"knife",
+		&"karambit",
+		&"hatchet"
+	]
+	var positions: Array[Vector3] = [
+		Vector3(-4.0, 0.25, 0.0),
+		Vector3(-2.0, 0.25, 0.0),
+		Vector3(0.0, 0.25, 0.0),
+		Vector3(2.0, 0.25, 0.0),
+		Vector3(4.0, 0.25, 0.0)
+	]
+
+	for index in range(weapon_ids.size()):
+		var weapon: WeaponData = player.inventory.get_weapon_data(weapon_ids[index])
+		if weapon == null:
+			push_warning("Sandbox weapon template not found: %s" % weapon_ids[index])
+			continue
+
+		var pickup_id: String = "sandbox_%s" % weapon_ids[index]
+		spawn_dropped_weapon(
+			pickup_id,
+			weapon.weapon_id,
+			StringName(pickup_id),
+			positions[index],
+			weapon.magazine_size,
+			weapon.starting_reserve_ammo
+		)
 
 
 @rpc("any_peer", "call_remote", "reliable")
