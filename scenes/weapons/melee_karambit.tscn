@@ -1,8 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://d1v5xeeoy18u"]
 
-[ext_resource type="PackedScene" path="res://assets/melee_karambit.glb" id="1_model"]
+[ext_resource type="PackedScene" uid="uid://dao6m1b7i2uid" path="res://assets/melee_karambit.glb" id="1_model"]
 
-[node name="Karambit" type="Node3D"]
+[node name="Karambit" type="Node3D" unique_id=277649953]
 
-[node name="Model" parent="." instance=ExtResource("1_model")]
-transform = Transform3D(0.3, 0, 0, 0, 0.3, 0, 0, 0, 0.3, 0, 0, 0)
+[node name="Model" parent="." unique_id=1093641906 instance=ExtResource("1_model")]
+transform = Transform3D(-0.008745081, 0.059208892, -0.0042226473, 0.036731258, 0.008750622, 0.046628762, 0.046629798, 0.004211154, -0.037522357, -0.9885106, -0.13, 0.52736545)

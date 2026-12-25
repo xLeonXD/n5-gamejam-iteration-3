@@ -1,8 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dowxup2dspveu"]
 
-[ext_resource type="PackedScene" path="res://assets/melee_knife.glb" id="1_model"]
+[ext_resource type="PackedScene" uid="uid://bgm4tj800iymy" path="res://assets/melee_knife.glb" id="1_model"]
 
-[node name="Knife" type="Node3D"]
+[node name="Knife" type="Node3D" unique_id=1307235874]
 
-[node name="Model" parent="." instance=ExtResource("1_model")]
-transform = Transform3D(0.3, 0, 0, 0, 0.3, 0, 0, 0, 0.3, 0, 0, 0)
+[node name="Model" parent="." unique_id=1240996572 instance=ExtResource("1_model")]
+transform = Transform3D(0.00092259125, -0.0597362, -0.0055437884, 0.037746496, -0.0037314661, 0.046489544, -0.046629936, -0.004202492, 0.037523165, 1.4342427, 0.21095353, 0.19617541)

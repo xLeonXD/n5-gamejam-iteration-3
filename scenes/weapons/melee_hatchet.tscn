@@ -1,8 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://csw2gxd6748k8"]
 
-[ext_resource type="PackedScene" path="res://assets/melee_hatchet.glb" id="1_model"]
+[ext_resource type="PackedScene" uid="uid://brr6a8mulcx8g" path="res://assets/melee_hatchet.glb" id="1_model"]
 
-[node name="Hatchet" type="Node3D"]
+[node name="Hatchet" type="Node3D" unique_id=1341873608]
 
-[node name="Model" parent="." instance=ExtResource("1_model")]
-transform = Transform3D(0.3, 0, 0, 0, 0.3, 0, 0, 0, 0.3, 0, 0, 0)
+[node name="Model" parent="." unique_id=2022089126 instance=ExtResource("1_model")]
+transform = Transform3D(0.008116652, -0.059258476, 0.004748983, 0.0367411, 0.008768385, 0.046617668, -0.04673555, -0.0033982787, 0.03747319, 1.3661807, -0.13017476, 0.33948207)
