@@ -296,7 +296,7 @@ func _finish_reload() -> void:
 
 
 func get_ammo_for_weapon(weapon: WeaponData) -> Vector2i:
-	if weapon == null:
+	if weapon == null or weapon is MeleeWeaponData:
 		return Vector2i.ZERO
 
 	_ensure_ammo_entry(weapon)
@@ -305,7 +305,7 @@ func get_ammo_for_weapon(weapon: WeaponData) -> Vector2i:
 
 
 func set_ammo_for_weapon(weapon: WeaponData, magazine: int, reserve: int) -> void:
-	if weapon == null:
+	if weapon == null or weapon is MeleeWeaponData:
 		return
 
 	_ensure_ammo_entry(weapon)
