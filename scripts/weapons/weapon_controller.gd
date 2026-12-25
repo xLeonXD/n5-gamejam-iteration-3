@@ -15,6 +15,7 @@ signal melee_swing_started(weapon: MeleeWeaponData)
 @onready var crosshair: Label = get_parent().get_node_or_null("AmmoHUD/Crosshair") as Label
 @onready var camera: Camera3D = get_parent().get_node("Head/Camera3D") as Camera3D
 @onready var weapon_holder: Node3D = get_parent().get_node("Head/Camera3D/WeaponHolder") as Node3D
+@onready var world_weapon_holder: Node3D = get_parent().get_node("Head/WorldWeaponHolder") as Node3D
 
 var tracer_mesh: ImmediateMesh
 var tracer_instance: MeshInstance3D
@@ -39,8 +40,8 @@ var melee_swing_tween: Tween
 func _ready() -> void:
 	base_holder_position = weapon_holder.position
 	base_holder_rotation = weapon_holder.rotation
-	base_world_holder_position = player.world_weapon_holder.position
-	base_world_holder_rotation = player.world_weapon_holder.rotation
+	base_world_holder_position = world_weapon_holder.position
+	base_world_holder_rotation = world_weapon_holder.rotation
 
 	# Allocate one tracer and reuse it for every shot.
 	tracer_mesh = ImmediateMesh.new()
@@ -172,7 +173,7 @@ func _play_melee_swing() -> void:
 	if not multiplayer.is_server() and multiplayer.get_remote_sender_id() != 1:
 		return
 
-	var target_holder: Node3D = weapon_holder if player.is_multiplayer_authority() else player.world_weapon_holder
+	var target_holder: Node3D = weapon_holder if player.is_multiplayer_authority() else world_weapon_holder
 	if not is_instance_valid(target_holder):
 		return
 
@@ -435,8 +436,8 @@ func _on_active_slot_changed(_slot_index: int) -> void:
 		melee_swing_tween.kill()
 	weapon_holder.position = base_holder_position
 	weapon_holder.rotation = base_holder_rotation
-	player.world_weapon_holder.position = base_world_holder_position
-	player.world_weapon_holder.rotation = base_world_holder_rotation
+	world_weapon_holder.position = base_world_holder_position
+	world_weapon_holder.rotation = base_world_holder_rotation
 	is_reloading = false
 	reload_time_left = 0.0
 	fire_cooldown = 0.0
