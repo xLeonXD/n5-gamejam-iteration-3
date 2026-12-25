@@ -7,6 +7,8 @@ signal server_disconnected
 const PORT: int = 8910
 const MAX_CLIENTS: int = 8
 
+var sandbox_mode: bool = false
+
 func host_game() -> Error:
 	var peer := ENetMultiplayerPeer.new()
 	var error := peer.create_server(PORT, MAX_CLIENTS)
