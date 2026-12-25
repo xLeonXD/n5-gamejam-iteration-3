@@ -56,28 +56,28 @@ weapon_id = &"franchi_spas_12"
 display_name = "Franchi SPAS-12"
 weapon_scene = ExtResource("13_franchi")
 damage = 2.0
-shooting_cooldown = 0.85
-magazine_size = 8
-starting_reserve_ammo = 32
+shooting_cooldown = 0.65
+magazine_size = 6
+starting_reserve_ammo = 18
 reload_time = 2.0
 range = 45.0
 recoil = 2.2
-spread_degrees = 8.0
-pellet_count = 10
+spread_degrees = 12.0
+pellet_count = 12
 
 [sub_resource type="Resource" id="KS23WeaponData"]
 script = ExtResource("12_shotgun")
 weapon_id = &"ks_23"
 display_name = "KS-23"
 weapon_scene = ExtResource("14_ks23")
-damage = 2.0
-shooting_cooldown = 0.95
-magazine_size = 6
-starting_reserve_ammo = 24
+damage = 4.0
+shooting_cooldown = 0.85
+magazine_size = 4
+starting_reserve_ammo = 12
 reload_time = 2.2
 range = 50.0
 recoil = 2.5
-spread_degrees = 8.5
+spread_degrees = 6.0
 pellet_count = 10
 
 [node name="Player" type="CharacterBody3D" unique_id=476456942]
