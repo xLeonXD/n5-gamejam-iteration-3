@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="MeleeWeaponData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/weapons/melee.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/melee_knife.tscn" id="2_scene"]
+
+[resource]
+script = ExtResource("1_script")
+weapon_id = &"melee_knife"
+display_name = "Knife"
+weapon_scene = ExtResource("2_scene")
+damage = 10.0
+shooting_cooldown = 0.5
+melee_range = 2.2
+hit_angle_degrees = 100.0
