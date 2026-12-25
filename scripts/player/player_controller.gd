@@ -36,6 +36,8 @@ var current_health: int = 100
 var is_dead: bool = false
 var death_screen: Control
 var death_message: Label
+var computer_open: bool = false
+var computer_screen: Control
 
 
 func _ready() -> void:
@@ -52,6 +54,7 @@ func _ready() -> void:
 
 	if is_local_player:
 		_build_death_screen()
+		_build_computer_screen()
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
@@ -111,6 +114,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not is_multiplayer_authority() or is_dead:
 		return
 
+	if computer_open:
+		if event.is_action_pressed("ui_cancel"):
+			_close_computer()
+		return
+
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode >= KEY_1 and event.keycode <= KEY_4:
 			inventory.select_slot(event.keycode - KEY_1)
@@ -118,6 +126,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_request_pickup()
 		elif event.keycode == KEY_G:
 			_request_drop()
+		elif event.keycode == KEY_F:
+			_try_open_computer()
 
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		rotate_y(-event.relative.x * mouse_sensitivity)
@@ -133,6 +143,83 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if event is InputEventMouseButton and event.pressed and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _try_open_computer() -> void:
+	var ray_start: Vector3 = camera.global_position
+	var ray_end: Vector3 = ray_start - camera.global_basis.z * 5.0
+	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(ray_start, ray_end)
+	query.collide_with_areas = true
+	query.exclude = [get_rid()]
+	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return
+
+	var target: Area3D = hit.get("collider") as Area3D
+	if target != null and target.is_in_group("computer_interactable"):
+		_open_computer()
+
+
+func _build_computer_screen() -> void:
+	computer_screen = Control.new()
+	computer_screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	computer_screen.visible = false
+	computer_screen.mouse_filter = Control.MOUSE_FILTER_STOP
+	ammo_hud.add_child(computer_screen)
+
+	var dimmer := ColorRect.new()
+	dimmer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dimmer.color = Color(0.005, 0.01, 0.02, 0.88)
+	dimmer.mouse_filter = Control.MOUSE_FILTER_STOP
+	computer_screen.add_child(dimmer)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	computer_screen.add_child(center)
+
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(620.0, 400.0)
+	center.add_child(panel)
+
+	var content := VBoxContainer.new()
+	content.add_theme_constant_override("separation", 18)
+	panel.add_child(content)
+
+	var heading := Label.new()
+	heading.text = "WORKSTATION"
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_theme_font_size_override("font_size", 28)
+	content.add_child(heading)
+
+	var divider := HSeparator.new()
+	content.add_child(divider)
+
+	var desktop_text := Label.new()
+	desktop_text.text = "DESKTOP TERMINAL\n\nSystem online. No applications available yet."
+	desktop_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	desktop_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	desktop_text.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	desktop_text.add_theme_font_size_override("font_size", 20)
+	content.add_child(desktop_text)
+
+	var close_button := Button.new()
+	close_button.text = "CLOSE"
+	close_button.custom_minimum_size = Vector2(140.0, 42.0)
+	close_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	close_button.pressed.connect(_close_computer)
+	content.add_child(close_button)
+
+
+func _open_computer() -> void:
+	computer_open = true
+	computer_screen.visible = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func _close_computer() -> void:
+	computer_open = false
+	computer_screen.visible = false
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 func _request_pickup() -> void:
@@ -177,7 +264,7 @@ func _request_drop() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if not is_multiplayer_authority() or is_dead:
+	if not is_multiplayer_authority() or is_dead or computer_open:
 		return
 
 	if not is_on_floor():
