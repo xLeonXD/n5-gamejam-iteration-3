@@ -136,8 +136,6 @@ func _try_melee(weapon: MeleeWeaponData) -> void:
 		return
 
 	fire_cooldown = maxf(weapon.shooting_cooldown, 0.1)
-	_play_melee_swing()
-	melee_swing_started.emit(weapon)
 
 	if multiplayer.is_server():
 		_server_melee()
@@ -155,37 +153,39 @@ func _request_server_melee() -> void:
 	_server_melee()
 
 
+@rpc("any_peer", "call_local", "reliable")
 func _play_melee_swing() -> void:
-	if not is_instance_valid(weapon_holder):
+	if not multiplayer.is_server() and multiplayer.get_remote_sender_id() != 1:
+		return
+
+	var target_holder: Node3D = weapon_holder if player.is_multiplayer_authority() else player.world_weapon_holder
+	if not is_instance_valid(target_holder):
 		return
 
 	if melee_swing_tween != null and melee_swing_tween.is_running():
 		melee_swing_tween.kill()
 
-	weapon_holder.position = base_holder_position
-	weapon_holder.rotation = base_holder_rotation
-
-	var pullback_position: Vector3 = base_holder_position + Vector3(0.0, -0.06, 0.12)
-	var slash_position: Vector3 = base_holder_position + Vector3(0.02, -0.08, -0.24)
-	var pullback_rotation: Vector3 = base_holder_rotation + Vector3(
-		deg_to_rad(-18.0),
-		deg_to_rad(-10.0),
-		deg_to_rad(6.0)
-	)
-	var slash_rotation: Vector3 = base_holder_rotation + Vector3(
-		deg_to_rad(34.0),
-		deg_to_rad(18.0),
-		deg_to_rad(-12.0)
-	)
+	var rest_position: Vector3 = target_holder.position
+	var rest_rotation: Vector3 = target_holder.rotation
+	var windup_position: Vector3 = rest_position + Vector3(0.16, 0.12, 0.14)
+	var strike_position: Vector3 = rest_position + Vector3(-0.18, -0.13, -0.34)
+	var follow_position: Vector3 = rest_position + Vector3(-0.24, -0.08, -0.20)
+	var windup_rotation: Vector3 = rest_rotation + Vector3(deg_to_rad(-24.0), deg_to_rad(-18.0), deg_to_rad(38.0))
+	var strike_rotation: Vector3 = rest_rotation + Vector3(deg_to_rad(62.0), deg_to_rad(24.0), deg_to_rad(-68.0))
+	var follow_rotation: Vector3 = rest_rotation + Vector3(deg_to_rad(42.0), deg_to_rad(10.0), deg_to_rad(-92.0))
 
 	melee_swing_tween = create_tween()
 	melee_swing_tween.set_trans(Tween.TRANS_CUBIC)
-	melee_swing_tween.tween_property(weapon_holder, "position", pullback_position, 0.07).set_ease(Tween.EASE_OUT)
-	melee_swing_tween.parallel().tween_property(weapon_holder, "rotation", pullback_rotation, 0.07).set_ease(Tween.EASE_OUT)
-	melee_swing_tween.tween_property(weapon_holder, "position", slash_position, 0.11).set_ease(Tween.EASE_IN)
-	melee_swing_tween.parallel().tween_property(weapon_holder, "rotation", slash_rotation, 0.11).set_ease(Tween.EASE_IN)
-	melee_swing_tween.tween_property(weapon_holder, "position", base_holder_position, 0.16).set_ease(Tween.EASE_OUT)
-	melee_swing_tween.parallel().tween_property(weapon_holder, "rotation", base_holder_rotation, 0.16).set_ease(Tween.EASE_OUT)
+	melee_swing_tween.tween_property(target_holder, "position", windup_position, 0.10).set_ease(Tween.EASE_OUT)
+	melee_swing_tween.parallel().tween_property(target_holder, "rotation", windup_rotation, 0.10).set_ease(Tween.EASE_OUT)
+	melee_swing_tween.tween_property(target_holder, "position", strike_position, 0.10).set_ease(Tween.EASE_IN)
+	melee_swing_tween.parallel().tween_property(target_holder, "rotation", strike_rotation, 0.10).set_ease(Tween.EASE_IN)
+	melee_swing_tween.tween_property(target_holder, "position", follow_position, 0.10).set_ease(Tween.EASE_OUT)
+	melee_swing_tween.parallel().tween_property(target_holder, "rotation", follow_rotation, 0.10).set_ease(Tween.EASE_OUT)
+	melee_swing_tween.tween_property(target_holder, "position", rest_position, 0.14).set_ease(Tween.EASE_OUT)
+	melee_swing_tween.parallel().tween_property(target_holder, "rotation", rest_rotation, 0.14).set_ease(Tween.EASE_OUT)
+
+	melee_swing_started.emit(inventory.get_active_weapon() as MeleeWeaponData)
 
 
 func _server_melee() -> void:
@@ -201,6 +201,7 @@ func _server_melee() -> void:
 	if now < server_next_melee_time:
 		return
 	server_next_melee_time = now + maxf(melee_weapon.shooting_cooldown, 0.1)
+	_play_melee_swing.rpc()
 
 	var origin: Vector3 = camera.global_position
 	var direction: Vector3 = -camera.global_basis.z.normalized()
