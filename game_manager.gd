@@ -6,45 +6,105 @@ const STARTING_MONEY: int = 250
 const STARTING_ORANGE_JUICE: int = 0
 const DEFAULT_ORANGE_JUICE_LIMIT: int = 100
 
+# The server owns these dictionaries. Clients receive snapshots from the server.
 var money: Dictionary[int, int] = {}
 var orange_juice: Dictionary[int, int] = {}
 var orange_juice_limit: Dictionary[int, int] = {}
+var kills: Dictionary[int, int] = {}
+var deaths: Dictionary[int, int] = {}
+var display_names: Dictionary[int, String] = {}
+var next_player_number: int = 1
 
 
 func register_player(player_id: int) -> void:
-	if money.has(player_id):
+	if not multiplayer.is_server() or money.has(player_id):
 		return
 
 	money[player_id] = STARTING_MONEY
 	orange_juice[player_id] = STARTING_ORANGE_JUICE
 	orange_juice_limit[player_id] = DEFAULT_ORANGE_JUICE_LIMIT
+	kills[player_id] = 0
+	deaths[player_id] = 0
+	display_names[player_id] = "Player %d" % next_player_number
+	next_player_number += 1
 	player_resources_changed.emit(player_id)
+	_broadcast_resource_snapshot()
 
 
 func unregister_player(player_id: int) -> void:
+	if not multiplayer.is_server() or not money.has(player_id):
+		return
+
 	money.erase(player_id)
 	orange_juice.erase(player_id)
 	orange_juice_limit.erase(player_id)
+	kills.erase(player_id)
+	deaths.erase(player_id)
+	display_names.erase(player_id)
+	player_resources_changed.emit(player_id)
+	_broadcast_resource_snapshot()
+
+
+func get_player_ids() -> Array[int]:
+	var player_ids: Array[int] = []
+	for player_id in money.keys():
+		player_ids.append(int(player_id))
+	player_ids.sort()
+	return player_ids
 
 
 func get_money(player_id: int) -> int:
 	return money.get(player_id, 0)
 
 
+func get_kills(player_id: int) -> int:
+	return kills.get(player_id, 0)
+
+
+func get_deaths(player_id: int) -> int:
+	return deaths.get(player_id, 0)
+
+
+func get_player_display_name(player_id: int) -> String:
+	return display_names.get(player_id, "Player")
+
+
+func record_player_death(victim_id: int, killer_id: int = 0) -> void:
+	if not multiplayer.is_server() or not money.has(victim_id):
+		return
+
+	deaths[victim_id] = deaths.get(victim_id, 0) + 1
+	var transferred_money: int = int(floor(float(money[victim_id]) * 0.5))
+	money[victim_id] -= transferred_money
+
+	if killer_id != 0 and killer_id != victim_id and money.has(killer_id):
+		kills[killer_id] = kills.get(killer_id, 0) + 1
+		money[killer_id] += transferred_money
+
+	player_resources_changed.emit(victim_id)
+	if killer_id != 0 and killer_id != victim_id and money.has(killer_id):
+		player_resources_changed.emit(killer_id)
+	_broadcast_resource_snapshot()
+
+
 func add_money(player_id: int, amount: int) -> void:
+	if not multiplayer.is_server() or amount <= 0:
+		return
 	if not money.has(player_id):
 		register_player(player_id)
 
 	money[player_id] += amount
 	player_resources_changed.emit(player_id)
+	_broadcast_resource_snapshot()
 
 
 func spend_money(player_id: int, amount: int) -> bool:
-	if amount < 0 or get_money(player_id) < amount:
+	if not multiplayer.is_server() or not money.has(player_id) or amount < 0 or get_money(player_id) < amount:
 		return false
 
 	money[player_id] -= amount
 	player_resources_changed.emit(player_id)
+	_broadcast_resource_snapshot()
 	return true
 
 
@@ -52,10 +112,13 @@ func get_orange_juice(player_id: int) -> int:
 	return orange_juice.get(player_id, 0)
 
 
-func add_orange_juice(player_id: int, amount: int) -> void:
-	if amount <= 0:
-		return
+func get_orange_juice_limit(player_id: int) -> int:
+	return orange_juice_limit.get(player_id, DEFAULT_ORANGE_JUICE_LIMIT)
 
+
+func add_orange_juice(player_id: int, amount: int) -> void:
+	if not multiplayer.is_server() or amount <= 0:
+		return
 	if not orange_juice.has(player_id):
 		register_player(player_id)
 
@@ -64,24 +127,77 @@ func add_orange_juice(player_id: int, amount: int) -> void:
 		orange_juice_limit[player_id]
 	)
 	player_resources_changed.emit(player_id)
+	_broadcast_resource_snapshot()
 
 
 func consume_orange_juice(player_id: int, amount: int) -> bool:
-	if amount < 0 or get_orange_juice(player_id) < amount:
+	if not multiplayer.is_server() or not orange_juice.has(player_id) or amount < 0 or get_orange_juice(player_id) < amount:
 		return false
 
 	orange_juice[player_id] -= amount
 	player_resources_changed.emit(player_id)
+	_broadcast_resource_snapshot()
 	return true
 
 
 func set_orange_juice_limit(player_id: int, new_limit: int) -> void:
-	if new_limit < 0:
+	if not multiplayer.is_server() or new_limit < 0:
 		return
-
 	if not orange_juice.has(player_id):
 		register_player(player_id)
 
 	orange_juice_limit[player_id] = new_limit
 	orange_juice[player_id] = mini(orange_juice[player_id], new_limit)
 	player_resources_changed.emit(player_id)
+	_broadcast_resource_snapshot()
+
+
+func _broadcast_resource_snapshot() -> void:
+	if multiplayer.is_server():
+		_sync_resource_snapshot.rpc(
+			money.duplicate(true),
+			orange_juice.duplicate(true),
+			orange_juice_limit.duplicate(true),
+			kills.duplicate(true),
+			deaths.duplicate(true),
+			display_names.duplicate(true)
+		)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _sync_resource_snapshot(
+	server_money: Dictionary,
+	server_orange_juice: Dictionary,
+	server_juice_limits: Dictionary,
+	server_kills: Dictionary,
+	server_deaths: Dictionary,
+	server_display_names: Dictionary
+) -> void:
+	var affected_ids: Array[int] = get_player_ids()
+	for player_id in server_money.keys():
+		var id: int = int(player_id)
+		if not affected_ids.has(id):
+			affected_ids.append(id)
+
+	money.clear()
+	orange_juice.clear()
+	orange_juice_limit.clear()
+
+	for player_id in server_money:
+		money[int(player_id)] = int(server_money[player_id])
+	for player_id in server_orange_juice:
+		orange_juice[int(player_id)] = int(server_orange_juice[player_id])
+	for player_id in server_juice_limits:
+		orange_juice_limit[int(player_id)] = int(server_juice_limits[player_id])
+	kills.clear()
+	deaths.clear()
+	display_names.clear()
+	for player_id in server_kills:
+		kills[int(player_id)] = int(server_kills[player_id])
+	for player_id in server_deaths:
+		deaths[int(player_id)] = int(server_deaths[player_id])
+	for player_id in server_display_names:
+		display_names[int(player_id)] = str(server_display_names[player_id])
+
+	for player_id in affected_ids:
+		player_resources_changed.emit(player_id)

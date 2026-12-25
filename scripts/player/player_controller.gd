@@ -24,6 +24,8 @@ signal health_changed(current_health: int, maximum_health: int)
 @onready var ammo_hud: CanvasLayer = $AmmoHUD
 @onready var health_bar: ProgressBar = $AmmoHUD/HealthBar
 @onready var health_label: Label = $AmmoHUD/HealthLabel
+@onready var body_mesh: MeshInstance3D = $BodyMesh
+@onready var collision_shape: CollisionShape3D = $CollisionShape3D
 
 var look_pitch: float = 0.0
 var network_timer: float = 0.0
@@ -32,6 +34,8 @@ const MAX_REMOTE_EXTRAPOLATION: float = 0.05
 var remote_snapshots: Array[Dictionary] = []
 var current_health: int = 100
 var is_dead: bool = false
+var death_screen: Control
+var death_message: Label
 
 
 func _ready() -> void:
@@ -44,8 +48,10 @@ func _ready() -> void:
 	weapon_holder.visible = is_local_player
 	world_weapon_holder.visible = not is_local_player
 	ammo_hud.visible = is_local_player
+	_set_dead_visuals(false)
 
 	if is_local_player:
+		_build_death_screen()
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
@@ -207,7 +213,7 @@ func _physics_process(delta: float) -> void:
 		sync_state.rpc(global_position, rotation.y, head.rotation.x)
 
 
-func apply_damage(amount: float) -> void:
+func apply_damage(amount: float, attacker_id: int = 0) -> void:
 	if not multiplayer.is_server() or is_dead or amount <= 0.0:
 		return
 
@@ -215,7 +221,13 @@ func apply_damage(amount: float) -> void:
 	is_dead = current_health <= 0
 	_update_health_hud()
 	health_changed.emit(current_health, max_health)
-	_sync_health.rpc(current_health)
+	_set_dead_visuals(is_dead)
+
+	if is_dead:
+		GameManager.record_player_death(get_multiplayer_authority(), attacker_id)
+		_show_death_screen(attacker_id)
+
+	_sync_health.rpc(current_health, attacker_id)
 
 
 func _update_health_hud() -> void:
@@ -228,7 +240,7 @@ func _update_health_hud() -> void:
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func _sync_health(new_health: int) -> void:
+func _sync_health(new_health: int, attacker_id: int = 0) -> void:
 	if multiplayer.get_remote_sender_id() != 1:
 		return
 
@@ -236,6 +248,123 @@ func _sync_health(new_health: int) -> void:
 	is_dead = current_health <= 0
 	_update_health_hud()
 	health_changed.emit(current_health, max_health)
+	_set_dead_visuals(is_dead)
+	if is_dead:
+		_show_death_screen(attacker_id)
+
+
+func _build_death_screen() -> void:
+	death_screen = Control.new()
+	death_screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	death_screen.visible = false
+	death_screen.mouse_filter = Control.MOUSE_FILTER_STOP
+	ammo_hud.add_child(death_screen)
+
+	var dimmer := ColorRect.new()
+	dimmer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dimmer.color = Color(0.0, 0.0, 0.0, 0.72)
+	dimmer.mouse_filter = Control.MOUSE_FILTER_STOP
+	death_screen.add_child(dimmer)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	death_screen.add_child(center)
+
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(360.0, 190.0)
+	center.add_child(panel)
+
+	var content := VBoxContainer.new()
+	content.alignment = BoxContainer.ALIGNMENT_CENTER
+	content.add_theme_constant_override("separation", 18)
+	panel.add_child(content)
+
+	death_message = Label.new()
+	death_message.text = "YOU DIED"
+	death_message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	death_message.add_theme_font_size_override("font_size", 30)
+	death_message.add_theme_color_override("font_color", Color(1.0, 0.45, 0.25))
+	content.add_child(death_message)
+
+	var respawn_button := Button.new()
+	respawn_button.text = "RESPAWN"
+	respawn_button.custom_minimum_size = Vector2(180.0, 44.0)
+	respawn_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	respawn_button.pressed.connect(_request_respawn)
+	content.add_child(respawn_button)
+
+
+func _set_dead_visuals(dead: bool) -> void:
+	body_mesh.visible = not dead
+	world_weapon_holder.visible = not dead and not is_multiplayer_authority()
+	weapon_holder.visible = not dead and is_multiplayer_authority()
+	collision_shape.set_deferred("disabled", dead)
+
+
+func _show_death_screen(attacker_id: int) -> void:
+	if not is_multiplayer_authority() or death_screen == null:
+		return
+
+	if attacker_id > 0 and attacker_id != get_multiplayer_authority():
+		death_message.text = "YOU DIED\nKilled by %s" % GameManager.get_player_display_name(attacker_id)
+	else:
+		death_message.text = "YOU DIED"
+
+	death_screen.visible = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func _request_respawn() -> void:
+	if not is_dead:
+		return
+
+	if multiplayer.is_server():
+		_server_respawn()
+	else:
+		request_respawn.rpc_id(1)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func request_respawn() -> void:
+	if not multiplayer.is_server():
+		return
+
+	var sender_id: int = multiplayer.get_remote_sender_id()
+	if sender_id != get_multiplayer_authority():
+		return
+	_server_respawn()
+
+
+func _server_respawn() -> void:
+	if not multiplayer.is_server() or not is_dead:
+		return
+
+	var arena: Node = get_tree().current_scene
+	if arena == null or not arena.has_method("get_player_spawn_position"):
+		return
+
+	var spawn_position: Vector3 = arena.call("get_player_spawn_position", get_multiplayer_authority())
+	_sync_respawn.rpc(spawn_position)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _sync_respawn(spawn_position: Vector3) -> void:
+	if not multiplayer.is_server() and multiplayer.get_remote_sender_id() != 1:
+		return
+
+	global_position = spawn_position
+	velocity = Vector3.ZERO
+	current_health = max_health
+	is_dead = false
+	remote_snapshots.clear()
+	_set_dead_visuals(false)
+	_update_health_hud()
+	health_changed.emit(current_health, max_health)
+
+	if is_multiplayer_authority():
+		if death_screen != null:
+			death_screen.visible = false
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 @rpc("any_peer", "call_remote", "unreliable_ordered")

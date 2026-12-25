@@ -262,7 +262,7 @@ func _server_melee() -> void:
 			continue
 
 		already_hit[target.get_instance_id()] = true
-		target.apply_damage(melee_weapon.damage)
+		target.apply_damage(melee_weapon.damage, player.get_multiplayer_authority())
 
 
 func _server_fire() -> void:
@@ -305,7 +305,7 @@ func _server_fire() -> void:
 		hit_position = hit["position"]
 		var hit_player: PlayerController = hit["collider"] as PlayerController
 		if hit_player != null:
-			hit_player.apply_damage(weapon.damage)
+			hit_player.apply_damage(weapon.damage, player.get_multiplayer_authority())
 
 	_show_tracer.rpc(origin, hit_position, weapon.tracer_color)
 
@@ -333,7 +333,7 @@ func _server_fire_shotgun(weapon: WeaponData) -> void:
 			hit_position = hit["position"]
 			var hit_player: PlayerController = hit["collider"] as PlayerController
 			if hit_player != null:
-				hit_player.apply_damage(weapon.damage)
+				hit_player.apply_damage(weapon.damage, player.get_multiplayer_authority())
 		hit_positions.append(hit_position)
 
 	_show_shotgun_tracers.rpc(origin, hit_positions, weapon.tracer_color)

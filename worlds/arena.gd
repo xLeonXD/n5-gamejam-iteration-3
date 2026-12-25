@@ -39,6 +39,9 @@ func spawn_player(peer_id: int) -> void:
 	player.name = player_name
 	player.set_multiplayer_authority(peer_id)
 	add_child(player)
+	if multiplayer.is_server():
+		GameManager.register_player(peer_id)
+
 	if NetworkManager.sandbox_mode:
 		player.global_position = Vector3(0.0, 1.0, 2.5)
 	else:
@@ -68,6 +71,17 @@ func _request_existing_player_states_from_server() -> void:
 		if player == null:
 			continue
 		player.inventory.send_state_to_peer(joining_peer_id)
+
+
+func get_player_spawn_position(peer_id: int) -> Vector3:
+	if NetworkManager.sandbox_mode:
+		return Vector3(0.0, 1.0, 2.5)
+
+	var player_ids: Array[int] = GameManager.get_player_ids()
+	var spawn_index: int = player_ids.find(peer_id)
+	if spawn_index < 0:
+		spawn_index = maxi(player_ids.size() - 1, 0)
+	return Vector3(float(spawn_index) * SPAWN_DISTANCE, 1.0, 0.0)
 
 
 func _spawn_sandbox_weapons() -> void:
@@ -249,6 +263,9 @@ func _find_weapon_data(weapon_id: StringName) -> WeaponData:
 
 
 func _on_peer_disconnected(peer_id: int) -> void:
+	if multiplayer.is_server():
+		GameManager.unregister_player(peer_id)
+
 	var player := get_node_or_null(str(peer_id))
 	if player:
 		player.queue_free()
