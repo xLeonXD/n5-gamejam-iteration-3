@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://b100v62g8m04u"]
 
 [ext_resource type="Script" uid="uid://cnhf416car201" path="res://worlds/arena.gd" id="2_arena"]
+[ext_resource type="PackedScene" path="res://scenes/main_scene.tscn" id="3_world"]
 
 [sub_resource type="Environment" id="Environment_arena"]
 background_mode = 1
@@ -8,12 +9,6 @@ background_color = Color(0.055, 0.065, 0.085, 1)
 ambient_light_source = 1
 ambient_light_color = Color(0.65, 0.7, 0.8, 1)
 ambient_light_energy = 0.7
-
-[sub_resource type="BoxMesh" id="FloorMesh"]
-size = Vector3(80, 1, 80)
-
-[sub_resource type="BoxShape3D" id="FloorShape"]
-size = Vector3(80, 1, 80)
 
 [sub_resource type="BoxMesh" id="DeskTopMesh"]
 size = Vector3(2.4, 0.12, 1.2)
@@ -45,6 +40,8 @@ emission_energy_multiplier = 1.2
 [node name="Arena" type="Node3D" unique_id=1720170582]
 script = ExtResource("2_arena")
 
+[node name="WorldTerrain" parent="." instance=ExtResource("3_world")]
+
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1540141044]
 environment = SubResource("Environment_arena")
 
@@ -52,14 +49,6 @@ environment = SubResource("Environment_arena")
 transform = Transform3D(0.99721926, -0.07102967, 0.02254913, -0.027012661, -0.06252001, 0.99767816, -0.069454975, -0.99551296, -0.064264864, 0, 18.282894, 0)
 shadow_enabled = true
 shadow_opacity = 0.24
-
-[node name="Floor" type="StaticBody3D" parent="." unique_id=47164553]
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Floor" unique_id=69718592]
-mesh = SubResource("FloorMesh")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor" unique_id=1617918892]
-shape = SubResource("FloorShape")
 
 [node name="DroppedWeapons" type="Node3D" parent="."]
 
