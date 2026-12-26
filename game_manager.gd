@@ -2,8 +2,8 @@ extends Node
 
 signal player_resources_changed(player_id: int)
 
-const STARTING_MONEY: int = 10000
-const STARTING_ORANGE_JUICE: int = 100
+const STARTING_MONEY: int = 50
+const STARTING_ORANGE_JUICE: int = 0
 const DEFAULT_ORANGE_JUICE_LIMIT: int = 100
 
 # The server owns these dictionaries. Clients receive snapshots from the server.
