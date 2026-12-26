@@ -47,6 +47,9 @@ func spawn_player(peer_id: int) -> void:
 	else:
 		player.global_position = Vector3(float(get_child_count() - 1) * SPAWN_DISTANCE, 1.0, 0.0)
 
+	if peer_id == multiplayer.get_unique_id():
+		_configure_terrain_for_player(player)
+
 	# A joining client requests snapshots only after its player nodes exist.
 	if not multiplayer.is_server() and peer_id == multiplayer.get_unique_id():
 		call_deferred("_request_existing_player_states")
@@ -291,3 +294,13 @@ func _on_peer_disconnected(peer_id: int) -> void:
 	var player := get_node_or_null(str(peer_id))
 	if player:
 		player.queue_free()
+
+func _configure_terrain_for_player(player: PlayerController) -> void:
+	var terrain: Terrain3D = get_node_or_null("WorldTerrain/Terrain3DObjects/Terrain3D") as Terrain3D
+	if terrain == null:
+		push_warning("Main Terrain3D node was not found in the arena.")
+		return
+
+	terrain.collision_target = player
+	terrain.collision_mask = 3
+	terrain.clipmap_target = player
