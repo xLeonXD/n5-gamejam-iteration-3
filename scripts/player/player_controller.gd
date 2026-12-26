@@ -605,6 +605,7 @@ func apply_damage(amount: float, attacker_id: int = 0) -> void:
 	_set_dead_visuals(is_dead)
 
 	if is_dead:
+		inventory.reset_to_starting_loadout.rpc()
 		GameManager.record_player_death(get_multiplayer_authority(), attacker_id)
 		_show_death_screen(attacker_id)
 
