@@ -162,6 +162,24 @@ func _receive_inventory_state_from_server(remote_active_slot: int, slot_weapon_i
 	inventory_changed.emit()
 
 
+@rpc("any_peer", "call_local", "reliable")
+func reset_to_starting_loadout() -> void:
+	if not multiplayer.is_server() and multiplayer.get_remote_sender_id() != 1:
+		return
+
+	for index in range(SLOT_COUNT):
+		slots[index] = null
+
+	var knife: WeaponData = get_weapon_data(&"melee_knife")
+	if knife != null:
+		slots[0] = _create_weapon_instance(knife, StringName("%d_respawn_knife" % get_multiplayer_authority()))
+
+	active_slot = 0
+	active_slot_changed.emit(active_slot)
+	_equip_active_weapon()
+	inventory_changed.emit()
+
+
 func get_active_weapon() -> WeaponData:
 	if not _is_valid_slot(active_slot):
 		return null
