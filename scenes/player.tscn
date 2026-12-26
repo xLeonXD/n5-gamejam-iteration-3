@@ -122,9 +122,7 @@ transform = Transform3D(0.06825939, 0.031230405, 0.9971787, -0.14595431, 0.98906
 
 [node name="Inventory" type="Node" parent="." unique_id=1834952608]
 script = ExtResource("2_inventory")
-initial_weapon = SubResource("FranchiSPAS12WeaponData")
-secondary_weapon = SubResource("KS23WeaponData")
-tertiary_weapon = ExtResource("11_melee_hatchet")
+initial_weapon = ExtResource("9_melee_knife")
 melee_knife = ExtResource("9_melee_knife")
 melee_karambit = ExtResource("10_melee_karambit")
 melee_hatchet = ExtResource("11_melee_hatchet")
@@ -132,7 +130,6 @@ g34_weapon = SubResource("G34WeaponData")
 pistollo_77_weapon = SubResource("PistolloWeaponData")
 shotgun_franchi_weapon = SubResource("FranchiSPAS12WeaponData")
 shotgun_ks23_weapon = SubResource("KS23WeaponData")
-quaternary_weapon = SubResource("SniperHeraH6WeaponData")
 sniper_hera_h6_weapon = SubResource("SniperHeraH6WeaponData")
 
 [node name="WeaponController" type="Node" parent="." unique_id=1834952609]
