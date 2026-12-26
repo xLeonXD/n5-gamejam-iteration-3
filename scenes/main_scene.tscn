@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://dd1hibrvl01dp"]
 
 [ext_resource type="Script" uid="uid://dbndw8p05yam7" path="res://addons/terrain_3d/utils/terrain_3d_objects.gd" id="1_7ykc4"]
-[ext_resource type="Terrain3DMeshAsset" path="res://textures" id="2_pu3yx"]
+
 [ext_resource type="Texture2D" uid="uid://ddprscrpsofah" path="res://demo/assets/textures/ground037_alb_ht.png" id="3_gubc5"]
 
 [sub_resource type="Terrain3DMaterial" id="Terrain3DMaterial_rt2n2"]
@@ -88,7 +88,7 @@ albedo_texture = SubResource("ImageTexture_4w45t")
 normal_texture = SubResource("ImageTexture_si52b")
 
 [sub_resource type="Terrain3DAssets" id="Terrain3DAssets_6u1mn"]
-mesh_list = Array[Terrain3DMeshAsset]([ExtResource("2_pu3yx"), SubResource("Terrain3DMeshAsset_18nlu")])
+mesh_list = Array[Terrain3DMeshAsset]([SubResource("Terrain3DMeshAsset_18nlu")])
 texture_list = Array[Terrain3DTextureAsset]([SubResource("Terrain3DTextureAsset_e1cbu"), SubResource("Terrain3DTextureAsset_01n6w")])
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_o5qli"]
