@@ -36,6 +36,39 @@ var current_health: int = 100
 var is_dead: bool = false
 var death_screen: Control
 var death_message: Label
+var computer_open: bool = false
+var computer_screen: Control
+var computer_money_label: Label
+var computer_juice_label: Label
+var sell_juice_button: Button
+var sell_description_label: Label
+var shop_status_label: Label
+var shop_buttons: Dictionary = {}
+var upgrade_buttons: Dictionary = {}
+
+const SHOP_WEAPONS: Array[Dictionary] = [
+	{"id": &"g34", "name": "Handgun", "category": "G34", "price": 20},
+	{"id": &"melee_knife", "name": "Knife", "category": "Melee", "price": 5},
+	{"id": &"melee_karambit", "name": "Karambit", "category": "Melee", "price": 30},
+	{"id": &"melee_hatchet", "name": "Hatchet", "category": "Melee", "price": 30},
+	{"id": &"pistollo_77", "name": "Pistollo", "category": "Assault rifle", "price": 85},
+	{"id": &"franchi_spas_12", "name": "SPAS-12", "category": "Shotgun", "price": 60},
+	{"id": &"ks_23", "name": "KS-23", "category": "Shotgun", "price": 110},
+	{"id": &"sniper_hera_h6", "name": "Sniper", "category": "Sniper rifle", "price": 100}
+]
+
+
+const SHOP_UPGRADES: Array[Dictionary] = [
+	{"id": &"health_50", "name": "+50 Maximum HP", "description": "Adds 50 to maximum and current HP.", "price": 30, "type": &"health", "value": 50},
+	{"id": &"juice_capacity_100", "name": "+100 Orange Juice Capacity", "description": "Adds 100 to your orange juice capacity.", "price": 20, "type": &"juice_capacity", "value": 100},
+	{"id": &"health_25_a", "name": "+25 Maximum HP", "description": "Adds 25 to maximum and current HP.", "price": 200, "type": &"health", "value": 25},
+	{"id": &"juice_capacity_200", "name": "+200 Orange Juice Capacity", "description": "Adds 200 to your orange juice capacity.", "price": 60, "type": &"juice_capacity", "value": 200},
+	{"id": &"health_25_b", "name": "+25 Maximum HP", "description": "Adds 25 to maximum and current HP.", "price": 400, "type": &"health", "value": 25},
+	{"id": &"juice_capacity_300", "name": "+300 Orange Juice Capacity", "description": "Adds 300 to your orange juice capacity.", "price": 200, "type": &"juice_capacity", "value": 300},
+	{"id": &"juice_sell_2", "name": "Orange Juice Sale: $2 / 10", "description": "Sell each 10 orange juice for $2.", "price": 60, "type": &"sell_rate", "value": 2},
+	{"id": &"juice_sell_5", "name": "Orange Juice Sale: $5 / 10", "description": "Sell each 10 orange juice for $5.", "price": 130, "type": &"sell_rate", "value": 5},
+	{"id": &"juice_sell_8", "name": "Orange Juice Sale: $8 / 10", "description": "Sell each 10 orange juice for $8.", "price": 200, "type": &"sell_rate", "value": 8}
+]
 
 
 func _ready() -> void:
@@ -52,6 +85,7 @@ func _ready() -> void:
 
 	if is_local_player:
 		_build_death_screen()
+		_build_computer_screen()
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
@@ -111,6 +145,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not is_multiplayer_authority() or is_dead:
 		return
 
+	if computer_open:
+		if event.is_action_pressed("ui_cancel"):
+			_close_computer()
+		return
+
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode >= KEY_1 and event.keycode <= KEY_4:
 			inventory.select_slot(event.keycode - KEY_1)
@@ -118,6 +157,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_request_pickup()
 		elif event.keycode == KEY_G:
 			_request_drop()
+		elif event.keycode == KEY_F:
+			_try_open_computer()
 
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		rotate_y(-event.relative.x * mouse_sensitivity)
@@ -133,6 +174,346 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if event is InputEventMouseButton and event.pressed and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _try_open_computer() -> void:
+	var ray_start: Vector3 = camera.global_position
+	var ray_end: Vector3 = ray_start - camera.global_basis.z * 5.0
+	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(ray_start, ray_end)
+	query.collide_with_areas = true
+	query.exclude = [get_rid()]
+	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return
+
+	var target: Area3D = hit.get("collider") as Area3D
+	if target != null and target.is_in_group("computer_interactable"):
+		_open_computer()
+
+
+func _build_computer_screen() -> void:
+	computer_screen = Control.new()
+	computer_screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	computer_screen.visible = false
+	computer_screen.mouse_filter = Control.MOUSE_FILTER_STOP
+	ammo_hud.add_child(computer_screen)
+
+	var dimmer := ColorRect.new()
+	dimmer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dimmer.color = Color(0.005, 0.01, 0.02, 0.88)
+	dimmer.mouse_filter = Control.MOUSE_FILTER_STOP
+	computer_screen.add_child(dimmer)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	computer_screen.add_child(center)
+
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(820.0, 560.0)
+	center.add_child(panel)
+
+	var content := VBoxContainer.new()
+	content.add_theme_constant_override("separation", 12)
+	panel.add_child(content)
+
+	var heading := Label.new()
+	heading.text = "WORKSTATION"
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.add_theme_font_size_override("font_size", 28)
+	content.add_child(heading)
+
+	var wallet_row := HBoxContainer.new()
+	wallet_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	wallet_row.add_theme_constant_override("separation", 28)
+	content.add_child(wallet_row)
+
+	computer_money_label = Label.new()
+	wallet_row.add_child(computer_money_label)
+	computer_juice_label = Label.new()
+	wallet_row.add_child(computer_juice_label)
+
+	var tabs := TabContainer.new()
+	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	content.add_child(tabs)
+
+	var sell_tab := VBoxContainer.new()
+	sell_tab.name = "Sell Orange Juice"
+	sell_tab.add_theme_constant_override("separation", 16)
+	tabs.add_child(sell_tab)
+
+	sell_description_label = Label.new()
+	sell_description_label.text = "Sell orange juice in batches of 10. Current payout: $%d per batch." % GameManager.get_orange_juice_sell_rate(get_multiplayer_authority())
+	sell_description_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sell_tab.add_child(sell_description_label)
+
+	sell_juice_button = Button.new()
+	sell_juice_button.text = "SELL 10 ORANGE JUICE  —  $%d" % GameManager.get_orange_juice_sell_rate(get_multiplayer_authority())
+	sell_juice_button.custom_minimum_size = Vector2(280.0, 52.0)
+	sell_juice_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	sell_juice_button.pressed.connect(_request_sell_juice)
+	sell_tab.add_child(sell_juice_button)
+
+	var shop_tab := VBoxContainer.new()
+	shop_tab.name = "Buy Weapons"
+	shop_tab.add_theme_constant_override("separation", 8)
+	tabs.add_child(shop_tab)
+
+	var shop_hint := Label.new()
+	shop_hint.text = "Purchased weapons spawn on the ground beside the computer. Press E to pick one up."
+	shop_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	shop_tab.add_child(shop_hint)
+
+	var weapon_scroll := ScrollContainer.new()
+	weapon_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	shop_tab.add_child(weapon_scroll)
+
+	var weapon_list := VBoxContainer.new()
+	weapon_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	weapon_list.add_theme_constant_override("separation", 6)
+	weapon_scroll.add_child(weapon_list)
+
+	for weapon_info: Dictionary in SHOP_WEAPONS:
+		var weapon_id: StringName = StringName(weapon_info["id"])
+		var entry := HBoxContainer.new()
+		entry.custom_minimum_size = Vector2(0.0, 48.0)
+		weapon_list.add_child(entry)
+
+		var details := VBoxContainer.new()
+		details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		entry.add_child(details)
+
+		var weapon_name := Label.new()
+		weapon_name.text = str(weapon_info["name"])
+		weapon_name.add_theme_font_size_override("font_size", 17)
+		details.add_child(weapon_name)
+
+		var weapon_category := Label.new()
+		weapon_category.text = "%s  •  $%d" % [str(weapon_info["category"]), int(weapon_info["price"])]
+		weapon_category.add_theme_font_size_override("font_size", 13)
+		details.add_child(weapon_category)
+
+		var buy_button := Button.new()
+		buy_button.text = "BUY"
+		buy_button.custom_minimum_size = Vector2(100.0, 38.0)
+		buy_button.pressed.connect(_request_weapon_purchase.bind(weapon_id))
+		entry.add_child(buy_button)
+		shop_buttons[weapon_id] = buy_button
+
+	shop_status_label = Label.new()
+	shop_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	shop_tab.add_child(shop_status_label)
+
+	var upgrades_tab := VBoxContainer.new()
+	upgrades_tab.name = "Upgrades"
+	upgrades_tab.add_theme_constant_override("separation", 6)
+	tabs.add_child(upgrades_tab)
+
+	var upgrade_scroll := ScrollContainer.new()
+	upgrade_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	upgrades_tab.add_child(upgrade_scroll)
+
+	var upgrade_list := VBoxContainer.new()
+	upgrade_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	upgrade_list.add_theme_constant_override("separation", 8)
+	upgrade_scroll.add_child(upgrade_list)
+
+	for upgrade_info: Dictionary in SHOP_UPGRADES:
+		var upgrade_entry := HBoxContainer.new()
+		upgrade_entry.custom_minimum_size = Vector2(0.0, 52.0)
+		upgrade_list.add_child(upgrade_entry)
+
+		var upgrade_details := VBoxContainer.new()
+		upgrade_details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		upgrade_entry.add_child(upgrade_details)
+
+		var upgrade_name := Label.new()
+		upgrade_name.text = str(upgrade_info["name"])
+		upgrade_name.add_theme_font_size_override("font_size", 16)
+		upgrade_details.add_child(upgrade_name)
+
+		var upgrade_description := Label.new()
+		upgrade_description.text = "%s  •  $%d" % [str(upgrade_info["description"]), int(upgrade_info["price"])]
+		upgrade_description.add_theme_font_size_override("font_size", 12)
+		upgrade_details.add_child(upgrade_description)
+
+		var upgrade_button := Button.new()
+		upgrade_button.text = "BUY"
+		upgrade_button.custom_minimum_size = Vector2(100.0, 38.0)
+		upgrade_button.pressed.connect(_request_upgrade_purchase.bind(StringName(upgrade_info["id"])))
+		upgrade_entry.add_child(upgrade_button)
+		upgrade_buttons[StringName(upgrade_info["id"])] = upgrade_button
+
+	var close_button := Button.new()
+	close_button.text = "CLOSE"
+	close_button.custom_minimum_size = Vector2(140.0, 42.0)
+	close_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	close_button.pressed.connect(_close_computer)
+	content.add_child(close_button)
+
+	GameManager.player_resources_changed.connect(_on_computer_resources_changed)
+	_refresh_computer_ui()
+
+
+func _refresh_computer_ui() -> void:
+	var player_id: int = get_multiplayer_authority()
+	computer_money_label.text = "MONEY: $%d" % GameManager.get_money(player_id)
+	computer_juice_label.text = "ORANGE JUICE: %d / %d" % [
+		GameManager.get_orange_juice(player_id),
+		GameManager.get_orange_juice_limit(player_id)
+	]
+	sell_description_label.text = "Sell orange juice in batches of 10. Current payout: $%d per batch." % GameManager.get_orange_juice_sell_rate(player_id)
+	sell_juice_button.text = "SELL 10 ORANGE JUICE  —  $%d" % GameManager.get_orange_juice_sell_rate(player_id)
+	sell_juice_button.disabled = GameManager.get_orange_juice(player_id) < 10
+
+	for weapon_info: Dictionary in SHOP_WEAPONS:
+		var weapon_id: StringName = StringName(weapon_info["id"])
+		var buy_button: Button = shop_buttons[weapon_id]
+		buy_button.disabled = GameManager.get_money(player_id) < int(weapon_info["price"])
+
+	for upgrade_info: Dictionary in SHOP_UPGRADES:
+		var upgrade_id: StringName = StringName(upgrade_info["id"])
+		var upgrade_button: Button = upgrade_buttons[upgrade_id]
+		var already_owned: bool = GameManager.has_upgrade(player_id, upgrade_id)
+		upgrade_button.disabled = already_owned or GameManager.get_money(player_id) < int(upgrade_info["price"])
+		upgrade_button.text = "OWNED" if already_owned else "BUY"
+
+
+func _on_computer_resources_changed(player_id: int) -> void:
+	if player_id == get_multiplayer_authority() and computer_money_label != null:
+		_refresh_computer_ui()
+
+
+func _request_sell_juice() -> void:
+	if multiplayer.is_server():
+		_server_sell_juice(get_multiplayer_authority())
+	else:
+		request_sell_juice.rpc_id(1)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func request_sell_juice() -> void:
+	if not multiplayer.is_server():
+		return
+	var sender_id: int = multiplayer.get_remote_sender_id()
+	if sender_id != get_multiplayer_authority():
+		return
+	_server_sell_juice(sender_id)
+
+
+func _server_sell_juice(player_id: int) -> void:
+	if not multiplayer.is_server() or is_dead or not _is_near_computer():
+		return
+	GameManager.sell_orange_juice(player_id)
+
+
+func _request_weapon_purchase(weapon_id: StringName) -> void:
+	if multiplayer.is_server():
+		_server_buy_weapon(get_multiplayer_authority(), weapon_id)
+	else:
+		request_weapon_purchase.rpc_id(1, weapon_id)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func request_weapon_purchase(weapon_id: StringName) -> void:
+	if not multiplayer.is_server():
+		return
+	var sender_id: int = multiplayer.get_remote_sender_id()
+	if sender_id != get_multiplayer_authority() or not _is_near_computer():
+		return
+	_server_buy_weapon(sender_id, weapon_id)
+
+
+func _server_buy_weapon(player_id: int, weapon_id: StringName) -> void:
+	if not multiplayer.is_server() or is_dead or not _is_near_computer():
+		return
+
+	var price: int = -1
+	for weapon_info: Dictionary in SHOP_WEAPONS:
+		if StringName(weapon_info["id"]) == weapon_id:
+			price = int(weapon_info["price"])
+			break
+	if price < 0:
+		return
+
+	var weapon_template: WeaponData = inventory.get_weapon_data(weapon_id)
+	if weapon_template == null or not GameManager.spend_money(player_id, price):
+		return
+
+	var instance_id: StringName = StringName("%d_shop_%d" % [player_id, Time.get_ticks_usec()])
+	var arena: Node = get_tree().current_scene
+	if arena == null or not arena.has_method("spawn_shop_weapon"):
+		GameManager.add_money(player_id, price)
+		return
+
+	arena.call("spawn_shop_weapon", weapon_id, instance_id)
+
+
+func _request_upgrade_purchase(upgrade_id: StringName) -> void:
+	if multiplayer.is_server():
+		_server_buy_upgrade(get_multiplayer_authority(), upgrade_id)
+	else:
+		request_upgrade_purchase.rpc_id(1, upgrade_id)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func request_upgrade_purchase(upgrade_id: StringName) -> void:
+	if not multiplayer.is_server():
+		return
+	var sender_id: int = multiplayer.get_remote_sender_id()
+	if sender_id != get_multiplayer_authority() or not _is_near_computer():
+		return
+	_server_buy_upgrade(sender_id, upgrade_id)
+
+
+func _server_buy_upgrade(player_id: int, upgrade_id: StringName) -> void:
+	if not multiplayer.is_server() or is_dead or not _is_near_computer():
+		return
+
+	for upgrade_info: Dictionary in SHOP_UPGRADES:
+		if StringName(upgrade_info["id"]) != upgrade_id:
+			continue
+
+		var price: int = int(upgrade_info["price"])
+		var effect_type: StringName = StringName(upgrade_info["type"])
+		var effect_value: int = int(upgrade_info["value"])
+		if not GameManager.purchase_upgrade(player_id, upgrade_id, price, effect_type, effect_value):
+			return
+
+		if effect_type == &"health":
+			max_health += effect_value
+			current_health += effect_value
+			_sync_max_health.rpc(max_health, current_health)
+			_update_health_hud()
+			health_changed.emit(current_health, max_health)
+		return
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _sync_max_health(new_max_health: int, new_current_health: int) -> void:
+	if multiplayer.get_remote_sender_id() != 1:
+		return
+	max_health = new_max_health
+	current_health = new_current_health
+	_update_health_hud()
+	health_changed.emit(current_health, max_health)
+
+
+func _is_near_computer() -> bool:
+	var computer: Node3D = get_tree().current_scene.get_node_or_null("DeskComputer") as Node3D
+	return computer != null and global_position.distance_to(computer.global_position) <= 5.0
+
+
+func _open_computer() -> void:
+	computer_open = true
+	velocity = Vector3.ZERO
+	computer_screen.visible = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func _close_computer() -> void:
+	computer_open = false
+	computer_screen.visible = false
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 func _request_pickup() -> void:
@@ -177,7 +558,7 @@ func _request_drop() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if not is_multiplayer_authority() or is_dead:
+	if not is_multiplayer_authority() or is_dead or computer_open:
 		return
 
 	if not is_on_floor():
@@ -224,6 +605,7 @@ func apply_damage(amount: float, attacker_id: int = 0) -> void:
 	_set_dead_visuals(is_dead)
 
 	if is_dead:
+		inventory.reset_to_starting_loadout.rpc()
 		GameManager.record_player_death(get_multiplayer_authority(), attacker_id)
 		_show_death_screen(attacker_id)
 

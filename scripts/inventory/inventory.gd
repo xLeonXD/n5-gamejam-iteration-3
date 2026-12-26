@@ -162,6 +162,24 @@ func _receive_inventory_state_from_server(remote_active_slot: int, slot_weapon_i
 	inventory_changed.emit()
 
 
+@rpc("any_peer", "call_local", "reliable")
+func reset_to_starting_loadout() -> void:
+	if not multiplayer.is_server() and multiplayer.get_remote_sender_id() != 1:
+		return
+
+	for index in range(SLOT_COUNT):
+		slots[index] = null
+
+	var knife: WeaponData = get_weapon_data(&"melee_knife")
+	if knife != null:
+		slots[0] = _create_weapon_instance(knife, StringName("%d_respawn_knife" % get_multiplayer_authority()))
+
+	active_slot = 0
+	active_slot_changed.emit(active_slot)
+	_equip_active_weapon()
+	inventory_changed.emit()
+
+
 func get_active_weapon() -> WeaponData:
 	if not _is_valid_slot(active_slot):
 		return null
@@ -213,6 +231,23 @@ func get_weapon_data(weapon_id: StringName) -> WeaponData:
 		if weapon != null and weapon.weapon_id == weapon_id:
 			return weapon
 	return null
+
+
+@rpc("any_peer", "call_local", "reliable")
+func sync_purchased_weapon(slot_index: int, weapon_id: StringName, instance_id: StringName) -> void:
+	if not multiplayer.is_server() and multiplayer.get_remote_sender_id() != 1:
+		return
+	if not _is_valid_slot(slot_index):
+		return
+
+	var weapon_template: WeaponData = get_weapon_data(weapon_id)
+	if weapon_template == null:
+		return
+
+	slots[slot_index] = _create_weapon_instance(weapon_template, instance_id)
+	if slot_index == active_slot:
+		_equip_active_weapon()
+	inventory_changed.emit()
 
 
 @rpc("any_peer", "call_remote", "reliable")

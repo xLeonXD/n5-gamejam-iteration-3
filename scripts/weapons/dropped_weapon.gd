@@ -10,6 +10,21 @@ var float_time: float = 0.0
 var base_visual_position: Vector3
 
 
+func _ready() -> void:
+	if multiplayer.is_server():
+		_expire_after_timeout()
+
+
+func _expire_after_timeout() -> void:
+	await get_tree().create_timer(100.0).timeout
+	if not is_instance_valid(self) or not multiplayer.is_server():
+		return
+
+	var arena: Node = get_tree().current_scene
+	if arena != null and arena.has_method("remove_dropped_weapon"):
+		arena.remove_dropped_weapon.rpc(name)
+
+
 func setup(data: WeaponData, instance_id: StringName, magazine: int, reserve: int) -> void:
 	weapon_data = data
 	weapon_instance_id = instance_id

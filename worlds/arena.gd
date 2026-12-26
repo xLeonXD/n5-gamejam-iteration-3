@@ -214,6 +214,28 @@ func request_drop(slot_index: int, magazine: int, reserve: int) -> void:
 	)
 
 
+func spawn_shop_weapon(weapon_id: StringName, instance_id: StringName) -> void:
+	if not multiplayer.is_server():
+		return
+
+	var weapon: WeaponData = _find_weapon_data(weapon_id)
+	var container: Node3D = get_node_or_null("DroppedWeapons") as Node3D
+	if weapon == null or container == null:
+		return
+
+	var pickup_id: String = "shop_%d" % next_dropped_weapon_id
+	next_dropped_weapon_id += 1
+	var drop_position: Vector3 = Vector3(1.7, 0.25, -5.2)
+	spawn_dropped_weapon.rpc(
+		pickup_id,
+		weapon.weapon_id,
+		instance_id,
+		drop_position,
+		weapon.magazine_size,
+		weapon.starting_reserve_ammo
+	)
+
+
 @rpc("authority", "call_local", "reliable")
 func spawn_dropped_weapon(
 	pickup_id: String,
