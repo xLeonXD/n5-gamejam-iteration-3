@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://b100v62g8m04u"]
 
 [ext_resource type="Script" uid="uid://cnhf416car201" path="res://worlds/arena.gd" id="2_arena"]
-[ext_resource type="PackedScene" path="res://scenes/world_terrain.tscn" id="3_world"]
+[ext_resource type="PackedScene" path="res://scenes/main_scene.tscn" id="3_world"]
 
 [sub_resource type="Environment" id="Environment_arena"]
 background_mode = 1
