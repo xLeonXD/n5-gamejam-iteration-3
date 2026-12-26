@@ -9,8 +9,11 @@
 [node name="Terrain3DObjects" type="Node3D" parent="."]
 script = ExtResource("1_objects")
 
-[node name="Terrain3D" type="Terrain3D" parent="Terrain3DObjects"]
+[node name="Terrain3D" type="Terrain3D" parent="Terrain3DObjects" node_paths=PackedStringArray("collision_target", "clipmap_target")]
 data_directory = "res://World/3D_World"
+collision_target = NodePath("../../../1")
+collision_mask = 3
+clipmap_target = NodePath("../../../1")
 material = ExtResource("3_material")
 assets = ExtResource("2_assets")
 displacement_sharpness = 0.5
