@@ -338,11 +338,11 @@ func _equip_active_weapon() -> void:
 	var weapon: WeaponData = get_active_weapon()
 	var weapon_scene: PackedScene = weapon.weapon_scene if weapon != null else null
 
-	_replace_weapon_in_holder(weapon_holder, weapon_scene)
-	_replace_weapon_in_holder(world_weapon_holder, weapon_scene)
+	_replace_weapon_in_holder(weapon_holder, weapon_scene, weapon.weapon_id if weapon != null else &"")
+	_replace_weapon_in_holder(world_weapon_holder, weapon_scene, weapon.weapon_id if weapon != null else &"")
 
 
-func _replace_weapon_in_holder(holder: Node3D, weapon_scene: PackedScene) -> void:
+func _replace_weapon_in_holder(holder: Node3D, weapon_scene: PackedScene, weapon_id: StringName) -> void:
 	if not is_instance_valid(holder):
 		return
 
@@ -359,6 +359,13 @@ func _replace_weapon_in_holder(holder: Node3D, weapon_scene: PackedScene) -> voi
 		return
 
 	holder.add_child(weapon_instance)
+
+	# The can's scene offset is tuned for its world pickup position.
+	# Center its model on the holder when equipped in the player's hand.
+	if weapon_id == &"healing_orange_juice_can":
+		var can_model: Node3D = weapon_instance.get_node_or_null("Model") as Node3D
+		if can_model != null:
+			can_model.position.x = 0.0
 
 
 func _is_valid_slot(slot_index: int) -> bool:
