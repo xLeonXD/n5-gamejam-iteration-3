@@ -143,14 +143,15 @@ func request_pickup(pickup_id: String) -> void:
 	var pickup: DroppedWeapon = get_node_or_null("DroppedWeapons/" + pickup_id) as DroppedWeapon
 	if player == null or pickup == null:
 		return
-	if player.is_dead or player.camera.global_position.distance_to(pickup.global_position) > PICKUP_RANGE:
+	var pickup_target: Vector3 = pickup.get_pickup_target_position()
+	if player.is_dead or player.camera.global_position.distance_to(pickup_target) > PICKUP_RANGE:
 		return
 	if player.inventory.get_first_empty_slot() == -1:
 		return
 
 	var ray_query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
 		player.camera.global_position,
-		pickup.global_position
+		pickup_target
 	)
 	ray_query.collide_with_areas = true
 	ray_query.exclude = [player.get_rid()]

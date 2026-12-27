@@ -108,3 +108,9 @@ func _process(delta: float) -> void:
 
 	if healing_collision_shape != null:
 		_update_healing_collision_transform()
+
+
+func get_pickup_target_position() -> Vector3:
+	if healing_collision_shape != null:
+		return healing_collision_shape.global_position
+	return global_position
