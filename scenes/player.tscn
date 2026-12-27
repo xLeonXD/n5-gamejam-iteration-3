@@ -16,6 +16,8 @@
 [ext_resource type="Resource" path="res://resources/weapons/melee_karambit.tres" id="10_melee_karambit"]
 [ext_resource type="Resource" path="res://resources/weapons/melee_hatchet.tres" id="11_melee_hatchet"]
 [ext_resource type="PackedScene" uid="uid://c8lqjij6c3mb" path="res://ui/Leaderboard.tscn" id="17_leaderboard"]
+[ext_resource type="Script" path="res://scripts/weapons/healing.gd" id="18_healing_script"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/healing_orange_juice_can.tscn" id="19_healing_scene"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape_player"]
 radius = 0.38
@@ -97,6 +99,19 @@ range = 200.0
 recoil = 4.0
 spread_degrees = 0.0
 
+[sub_resource type="Resource" id="HealingOrangeJuiceCanWeaponData"]
+script = ExtResource("18_healing_script")
+weapon_id = &"healing_orange_juice_can"
+display_name = "Healing Orange Juice Can"
+weapon_scene = ExtResource("19_healing_scene")
+shooting_cooldown = 0.4
+magazine_size = 2
+starting_reserve_ammo = 0
+heal_amount = 25
+crosshair_text = "+"
+crosshair_font_size = 24
+crosshair_color = Color(0, 1, 0, 1)
+
 [node name="Player" type="CharacterBody3D" unique_id=476456942]
 script = ExtResource("1_player")
 
@@ -131,6 +146,7 @@ pistollo_77_weapon = SubResource("PistolloWeaponData")
 shotgun_franchi_weapon = SubResource("FranchiSPAS12WeaponData")
 shotgun_ks23_weapon = SubResource("KS23WeaponData")
 sniper_hera_h6_weapon = SubResource("SniperHeraH6WeaponData")
+healing_orange_juice_can = SubResource("HealingOrangeJuiceCanWeaponData")
 
 [node name="WeaponController" type="Node" parent="." unique_id=1834952609]
 script = ExtResource("6_weapon_controller")

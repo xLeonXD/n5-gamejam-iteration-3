@@ -2,6 +2,7 @@ extends Node
 class_name PlayerWeaponController
 
 const SHOTGUN_WEAPON_SCRIPT: Script = preload("res://scripts/weapons/shotgun.gd")
+const HEALING_WEAPON_SCRIPT: Script = preload("res://scripts/weapons/healing.gd")
 
 signal ammo_changed(current_magazine: int, reserve_ammo: int, reloading: bool)
 signal shot_fired(weapon: WeaponData)
@@ -31,6 +32,7 @@ var reload_time_left: float = 0.0
 var is_reloading: bool = false
 var server_next_shot_time: float = 0.0
 var server_next_melee_time: float = 0.0
+var server_next_heal_time: float = 0.0
 var weapon_recoil_offset: float = 0.0
 var base_holder_position: Vector3
 var base_holder_rotation: Vector3
@@ -94,8 +96,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		var weapon: WeaponData = inventory.get_active_weapon()
-		if weapon is MeleeWeaponData and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-			_try_melee(weapon as MeleeWeaponData)
+		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+			if weapon is MeleeWeaponData:
+				_try_melee(weapon as MeleeWeaponData)
+			elif weapon is HealingWeaponData:
+				_try_heal(weapon as HealingWeaponData)
 		return
 
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R:
@@ -107,7 +112,7 @@ func _try_fire() -> void:
 	if weapon == null or player.is_dead or is_reloading or fire_cooldown > 0.0:
 		return
 
-	if weapon is MeleeWeaponData:
+	if weapon is MeleeWeaponData or weapon is HealingWeaponData:
 		return
 
 	_ensure_ammo_entry(weapon)
@@ -136,6 +141,63 @@ func _request_server_shot() -> void:
 		return
 
 	_server_fire()
+
+
+func _try_heal(weapon: HealingWeaponData) -> void:
+	if weapon == null or player.is_dead or fire_cooldown > 0.0:
+		return
+
+	fire_cooldown = maxf(weapon.shooting_cooldown, 0.25)
+	if multiplayer.is_server():
+		_server_use_healing(weapon.instance_id)
+	else:
+		_request_server_heal.rpc_id(1, inventory.active_slot, weapon.instance_id)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _request_server_heal(slot_index: int, instance_id: StringName) -> void:
+	if not multiplayer.is_server():
+		return
+	if multiplayer.get_remote_sender_id() != get_multiplayer_authority():
+		return
+	if slot_index != inventory.active_slot or slot_index < 0 or slot_index >= PlayerInventory.SLOT_COUNT:
+		return
+	var requested_weapon: WeaponData = inventory.slots[slot_index]
+	if not requested_weapon is HealingWeaponData or requested_weapon.instance_id != instance_id:
+		return
+	_server_use_healing(instance_id)
+
+
+func _server_use_healing(instance_id: StringName) -> void:
+	if not multiplayer.is_server() or player.is_dead:
+		return
+	var now: float = float(Time.get_ticks_msec()) / 1000.0
+	if now < server_next_heal_time:
+		return
+	var weapon: WeaponData = inventory.get_active_weapon()
+	if not weapon is HealingWeaponData or weapon.instance_id != instance_id:
+		return
+	_ensure_ammo_entry(weapon)
+	if int(magazine_ammo[instance_id]) <= 0:
+		return
+	var healing_weapon := weapon as HealingWeaponData
+	if not player.heal(healing_weapon.heal_amount):
+		return
+	server_next_heal_time = now + maxf(healing_weapon.shooting_cooldown, 0.25)
+	magazine_ammo[instance_id] = int(magazine_ammo[instance_id]) - 1
+	reserve_ammo[instance_id] = 0
+	_sync_healing_uses.rpc(instance_id, int(magazine_ammo[instance_id]))
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _sync_healing_uses(instance_id: StringName, remaining_uses: int) -> void:
+	if not multiplayer.is_server() and multiplayer.get_remote_sender_id() != 1:
+		return
+	magazine_ammo[instance_id] = clampi(remaining_uses, 0, 2)
+	reserve_ammo[instance_id] = 0
+	var weapon: WeaponData = inventory.get_active_weapon()
+	if weapon != null and weapon.instance_id == instance_id:
+		_emit_ammo_changed(weapon)
 
 
 func _try_melee(weapon: MeleeWeaponData) -> void:
@@ -370,7 +432,7 @@ func _show_tracer(origin: Vector3, destination: Vector3, color: Color) -> void:
 
 func _start_reload() -> void:
 	var weapon: WeaponData = inventory.get_active_weapon()
-	if weapon == null or weapon is MeleeWeaponData or is_reloading:
+	if weapon == null or weapon is MeleeWeaponData or weapon is HealingWeaponData or is_reloading:
 		return
 
 	_ensure_ammo_entry(weapon)
@@ -483,8 +545,11 @@ func _emit_ammo_changed(weapon: WeaponData) -> void:
 	var current_reserve: int = int(reserve_ammo[weapon_id])
 	ammo_changed.emit(current_magazine, current_reserve, is_reloading)
 	if ammo_label != null:
-		var status: String = "  RELOADING" if is_reloading else ""
-		ammo_label.text = "%d / %d%s" % [current_magazine, current_reserve, status]
+		if weapon is HealingWeaponData:
+			ammo_label.text = "USES  %d / %d" % [current_magazine, weapon.magazine_size]
+		else:
+			var status: String = "  RELOADING" if is_reloading else ""
+			ammo_label.text = "%d / %d%s" % [current_magazine, current_reserve, status]
 
 
 func _on_active_slot_changed(_slot_index: int) -> void:

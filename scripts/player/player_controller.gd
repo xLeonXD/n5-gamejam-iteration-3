@@ -54,7 +54,8 @@ const SHOP_WEAPONS: Array[Dictionary] = [
 	{"id": &"pistollo_77", "name": "Pistollo", "category": "Assault rifle", "price": 85},
 	{"id": &"franchi_spas_12", "name": "SPAS-12", "category": "Shotgun", "price": 60},
 	{"id": &"ks_23", "name": "KS-23", "category": "Shotgun", "price": 110},
-	{"id": &"sniper_hera_h6", "name": "Sniper", "category": "Sniper rifle", "price": 100}
+	{"id": &"sniper_hera_h6", "name": "Sniper", "category": "Sniper rifle", "price": 100},
+	{"id": &"healing_orange_juice_can", "name": "Healing Orange Juice Can", "category": "Healing", "price": 20}
 ]
 
 
@@ -592,6 +593,17 @@ func _physics_process(delta: float) -> void:
 	if network_timer >= network_update_rate and not multiplayer.get_peers().is_empty():
 		network_timer = 0.0
 		sync_state.rpc(global_position, rotation.y, head.rotation.x)
+
+
+func heal(amount: int) -> bool:
+	if not multiplayer.is_server() or is_dead or amount <= 0 or current_health >= max_health:
+		return false
+
+	current_health = mini(current_health + amount, max_health)
+	_update_health_hud()
+	health_changed.emit(current_health, max_health)
+	_sync_health.rpc(current_health, 0)
+	return true
 
 
 func apply_damage(amount: float, attacker_id: int = 0) -> void:
