@@ -221,8 +221,8 @@ func _play_healing_drink() -> void:
 
 	var rest_position: Vector3 = base_holder_position if target_holder == weapon_holder else base_world_holder_position
 	var rest_rotation: Vector3 = base_holder_rotation if target_holder == weapon_holder else base_world_holder_rotation
-	var raise_position: Vector3 = rest_position + Vector3(0.08, 0.30, 0.18)
-	var drink_position: Vector3 = rest_position + Vector3(0.08, 0.34, 0.16)
+	var raise_position: Vector3 = rest_position + Vector3(0.03, 0.30, 0.18)
+	var drink_position: Vector3 = rest_position + Vector3(0.03, 0.34, 0.16)
 	var raise_rotation: Vector3 = rest_rotation + Vector3(deg_to_rad(-12.0), 0.0, deg_to_rad(-8.0))
 	var drink_rotation: Vector3 = rest_rotation + Vector3(deg_to_rad(-12.0), 0.0, deg_to_rad(58.0))
 
