@@ -1,0 +1,335 @@
+[remap]
+
+importer="scene"
+importer_version=1
+type="PackedScene"
+uid="uid://dcvcf7mcwty4u"
+path="res://.godot/imported/free_lowpoly_medieval_fortress_asset_pack.glb-8bed3ab549ef6371670ac330ff628138.scn"
+
+[deps]
+
+source_file="res://assets/free_lowpoly_medieval_fortress_asset_pack.glb"
+dest_files=["res://.godot/imported/free_lowpoly_medieval_fortress_asset_pack.glb-8bed3ab549ef6371670ac330ff628138.scn"]
+
+[params]
+
+nodes/root_type=""
+nodes/root_name=""
+nodes/root_script=null
+mesh_library/use_node_names_as_mesh_names=false
+mesh_library/create_categories_from_hierarchy=false
+array_mesh/deduplicate_surfaces=true
+nodes/apply_root_scale=true
+nodes/root_scale=1.0
+nodes/import_as_skeleton_bones=false
+nodes/use_name_suffixes=true
+nodes/use_node_type_suffixes=true
+meshes/ensure_tangents=true
+meshes/generate_lods=true
+meshes/create_shadow_meshes=true
+meshes/light_baking=1
+meshes/lightmap_texel_size=0.2
+meshes/force_disable_compression=false
+skins/use_named_skins=true
+animation/import=true
+animation/fps=30
+animation/trimming=false
+animation/remove_immutable_tracks=true
+animation/import_rest_as_RESET=false
+import_script/path=""
+materials/extract=0
+materials/extract_format=0
+materials/extract_path=""
+_subresources={
+"materials": {
+"SimplePolygonPalette.001": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/medieval assets/SimplePolygonPalette.001.tres",
+"use_external/path": "uid://ck0udvlk3fib5"
+}
+},
+"meshes": {
+"Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_001_SimplePolygonPalette_001_0": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/medieval assets/Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_006_SimplePolygonPalette_001_0.res",
+"save_to_file/path": "uid://b23y8iig2r34r"
+},
+"Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_002_SimplePolygonPalette_001_0": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/medieval assets/Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_002_SimplePolygonPalette_001_0.res",
+"save_to_file/path": "uid://dn077qavo7fc2"
+},
+"Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_003_SimplePolygonPalette_001_0": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/medieval assets/Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_003_SimplePolygonPalette_001_0.res",
+"save_to_file/path": "uid://cntfiyw6cvow5"
+},
+"Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_004_SimplePolygonPalette_001_0": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/medieval assets/Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_004_SimplePolygonPalette_001_0.res",
+"save_to_file/path": "uid://b1u65r05ylggn"
+},
+"Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_005_SimplePolygonPalette_001_0": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/medieval assets/SimplePolygonPalette.001.tres",
+"save_to_file/path": "uid://ck0udvlk3fib5"
+},
+"Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_006_SimplePolygonPalette_001_0": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/medieval assets/Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_006_SimplePolygonPalette_001_0.res",
+"save_to_file/path": "uid://b23y8iig2r34r"
+},
+"Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_007_SimplePolygonPalette_001_0": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/medieval assets/Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_007_SimplePolygonPalette_001_0.res",
+"save_to_file/path": "uid://6ubd4beufog"
+},
+"Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_009_SimplePolygonPalette_001_0": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/medieval assets/Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_009_SimplePolygonPalette_001_0.res",
+"save_to_file/path": "uid://bpdqfqtvlb0a7"
+},
+"Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_010_SimplePolygonPalette_001_0": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/medieval assets/Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_010_SimplePolygonPalette_001_0.res",
+"save_to_file/path": "uid://dfq5h43w0tr7n"
+},
+"Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_011_SimplePolygonPalette_001_0": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/medieval assets/Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_011_SimplePolygonPalette_001_0.res",
+"save_to_file/path": "uid://b3b5b48lqyphr"
+},
+"Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_012_SimplePolygonPalette_001_0": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/medieval assets/Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_012_SimplePolygonPalette_001_0.res",
+"save_to_file/path": "uid://lra8m7j0nhg2"
+},
+"Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_013_SimplePolygonPalette_001_0": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/medieval assets/Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_013_SimplePolygonPalette_001_0.res",
+"save_to_file/path": "uid://ctf01fpwopo58"
+},
+"Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_014_SimplePolygonPalette_001_0": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "",
+"save_to_file/path": ""
+},
+"Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_015_SimplePolygonPalette_001_0": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/medieval assets/Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_015_SimplePolygonPalette_001_0.res",
+"save_to_file/path": "uid://yvdemgphstpc"
+},
+"Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_016_SimplePolygonPalette_001_0": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/medieval assets/Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_016_SimplePolygonPalette_001_0.res",
+"save_to_file/path": "uid://bgwy4ic7yjkk3"
+},
+"Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_017_SimplePolygonPalette_001_0": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "",
+"save_to_file/path": ""
+},
+"Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_018_SimplePolygonPalette_001_0": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/medieval assets/Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_018_SimplePolygonPalette_001_0.res",
+"save_to_file/path": "uid://8pojm12e5vb2"
+},
+"Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_019_SimplePolygonPalette_001_0": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/medieval assets/Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_019_SimplePolygonPalette_001_0.res",
+"save_to_file/path": "uid://hj8hk0ib05ux"
+},
+"Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_020_SimplePolygonPalette_001_0": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/medieval assets/Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_020_SimplePolygonPalette_001_0.res",
+"save_to_file/path": "uid://bsrrvavv6pwee"
+},
+"Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_023_SimplePolygonPalette_001_0": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/medieval assets/Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_023_SimplePolygonPalette_001_0.res",
+"save_to_file/path": "uid://bv0va6nok226j"
+},
+"Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_026_SimplePolygonPalette_001_0": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/medieval assets/Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_026_SimplePolygonPalette_001_0.res",
+"save_to_file/path": "uid://dw2ihwouq61kj"
+},
+"Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_027_SimplePolygonPalette_001_0": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/medieval assets/Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_027_SimplePolygonPalette_001_0.res",
+"save_to_file/path": "uid://omq4ex5bdlqn"
+},
+"Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_028_SimplePolygonPalette_001_0": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/medieval assets/Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_028_SimplePolygonPalette_001_0.res",
+"save_to_file/path": "uid://brudyy4qvfyjp"
+},
+"Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_029_SimplePolygonPalette_001_0": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/medieval assets/Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_029_SimplePolygonPalette_001_0.res",
+"save_to_file/path": "uid://bqxk81lmd4gf5"
+},
+"Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_030_SimplePolygonPalette_001_0": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/medieval assets/Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_030_SimplePolygonPalette_001_0.res",
+"save_to_file/path": "uid://bbtpe2846vun5"
+},
+"Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_031_SimplePolygonPalette_001_0": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/medieval assets/Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_031_SimplePolygonPalette_001_0.res",
+"save_to_file/path": "uid://cm2ccwj6n4c8k"
+},
+"Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_035_SimplePolygonPalette_001_0": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/medieval assets/Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_035_SimplePolygonPalette_001_0.res",
+"save_to_file/path": "uid://clt4xyc8bfx6s"
+},
+"Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_036_SimplePolygonPalette_001_0": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/medieval assets/Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_036_SimplePolygonPalette_001_0.res",
+"save_to_file/path": "uid://dsrlp6p7e4otv"
+},
+"Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_037_SimplePolygonPalette_001_0": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/medieval assets/Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_037_SimplePolygonPalette_001_0.res",
+"save_to_file/path": "uid://dkjo1cudav0v4"
+},
+"Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_038_SimplePolygonPalette_001_0": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/medieval assets/Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_038_SimplePolygonPalette_001_0.res",
+"save_to_file/path": "uid://kyfaw1qc1wm5"
+},
+"Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_043_SimplePolygonPalette_001_0": {
+"generate/lightmap_uv": 0,
+"generate/lods": 0,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": true,
+"save_to_file/fallback_path": "res://assets/medieval assets/Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_043_SimplePolygonPalette_001_0.res",
+"save_to_file/path": "uid://gj0p6mgn0wyx"
+}
+}
+}
+gltf/naming_version=2
+gltf/embedded_image_handling=1
+gltf/texture_map_mode=1
