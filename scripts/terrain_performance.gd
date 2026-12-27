@@ -1,6 +1,5 @@
 extends Node
 
-const LOW_END_TERRAIN_SHADER: Shader = preload("res://shaders/terrain_lightweight.gdshader")
 const MAX_TERRAIN_REGIONS: int = 64
 
 
@@ -25,5 +24,3 @@ func _configure_terrain(terrain: Terrain3D) -> void:
 
 	terrain.material.max_regions = MAX_TERRAIN_REGIONS
 	terrain.material.texture_filtering = 1
-	terrain.material.shader_override = LOW_END_TERRAIN_SHADER
-	terrain.material.shader_override_enabled = true
