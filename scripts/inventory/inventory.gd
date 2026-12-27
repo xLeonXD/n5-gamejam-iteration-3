@@ -360,12 +360,36 @@ func _replace_weapon_in_holder(holder: Node3D, weapon_scene: PackedScene, weapon
 
 	holder.add_child(weapon_instance)
 
-	# The can's scene offset is tuned for its world pickup position.
-	# Center its model on the holder when equipped in the player's hand.
 	if weapon_id == &"healing_orange_juice_can":
-		var can_model: Node3D = weapon_instance.get_node_or_null("Model") as Node3D
-		if can_model != null:
-			can_model.position.x = 0.0
+		_center_healing_model(weapon_instance)
+
+
+func _center_healing_model(weapon_instance: Node3D) -> void:
+	var can_model: Node3D = weapon_instance.get_node_or_null("Model") as Node3D
+	if can_model == null:
+		return
+
+	var weapon_inverse: Transform3D = weapon_instance.global_transform.affine_inverse()
+	var has_bounds: bool = false
+	var model_bounds: AABB = AABB()
+
+	for node in weapon_instance.find_children("*", "MeshInstance3D", true, false):
+		var mesh_instance: MeshInstance3D = node as MeshInstance3D
+		if mesh_instance == null or mesh_instance.mesh == null:
+			continue
+
+		var mesh_transform: Transform3D = weapon_inverse * mesh_instance.global_transform
+		var mesh_bounds: AABB = mesh_transform * mesh_instance.get_aabb()
+
+		if has_bounds:
+			model_bounds = model_bounds.merge(mesh_bounds)
+		else:
+			model_bounds = mesh_bounds
+			has_bounds = true
+
+	if has_bounds:
+		# Center the actual imported mesh, accounting for offsets baked into the GLB.
+		can_model.position -= model_bounds.get_center()
 
 
 func _is_valid_slot(slot_index: int) -> bool:
