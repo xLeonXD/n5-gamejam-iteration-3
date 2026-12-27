@@ -45,6 +45,9 @@ var sell_description_label: Label
 var shop_status_label: Label
 var shop_buttons: Dictionary = {}
 var upgrade_buttons: Dictionary = {}
+var sandbox_health_input: SpinBox
+var sandbox_money_input: SpinBox
+var sandbox_juice_input: SpinBox
 
 const SHOP_WEAPONS: Array[Dictionary] = [
 	{"id": &"g34", "name": "Handgun", "category": "G34", "price": 20},
@@ -344,6 +347,9 @@ func _build_computer_screen() -> void:
 		upgrade_entry.add_child(upgrade_button)
 		upgrade_buttons[StringName(upgrade_info["id"])] = upgrade_button
 
+	if NetworkManager.sandbox_mode:
+		_build_sandbox_tab(tabs)
+
 	var close_button := Button.new()
 	close_button.text = "CLOSE"
 	close_button.custom_minimum_size = Vector2(140.0, 42.0)
@@ -353,6 +359,101 @@ func _build_computer_screen() -> void:
 
 	GameManager.player_resources_changed.connect(_on_computer_resources_changed)
 	_refresh_computer_ui()
+
+
+func _build_sandbox_tab(tabs: TabContainer) -> void:
+	var sandbox_tab := VBoxContainer.new()
+	sandbox_tab.name = "Sandbox"
+	sandbox_tab.add_theme_constant_override("separation", 18)
+	tabs.add_child(sandbox_tab)
+
+	var description := Label.new()
+	description.text = "Change your sandbox player values directly."
+	description.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sandbox_tab.add_child(description)
+
+	sandbox_health_input = _add_sandbox_value_row(
+		sandbox_tab, "Health", current_health, float(max_health), _set_sandbox_health, 1.0
+	)
+	sandbox_money_input = _add_sandbox_value_row(
+		sandbox_tab, "Money", GameManager.get_money(get_multiplayer_authority()),
+		1000000.0, _set_sandbox_money
+	)
+	sandbox_juice_input = _add_sandbox_value_row(
+		sandbox_tab, "Orange Juice", GameManager.get_orange_juice(get_multiplayer_authority()),
+		float(GameManager.get_orange_juice_limit(get_multiplayer_authority())), _set_sandbox_juice
+	)
+
+
+func _add_sandbox_value_row(
+	parent: VBoxContainer,
+	label_text: String,
+	initial_value: int,
+	maximum: float,
+	setter: Callable,
+	minimum: float = 0.0
+) -> SpinBox:
+	var row := HBoxContainer.new()
+	row.custom_minimum_size = Vector2(0.0, 52.0)
+	parent.add_child(row)
+
+	var value_label := Label.new()
+	value_label.text = label_text
+	value_label.custom_minimum_size = Vector2(180.0, 0.0)
+	value_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(value_label)
+
+	var value_input := SpinBox.new()
+	value_input.min_value = minimum
+	value_input.max_value = maxf(maximum, minimum)
+	value_input.step = 1.0
+	value_input.value = clampf(float(initial_value), minimum, value_input.max_value)
+	value_input.custom_minimum_size = Vector2(150.0, 0.0)
+	row.add_child(value_input)
+
+	var set_button := Button.new()
+	set_button.text = "SET"
+	set_button.custom_minimum_size = Vector2(90.0, 38.0)
+	set_button.pressed.connect(setter.bind(value_input))
+	row.add_child(set_button)
+
+	return value_input
+
+
+func _refresh_sandbox_controls() -> void:
+	if not NetworkManager.sandbox_mode:
+		return
+
+	if is_instance_valid(sandbox_health_input):
+		sandbox_health_input.max_value = float(max_health)
+		sandbox_health_input.value = clampf(float(current_health), 1.0, float(max_health))
+	if is_instance_valid(sandbox_money_input):
+		sandbox_money_input.value = float(GameManager.get_money(get_multiplayer_authority()))
+	if is_instance_valid(sandbox_juice_input):
+		sandbox_juice_input.max_value = float(GameManager.get_orange_juice_limit(get_multiplayer_authority()))
+		sandbox_juice_input.value = float(GameManager.get_orange_juice(get_multiplayer_authority()))
+
+
+func _set_sandbox_health(value_input: SpinBox) -> void:
+	if not NetworkManager.sandbox_mode or not multiplayer.is_server() or is_dead:
+		return
+
+	current_health = clampi(int(value_input.value), 1, max_health)
+	_update_health_hud()
+	health_changed.emit(current_health, max_health)
+	_refresh_sandbox_controls()
+
+
+func _set_sandbox_money(value_input: SpinBox) -> void:
+	if not NetworkManager.sandbox_mode or not multiplayer.is_server():
+		return
+	GameManager.set_money(get_multiplayer_authority(), int(value_input.value))
+
+
+func _set_sandbox_juice(value_input: SpinBox) -> void:
+	if not NetworkManager.sandbox_mode or not multiplayer.is_server():
+		return
+	GameManager.set_orange_juice(get_multiplayer_authority(), int(value_input.value))
 
 
 func _refresh_computer_ui() -> void:
@@ -377,6 +478,8 @@ func _refresh_computer_ui() -> void:
 		var already_owned: bool = GameManager.has_upgrade(player_id, upgrade_id)
 		upgrade_button.disabled = already_owned or GameManager.get_money(player_id) < int(upgrade_info["price"])
 		upgrade_button.text = "OWNED" if already_owned else "BUY"
+
+	_refresh_sandbox_controls()
 
 
 func _on_computer_resources_changed(player_id: int) -> void:

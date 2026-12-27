@@ -104,6 +104,17 @@ func add_money(player_id: int, amount: int) -> void:
 	_broadcast_resource_snapshot()
 
 
+func set_money(player_id: int, amount: int) -> void:
+	if not multiplayer.is_server() or amount < 0:
+		return
+	if not money.has(player_id):
+		register_player(player_id)
+
+	money[player_id] = amount
+	player_resources_changed.emit(player_id)
+	_broadcast_resource_snapshot()
+
+
 func spend_money(player_id: int, amount: int) -> bool:
 	if not multiplayer.is_server() or not money.has(player_id) or amount < 0 or get_money(player_id) < amount:
 		return false
@@ -132,6 +143,17 @@ func add_orange_juice(player_id: int, amount: int) -> void:
 		orange_juice[player_id] + amount,
 		orange_juice_limit[player_id]
 	)
+	player_resources_changed.emit(player_id)
+	_broadcast_resource_snapshot()
+
+
+func set_orange_juice(player_id: int, amount: int) -> void:
+	if not multiplayer.is_server() or amount < 0:
+		return
+	if not orange_juice.has(player_id):
+		register_player(player_id)
+
+	orange_juice[player_id] = mini(amount, orange_juice_limit[player_id])
 	player_resources_changed.emit(player_id)
 	_broadcast_resource_snapshot()
 
