@@ -42,7 +42,7 @@ func _on_connection_failed() -> void:
 func _on_sandbox_pressed() -> void:
 	NetworkManager.sandbox_mode = true
 	NetworkManager.disconnect_game()
-	get_tree().change_scene_to_file("res://worlds/arena.tscn")
+	get_tree().change_scene_to_file("res://worlds/sandbox_arena.tscn")
 
 
 func _on_quit_pressed() -> void:
