@@ -224,7 +224,7 @@ func _play_healing_drink() -> void:
 	var raise_position: Vector3 = rest_position + Vector3(0.08, 0.30, 0.18)
 	var drink_position: Vector3 = rest_position + Vector3(0.08, 0.34, 0.16)
 	var raise_rotation: Vector3 = rest_rotation + Vector3(deg_to_rad(-12.0), 0.0, deg_to_rad(-8.0))
-	var drink_rotation: Vector3 = rest_rotation + Vector3(deg_to_rad(-58.0), 0.0, deg_to_rad(-8.0))
+	var drink_rotation: Vector3 = rest_rotation + Vector3(deg_to_rad(58.0), 0.0, deg_to_rad(-8.0))
 
 	healing_drink_tween = create_tween()
 	healing_drink_tween.set_trans(Tween.TRANS_CUBIC)
