@@ -371,6 +371,7 @@ func _build_sandbox_tab(tabs: TabContainer) -> void:
 	description.text = "Change your sandbox player values directly."
 	description.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sandbox_tab.add_child(description)
+	health_changed.connect(_on_sandbox_health_changed)
 
 	sandbox_health_input = _add_sandbox_value_row(
 		sandbox_tab, "Health", current_health, float(max_health), _set_sandbox_health, 1.0
@@ -418,6 +419,10 @@ func _add_sandbox_value_row(
 	row.add_child(set_button)
 
 	return value_input
+
+
+func _on_sandbox_health_changed(_new_health: int, _new_max_health: int) -> void:
+	_refresh_sandbox_controls()
 
 
 func _refresh_sandbox_controls() -> void:
