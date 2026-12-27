@@ -23,6 +23,10 @@ TerrainPerformance="*res://scripts/terrain_performance.gd"
 
 [display]
 
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/size/window_width_override=1920
+window/size/window_height_override=1080
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
@@ -80,8 +84,6 @@ left={
 "resource_local_to_scene": false,
 "resource_name": "",
 "device": -1,
-"window_id": 0,
-"alt_pressed": false,
 "shift_pressed": false,
 "ctrl_pressed": false,
 "meta_pressed": false,
@@ -101,8 +103,6 @@ right={
 "resource_local_to_scene": false,
 "resource_name": "",
 "device": -1,
-"window_id": 0,
-"alt_pressed": false,
 "shift_pressed": false,
 "ctrl_pressed": false,
 "meta_pressed": false,
@@ -122,8 +122,6 @@ jump={
 "resource_local_to_scene": false,
 "resource_name": "",
 "device": -1,
-"window_id": 0,
-"alt_pressed": false,
 "shift_pressed": false,
 "ctrl_pressed": false,
 "meta_pressed": false,
@@ -143,11 +141,7 @@ run={
 "resource_local_to_scene": false,
 "resource_name": "",
 "device": -1,
-"window_id": 0,
-"alt_pressed": false,
 "shift_pressed": false,
-"ctrl_pressed": false,
-"meta_pressed": false,
 "pressed": false,
 "keycode": 0,
 "physical_keycode": 4194325,
