@@ -2,7 +2,6 @@ extends Node
 class_name PlayerWeaponController
 
 const SHOTGUN_WEAPON_SCRIPT: Script = preload("res://scripts/weapons/shotgun.gd")
-const HEALING_WEAPON_SCRIPT: Script = preload("res://scripts/weapons/healing.gd")
 
 signal ammo_changed(current_magazine: int, reserve_ammo: int, reloading: bool)
 signal shot_fired(weapon: WeaponData)
@@ -145,6 +144,10 @@ func _request_server_shot() -> void:
 
 func _try_heal(weapon: HealingWeaponData) -> void:
 	if weapon == null or player.is_dead or fire_cooldown > 0.0:
+		return
+
+	_ensure_ammo_entry(weapon)
+	if int(magazine_ammo[weapon.instance_id]) <= 0:
 		return
 
 	fire_cooldown = maxf(weapon.shooting_cooldown, 0.25)
