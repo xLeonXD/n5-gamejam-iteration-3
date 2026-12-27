@@ -41,12 +41,43 @@ func setup(data: WeaponData, instance_id: StringName, magazine: int, reserve: in
 		return
 
 	add_child(visual)
+
+	if weapon_data.weapon_id == &"healing_orange_juice_can":
+		_center_healing_visual()
+
 	visual.position = Vector3(0.0, 0.8, 0.0)
 	visual.rotation = Vector3(0.0, 0.0, deg_to_rad(-90.0))
 	base_visual_position = visual.position
 
 	if weapon_data.weapon_id == &"healing_orange_juice_can":
 		call_deferred("_fit_healing_pickup_collision")
+
+
+func _center_healing_visual() -> void:
+	var can_model: Node3D = visual.get_node_or_null("Model") as Node3D
+	if can_model == null:
+		return
+
+	var visual_inverse: Transform3D = visual.global_transform.affine_inverse()
+	var has_bounds: bool = false
+	var model_bounds: AABB = AABB()
+
+	for node in visual.find_children("*", "MeshInstance3D", true, false):
+		var mesh_instance: MeshInstance3D = node as MeshInstance3D
+		if mesh_instance == null or mesh_instance.mesh == null:
+			continue
+
+		var mesh_transform: Transform3D = visual_inverse * mesh_instance.global_transform
+		var mesh_bounds: AABB = mesh_transform * mesh_instance.get_aabb()
+
+		if has_bounds:
+			model_bounds = model_bounds.merge(mesh_bounds)
+		else:
+			model_bounds = mesh_bounds
+			has_bounds = true
+
+	if has_bounds:
+		can_model.position -= model_bounds.get_center()
 
 
 func _fit_healing_pickup_collision() -> void:
