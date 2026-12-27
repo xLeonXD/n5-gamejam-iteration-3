@@ -38,6 +38,7 @@ var base_holder_rotation: Vector3
 var base_world_holder_position: Vector3
 var base_world_holder_rotation: Vector3
 var melee_swing_tween: Tween
+var healing_drink_tween: Tween
 
 
 func _ready() -> void:
@@ -150,7 +151,7 @@ func _try_heal(weapon: HealingWeaponData) -> void:
 	if int(magazine_ammo[weapon.instance_id]) <= 0:
 		return
 
-	fire_cooldown = maxf(weapon.shooting_cooldown, 0.25)
+	fire_cooldown = maxf(weapon.shooting_cooldown, 0.75)
 	if multiplayer.is_server():
 		_server_use_healing(weapon.instance_id)
 	else:
@@ -186,7 +187,8 @@ func _server_use_healing(instance_id: StringName) -> void:
 	var healing_weapon := weapon as HealingWeaponData
 	if not player.heal(healing_weapon.heal_amount):
 		return
-	server_next_heal_time = now + maxf(healing_weapon.shooting_cooldown, 0.25)
+	server_next_heal_time = now + maxf(healing_weapon.shooting_cooldown, 0.75)
+	_play_healing_drink.rpc()
 	magazine_ammo[instance_id] = int(magazine_ammo[instance_id]) - 1
 	reserve_ammo[instance_id] = 0
 	_sync_healing_uses.rpc(instance_id, int(magazine_ammo[instance_id]))
@@ -201,6 +203,38 @@ func _sync_healing_uses(instance_id: StringName, remaining_uses: int) -> void:
 	var weapon: WeaponData = inventory.get_active_weapon()
 	if weapon != null and weapon.instance_id == instance_id:
 		_emit_ammo_changed(weapon)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _play_healing_drink() -> void:
+	if not multiplayer.is_server() and multiplayer.get_remote_sender_id() != 1:
+		return
+	if player.is_dead or not inventory.get_active_weapon() is HealingWeaponData:
+		return
+
+	var target_holder: Node3D = weapon_holder if player.is_multiplayer_authority() else world_weapon_holder
+	if not is_instance_valid(target_holder):
+		return
+
+	if healing_drink_tween != null and healing_drink_tween.is_running():
+		healing_drink_tween.kill()
+
+	var rest_position: Vector3 = base_holder_position if target_holder == weapon_holder else base_world_holder_position
+	var rest_rotation: Vector3 = base_holder_rotation if target_holder == weapon_holder else base_world_holder_rotation
+	var raise_position: Vector3 = rest_position + Vector3(0.08, 0.30, 0.18)
+	var drink_position: Vector3 = rest_position + Vector3(0.08, 0.34, 0.16)
+	var raise_rotation: Vector3 = rest_rotation + Vector3(deg_to_rad(-12.0), 0.0, deg_to_rad(-8.0))
+	var drink_rotation: Vector3 = rest_rotation + Vector3(deg_to_rad(-58.0), 0.0, deg_to_rad(-8.0))
+
+	healing_drink_tween = create_tween()
+	healing_drink_tween.set_trans(Tween.TRANS_CUBIC)
+	healing_drink_tween.tween_property(target_holder, "position", raise_position, 0.18).set_ease(Tween.EASE_OUT)
+	healing_drink_tween.parallel().tween_property(target_holder, "rotation", raise_rotation, 0.18).set_ease(Tween.EASE_OUT)
+	healing_drink_tween.tween_property(target_holder, "position", drink_position, 0.18).set_ease(Tween.EASE_OUT)
+	healing_drink_tween.parallel().tween_property(target_holder, "rotation", drink_rotation, 0.18).set_ease(Tween.EASE_IN_OUT)
+	healing_drink_tween.tween_interval(0.20)
+	healing_drink_tween.tween_property(target_holder, "position", rest_position, 0.20).set_ease(Tween.EASE_IN_OUT)
+	healing_drink_tween.parallel().tween_property(target_holder, "rotation", rest_rotation, 0.20).set_ease(Tween.EASE_OUT)
 
 
 func _try_melee(weapon: MeleeWeaponData) -> void:
@@ -558,6 +592,8 @@ func _emit_ammo_changed(weapon: WeaponData) -> void:
 func _on_active_slot_changed(_slot_index: int) -> void:
 	if melee_swing_tween != null and melee_swing_tween.is_running():
 		melee_swing_tween.kill()
+	if healing_drink_tween != null and healing_drink_tween.is_running():
+		healing_drink_tween.kill()
 	weapon_holder.position = base_holder_position
 	weapon_holder.rotation = base_holder_rotation
 	world_weapon_holder.position = base_world_holder_position
