@@ -29,26 +29,26 @@ func _build_interface() -> void:
 	add_child(panel)
 
 	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", 12)
-	margin.add_theme_constant_override("margin_top", 10)
-	margin.add_theme_constant_override("margin_right", 12)
-	margin.add_theme_constant_override("margin_bottom", 10)
+	margin.add_theme_constant_override("margin_left", 14)
+	margin.add_theme_constant_override("margin_top", 12)
+	margin.add_theme_constant_override("margin_right", 14)
+	margin.add_theme_constant_override("margin_bottom", 12)
 	panel.add_child(margin)
 
 	var content := VBoxContainer.new()
-	content.add_theme_constant_override("separation", 8)
+	content.add_theme_constant_override("separation", 10)
 	margin.add_child(content)
 
 	var title := Label.new()
 	title.text = "SERVER LEADERBOARD"
 	title.add_theme_color_override("font_color", Color(1.0, 0.55, 0.2))
-	title.add_theme_font_size_override("font_size", 24)
+	title.add_theme_font_size_override("font_size", 28)
 	content.add_child(title)
 
 	var header := HBoxContainer.new()
 	header.add_theme_constant_override("separation", 8)
 	content.add_child(header)
-	_add_column(header, "PLAYER", 0.25, Color(0.72, 0.76, 0.82), 16)
+	_add_column(header, "PLAYER", 0.25, Color(0.72, 0.76, 0.82), 18)
 	_add_column(header, "MONEY", 0.20, Color(0.72, 0.76, 0.82), 16)
 	_add_column(header, "ORANGE JUICE", 0.35, Color(0.72, 0.76, 0.82), 16)
 	_add_column(header, "KILLS", 0.15, Color(0.72, 0.76, 0.82), 16)
@@ -66,7 +66,7 @@ func _add_column(
 	text_value: String,
 	width_ratio: float,
 	color: Color,
-	font_size: int = 16
+	font_size: int = 18
 ) -> void:
 	var label := Label.new()
 	label.text = text_value
@@ -89,7 +89,7 @@ func _refresh(_player_id: int) -> void:
 		var empty_label := Label.new()
 		empty_label.text = "Waiting for players..."
 		empty_label.add_theme_color_override("font_color", Color(0.7, 0.73, 0.78))
-		empty_label.add_theme_font_size_override("font_size", 16)
+		empty_label.add_theme_font_size_override("font_size", 18)
 		rows_container.add_child(empty_label)
 		return
 
