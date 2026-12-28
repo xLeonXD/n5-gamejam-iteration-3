@@ -3,7 +3,6 @@ class_name ArenaController
 
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player.tscn")
 const DROPPED_WEAPON_SCENE: PackedScene = preload("res://scenes/weapons/dropped_weapon.tscn")
-const SPAWN_DISTANCE: float = 2.0
 const PICKUP_RANGE: float = 4.0
 
 var next_dropped_weapon_id: int = 1
@@ -42,13 +41,7 @@ func spawn_player(peer_id: int) -> void:
 	if multiplayer.is_server():
 		GameManager.register_player(peer_id)
 
-	if NetworkManager.sandbox_mode:
-		player.global_position = Vector3(0.0, 1.0, 2.5)
-	else:
-		player.global_position = Vector3(float(get_child_count() - 1) * SPAWN_DISTANCE, 101.0, 0.0)
-
-	if peer_id == multiplayer.get_unique_id() and not NetworkManager.sandbox_mode:
-		_configure_terrain_for_player(player)
+	player.global_position = get_player_spawn_position(peer_id)
 
 	# A joining client requests snapshots only after its player nodes exist.
 	if not multiplayer.is_server() and peer_id == multiplayer.get_unique_id():
@@ -80,11 +73,17 @@ func get_player_spawn_position(peer_id: int) -> Vector3:
 	if NetworkManager.sandbox_mode:
 		return Vector3(0.0, 1.0, 2.5)
 
-	var player_ids: Array[int] = GameManager.get_player_ids()
-	var spawn_index: int = player_ids.find(peer_id)
-	if spawn_index < 0:
-		spawn_index = maxi(player_ids.size() - 1, 0)
-	return Vector3(float(spawn_index) * SPAWN_DISTANCE, 101.0, 0.0)
+	var spawn_path: NodePath
+	if peer_id == 1:
+		spawn_path = NodePath("WorldTerrain/StaticBody3D/Player1SpawnPoint")
+	else:
+		spawn_path = NodePath("WorldTerrain/WholeBase2/Player2SpawnPoint")
+
+	var spawn_point: Marker3D = get_node_or_null(spawn_path) as Marker3D
+	if spawn_point == null:
+		push_error("Player spawn point not found: %s" % spawn_path)
+		return Vector3.ZERO
+	return spawn_point.global_position
 
 
 func _spawn_sandbox_weapons() -> void:
@@ -296,12 +295,3 @@ func _on_peer_disconnected(peer_id: int) -> void:
 	if player:
 		player.queue_free()
 
-func _configure_terrain_for_player(player: PlayerController) -> void:
-	var terrain: Terrain3D = get_node_or_null("WorldTerrain/Terrain3DObjects/Terrain3D") as Terrain3D
-	if terrain == null:
-		push_warning("Main Terrain3D node was not found in the arena.")
-		return
-
-	terrain.collision_target = player
-	terrain.collision_mask = 3
-	terrain.clipmap_target = player
