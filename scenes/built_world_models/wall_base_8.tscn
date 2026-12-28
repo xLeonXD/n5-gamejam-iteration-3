@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://de7b1vxriwv7o"]
+
+[ext_resource type="PackedScene" uid="uid://bhndtw6uy1qcb" path="res://scenes/built_world_models/wall_base_4.tscn" id="1_ed0lb"]
+
+[node name="WallBase8" type="Node3D" unique_id=812064014]
+
+[node name="WallBase4" parent="." unique_id=1696813111 instance=ExtResource("1_ed0lb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -24.773235)
+
+[node name="WallBase5" parent="." unique_id=152015570 instance=ExtResource("1_ed0lb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 24.726765)

@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://bru4f8toubh1j"]
+
+[ext_resource type="PackedScene" uid="uid://dqj8u8cfeexta" path="res://scenes/built_world_models/fence.tscn" id="1_m8d3m"]
+
+[node name="Fence4" type="Node3D" unique_id=892017235]
+
+[node name="fence" parent="." unique_id=673434489 instance=ExtResource("1_m8d3m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.0601997, 0, 0)
+
+[node name="fence2" parent="." unique_id=1499011440 instance=ExtResource("1_m8d3m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.9398003, 0, 0)
+
+[node name="fence3" parent="." unique_id=1015190949 instance=ExtResource("1_m8d3m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.0602, 0, 0)
+
+[node name="fence4" parent="." unique_id=1174002569 instance=ExtResource("1_m8d3m")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.9398, 0, 0)

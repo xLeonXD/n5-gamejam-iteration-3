@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://2hp2w2fvtd4"]
+
+[ext_resource type="ArrayMesh" uid="uid://gj0p6mgn0wyx" path="res://assets/medieval assets/Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_043_SimplePolygonPalette_001_0.res" id="1_olnp7"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_qujev"]
+height = 3.2817383
+radius = 6.1064453
+
+[node name="CircleBase" type="Node3D" unique_id=627564657]
+
+[node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=977543706]
+transform = Transform3D(4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="StaticBody3D" unique_id=1926729882]
+mesh = ExtResource("1_olnp7")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=1220232371]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.27224088, -0.64086914, 0)
+shape = SubResource("CylinderShape3D_qujev")

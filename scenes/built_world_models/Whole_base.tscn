@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://0x0mjtwhxfh3"]
+
+[ext_resource type="PackedScene" uid="uid://dwoyf2muneijd" path="res://scenes/built_world_models/wall_base.tscn" id="1_0bxss"]
+[ext_resource type="PackedScene" uid="uid://bhndtw6uy1qcb" path="res://scenes/built_world_models/wall_base_4.tscn" id="2_eye4u"]
+[ext_resource type="PackedScene" uid="uid://chguxk5jnsgpr" path="res://scenes/built_world_models/wall_base_single.tscn" id="3_jckiw"]
+
+[node name="WholeBase" type="Node3D" unique_id=1729289557]
+
+[node name="WallBase" parent="." unique_id=1967744134 instance=ExtResource("1_0bxss")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44.590073, 6, 0)
+
+[node name="WallBase2" parent="." unique_id=823400549 instance=ExtResource("1_0bxss")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6072254, 6, 0)
+
+[node name="WallBase_4" parent="." unique_id=1696813111 instance=ExtResource("2_eye4u")]
+transform = Transform3D(-0.017417237, 0, -0.99984837, 0, 1, 0, 0.99984837, 0, -0.017417237, -23.46332, 5.8671675, -56.17243)
+
+[node name="WallBase_5" parent="." unique_id=148260259 instance=ExtResource("2_eye4u")]
+transform = Transform3D(-0.017417237, 0, -0.99984837, 0, 1, 0, 0.99984837, 0, -0.017417237, -23.46332, 5.8671675, 62.29115)
+
+[node name="WallBaseSingle" parent="." unique_id=1821358771 instance=ExtResource("3_jckiw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.69163704, 6.1842003, 6.5897217)
+
+[node name="WallBaseSingle2" parent="." unique_id=1473411035 instance=ExtResource("3_jckiw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.69163704, 6.137862, -5.7044353)

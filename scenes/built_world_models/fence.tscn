@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://dqj8u8cfeexta"]
+
+[ext_resource type="ArrayMesh" uid="uid://bbtpe2846vun5" path="res://assets/medieval assets/Sketchfab_Scene_PallisadeWall_Planks_Right_Cube_030_SimplePolygonPalette_001_0.res" id="1_3ojnu"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4qslb"]
+size = Vector3(2.5703125, 1.2384033, 1)
+
+[node name="fence" type="Node3D" unique_id=673434489]
+
+[node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=2030968248]
+transform = Transform3D(4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="StaticBody3D" unique_id=320812565]
+mesh = ExtResource("1_3ojnu")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=39359146]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.055664063, 0.11920166, 0)
+shape = SubResource("BoxShape3D_4qslb")

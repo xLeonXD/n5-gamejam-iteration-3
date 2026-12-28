@@ -3,8 +3,12 @@
 [ext_resource type="PackedScene" uid="uid://w7dnbwh8ccle" path="res://scenes/player.tscn" id="1_7lhv8"]
 [ext_resource type="Texture2D" uid="uid://b4hgw1lttvvgl" path="res://assets/pine forest/textures/grass_color.jpg" id="1_nh1y2"]
 [ext_resource type="PackedScene" uid="uid://dwoyf2muneijd" path="res://scenes/built_world_models/wall_base.tscn" id="3_ro3u8"]
-[ext_resource type="PackedScene" uid="uid://bhndtw6uy1qcb" path="res://scenes/built_world_models/wall_base_4.tscn" id="4_ejkst"]
+[ext_resource type="PackedScene" uid="uid://0x0mjtwhxfh3" path="res://scenes/built_world_models/Whole_base.tscn" id="4_ejkst"]
 [ext_resource type="PackedScene" uid="uid://chguxk5jnsgpr" path="res://scenes/built_world_models/wall_base_single.tscn" id="5_e302c"]
+[ext_resource type="PackedScene" uid="uid://2hp2w2fvtd4" path="res://scenes/built_world_models/circle_base.tscn" id="5_h41on"]
+[ext_resource type="PackedScene" uid="uid://bru4f8toubh1j" path="res://scenes/built_world_models/fence_4.tscn" id="7_e302c"]
+[ext_resource type="PackedScene" uid="uid://de7b1vxriwv7o" path="res://scenes/built_world_models/wall_base_8.tscn" id="8_8skhi"]
+[ext_resource type="PackedScene" uid="uid://bhndtw6uy1qcb" path="res://scenes/built_world_models/wall_base_4.tscn" id="9_pgcpr"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ga6eh"]
 albedo_texture = ExtResource("1_nh1y2")
@@ -12,7 +16,7 @@ uv1_scale = Vector3(13, 13, 13)
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_631t5"]
 material = SubResource("StandardMaterial3D_ga6eh")
-size = Vector2(350, 160)
+size = Vector2(400, 260)
 
 [sub_resource type="WorldBoundaryShape3D" id="WorldBoundaryShape3D_ecyhy"]
 
@@ -29,22 +33,85 @@ visible = false
 shape = SubResource("WorldBoundaryShape3D_ecyhy")
 
 [node name="Player" parent="StaticBody3D" unique_id=476456942 instance=ExtResource("1_7lhv8")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8670416, 0, 0.61907816)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 150.17776, 0, 0.61907816)
+
+[node name="WallBaseSingle" parent="StaticBody3D" unique_id=1821358771 instance=ExtResource("5_e302c")]
+transform = Transform3D(0.80317944, 0, 0.59573716, 0, 0.6, 0, -0.59573716, 0, 0.80317944, 28.726, 3, -9.138)
+
+[node name="WholeBase" parent="." unique_id=1729289557 instance=ExtResource("4_ejkst")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 160.176, 0, 0)
+
+[node name="WholeBase2" parent="." unique_id=175252236 instance=ExtResource("4_ejkst")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -160, 0, 0)
+
+[node name="CircleBase" parent="." unique_id=627564657 instance=ExtResource("5_h41on")]
+transform = Transform3D(0.2345519, 0, -0.9721036, 0, 1, 0, 0.9721036, 0, 0.2345519, -36.883, 5.5, 49.679)
+
+[node name="CircleBase2" parent="." unique_id=1703683711 instance=ExtResource("5_h41on")]
+transform = Transform3D(0.5119042, 0, 0.8590425, 0, 1, 0, -0.8590425, 0, 0.5119042, -0.236, 5.5, -54.358)
+
+[node name="CircleBase3" parent="." unique_id=120605551 instance=ExtResource("5_h41on")]
+transform = Transform3D(0.39823237, 0, -0.91728455, 0, 1, 0, 0.91728455, 0, 0.39823237, 58.049, 5.5, 32.236)
 
 [node name="WallBase" parent="." unique_id=1967744134 instance=ExtResource("3_ro3u8")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 6, 0)
+transform = Transform3D(0.99172604, 0, 0.12837237, 0, 0.6, 0, -0.12837237, 0, 0.99172604, -70.957, 3, -26.791)
 
-[node name="WallBase2" parent="." unique_id=1518210640 instance=ExtResource("3_ro3u8")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 163.98285, 6, 0)
+[node name="WallBase2" parent="." unique_id=81030844 instance=ExtResource("3_ro3u8")]
+transform = Transform3D(0.92949855, 0, 0.36882576, 0, 0.6, 0, -0.36882576, 0, 0.92949855, 72.541, 3, -27.637)
 
-[node name="WallBase_4" parent="." unique_id=1696813111 instance=ExtResource("4_ejkst")]
-transform = Transform3D(-0.017417237, 0, -0.99984837, 0, 1, 0, 0.99984837, 0, -0.017417237, 141.12675, 5.8671675, -56.17243)
+[node name="WallBaseSingle" parent="." unique_id=1417330040 instance=ExtResource("5_e302c")]
+transform = Transform3D(0.90791917, 0, -0.4191453, 0, 0.6, 0, 0.4191453, 0, 0.90791917, -41.027, 3, -19.578)
 
-[node name="WallBase_5" parent="." unique_id=1687265718 instance=ExtResource("4_ejkst")]
-transform = Transform3D(-0.017417237, 0, -0.99984837, 0, 1, 0, 0.99984837, 0, -0.017417237, 141.12675, 5.8671675, 62.29115)
+[node name="WallBaseSingle2" parent="." unique_id=1769551453 instance=ExtResource("5_e302c")]
+transform = Transform3D(0.95950925, 0, 0.28167716, 0, 0.6, 0, -0.28167716, 0, 0.95950925, -9.248, 3, 9.017)
 
-[node name="WallBaseSingle" parent="." unique_id=1821358771 instance=ExtResource("5_e302c")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 163.89844, 6.1842003, 6.5897217)
+[node name="WallBaseSingle3" parent="." unique_id=107880108 instance=ExtResource("5_e302c")]
+transform = Transform3D(0.97974515, 0, -0.20024858, 0, 0.6, 0, 0.20024858, 0, 0.97974515, 58.997, 3, -19.748)
 
-[node name="WallBaseSingle2" parent="." unique_id=451761717 instance=ExtResource("5_e302c")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 163.89844, 6.137862, -5.7044353)
+[node name="Fence4" parent="." unique_id=892017235 instance=ExtResource("7_e302c")]
+transform = Transform3D(-0.13319907, 0, 0.9910894, 0, 1, 0, -0.9910894, 0, -0.13319907, -104.571, 1.2, 29.789)
+
+[node name="Fence5" parent="." unique_id=2053258398 instance=ExtResource("7_e302c")]
+transform = Transform3D(0.07912023, 0, 0.99686503, 0, 1, 0, -0.99686503, 0, 0.07912023, -105.917, 1.2, -38.118)
+
+[node name="Fence6" parent="." unique_id=1659329399 instance=ExtResource("7_e302c")]
+transform = Transform3D(-0.13319907, 0, 0.9910894, 0, 1, 0, -0.9910894, 0, -0.13319907, 104, 1.2, -38.369972)
+
+[node name="Fence7" parent="." unique_id=1561915373 instance=ExtResource("7_e302c")]
+transform = Transform3D(0.07912023, 0, 0.99686503, 0, 1, 0, -0.99686503, 0, 0.07912023, 104, 1.2, 29.789)
+
+[node name="WallBase8" parent="." unique_id=812064014 instance=ExtResource("8_8skhi")]
+transform = Transform3D(-0.18015116, 0, -0.98363894, 0, 1, 0, 0.98363894, 0, -0.18015116, 98.3, 5.5, -98.3232)
+
+[node name="WallBase9" parent="." unique_id=1992274892 instance=ExtResource("8_8skhi")]
+transform = Transform3D(-0.039422274, 0, -0.99922276, 0, 1, 0, 0.99922276, 0, -0.039422274, 0.061527252, 5.5, -109.728485)
+
+[node name="WallBase10" parent="." unique_id=1101662154 instance=ExtResource("8_8skhi")]
+transform = Transform3D(0.13131692, 0, -0.9913405, 0, 1, 0, 0.9913405, 0, 0.13131692, -97.98211, 5.5, -105.22269)
+
+[node name="WallBase11" parent="." unique_id=1508517682 instance=ExtResource("8_8skhi")]
+transform = Transform3D(0.78326344, 0, -0.62169003, 0, 1, 0, 0.62169003, 0, 0.78326344, -177.92854, 5.5, -59.777267)
+
+[node name="WallBase12" parent="." unique_id=309945018 instance=ExtResource("8_8skhi")]
+transform = Transform3D(0.9999955, 0, -0.003023386, 0, 1, 0, 0.003023386, 0, 0.9999955, -177.92854, 5.5, -10.174355)
+
+[node name="WallBase13" parent="." unique_id=1354237342 instance=ExtResource("8_8skhi")]
+transform = Transform3D(0.89284116, 0, 0.45037174, 0, 1, 0, -0.45037174, 0, 0.89284116, -156.02972, 5.5, 82.988205)
+
+[node name="WallBase14" parent="." unique_id=133785194 instance=ExtResource("8_8skhi")]
+transform = Transform3D(0.09258966, 0, 0.9957045, 0, 1, 0, -0.9957045, 0, 0.09258966, -97.34037, 5.5, 102.03947)
+
+[node name="WallBase15" parent="." unique_id=1715291012 instance=ExtResource("8_8skhi")]
+transform = Transform3D(0.018477658, 0, 0.9998294, 0, 1, 0, -0.9998294, 0, 0.018477658, 0.29704857, 5.5, 107.46703)
+
+[node name="WallBase16" parent="." unique_id=1617521229 instance=ExtResource("8_8skhi")]
+transform = Transform3D(-0.253006, 0, 0.96746486, 0, 1, 0, -0.96746486, 0, -0.253006, 97.4603, 5.5, 95.62716)
+
+[node name="WallBase17" parent="." unique_id=548082088 instance=ExtResource("8_8skhi")]
+transform = Transform3D(-0.9952031, 0, 0.09783268, 0, 1, 0, -0.09783268, 0, -0.9952031, 184.83693, 5.5, 0.36953163)
+
+[node name="WallBase18" parent="." unique_id=1361993256 instance=ExtResource("8_8skhi")]
+transform = Transform3D(-0.6606186, 0, -0.75072193, 0, 1, 0, 0.75072193, 0, -0.6606186, 160.46661, 5.5, -76.683266)
+
+[node name="WallBase4" parent="." unique_id=1696813111 instance=ExtResource("9_pgcpr")]
+transform = Transform3D(0.69038904, 0, -0.7234383, 0, 1, 0, 0.7234383, 0, 0.69038904, 163.0821, 5.5, 66.4592)
