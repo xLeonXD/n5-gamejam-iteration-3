@@ -3,6 +3,8 @@ class_name ArenaController
 
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player.tscn")
 const DROPPED_WEAPON_SCENE: PackedScene = preload("res://scenes/weapons/dropped_weapon.tscn")
+const ANGRY_ORANGE_SCENE: PackedScene = preload("res://scenes/enemies/angry_orange.tscn")
+const ENEMY_RESPAWN_DELAY: float = 5.0
 const PICKUP_RANGE: float = 4.0
 
 var next_dropped_weapon_id: int = 1
@@ -12,11 +14,41 @@ func _ready() -> void:
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 
 	if multiplayer.is_server():
+		for child in get_children():
+			var enemy := child as AngryOrangeEnemy
+			if enemy != null:
+				_register_angry_orange(enemy)
 		spawn_player(multiplayer.get_unique_id())
 		if NetworkManager.sandbox_mode:
 			call_deferred("_spawn_sandbox_weapons")
 	else:
 		request_spawn.rpc_id(1)
+
+
+func _register_angry_orange(enemy: AngryOrangeEnemy) -> void:
+	if not enemy.died.is_connected(_on_angry_orange_died):
+		enemy.died.connect(_on_angry_orange_died.bind(enemy.name, enemy.global_position))
+
+
+func _on_angry_orange_died(enemy_name: String, spawn_position: Vector3) -> void:
+	if not multiplayer.is_server():
+		return
+	await get_tree().create_timer(ENEMY_RESPAWN_DELAY).timeout
+	respawn_angry_orange.rpc(enemy_name, spawn_position)
+
+
+@rpc("authority", "call_local", "reliable")
+func respawn_angry_orange(enemy_name: String, spawn_position: Vector3) -> void:
+	if has_node(enemy_name):
+		return
+	var enemy := ANGRY_ORANGE_SCENE.instantiate() as AngryOrangeEnemy
+	if enemy == null:
+		return
+	enemy.name = enemy_name
+	add_child(enemy)
+	enemy.global_position = spawn_position
+	if multiplayer.is_server():
+		_register_angry_orange(enemy)
 
 
 @rpc("any_peer", "reliable")
