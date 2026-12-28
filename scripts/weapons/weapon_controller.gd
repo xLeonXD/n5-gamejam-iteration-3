@@ -336,8 +336,14 @@ func _server_melee() -> void:
 	var already_hit: Dictionary = {}
 
 	for candidate in candidates:
-		var target := candidate.get("collider") as PlayerController
-		if target == null or target == player or target.is_dead:
+		var target := candidate.get("collider") as Node3D
+		if target == null or target == player:
+			continue
+		var target_player := target as PlayerController
+		var target_enemy := target as AngryOrangeEnemy
+		if target_player == null and target_enemy == null:
+			continue
+		if (target_player != null and target_player.is_dead) or (target_enemy != null and target_enemy.is_dead):
 			continue
 		if already_hit.has(target.get_instance_id()):
 			continue
