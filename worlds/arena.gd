@@ -294,4 +294,3 @@ func _on_peer_disconnected(peer_id: int) -> void:
 	var player := get_node_or_null(str(peer_id))
 	if player:
 		player.queue_free()
-
