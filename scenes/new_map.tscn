@@ -1,6 +1,5 @@
 [gd_scene format=3 uid="uid://cxtu0ip4fg4xi"]
 
-[ext_resource type="PackedScene" uid="uid://w7dnbwh8ccle" path="res://scenes/player.tscn" id="1_7lhv8"]
 [ext_resource type="Texture2D" uid="uid://b4hgw1lttvvgl" path="res://assets/pine forest/textures/grass_color.jpg" id="1_nh1y2"]
 [ext_resource type="PackedScene" uid="uid://dwoyf2muneijd" path="res://scenes/built_world_models/wall_base.tscn" id="3_ro3u8"]
 [ext_resource type="PackedScene" uid="uid://0x0mjtwhxfh3" path="res://scenes/built_world_models/Whole_base.tscn" id="4_ejkst"]
@@ -32,7 +31,7 @@ mesh = SubResource("PlaneMesh_631t5")
 visible = false
 shape = SubResource("WorldBoundaryShape3D_ecyhy")
 
-[node name="Player" parent="StaticBody3D" unique_id=476456942 instance=ExtResource("1_7lhv8")]
+[node name="Player1SpawnPoint" type="Marker3D" parent="StaticBody3D"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 150.17776, 0, 0.61907816)
 
 [node name="WallBaseSingle" parent="StaticBody3D" unique_id=1821358771 instance=ExtResource("5_e302c")]
@@ -43,6 +42,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 160.176, 0, 0)
 
 [node name="WholeBase2" parent="." unique_id=175252236 instance=ExtResource("4_ejkst")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -160, 0, 0)
+
+[node name="Player2SpawnPoint" type="Marker3D" parent="WholeBase2"]
 
 [node name="CircleBase" parent="." unique_id=627564657 instance=ExtResource("5_h41on")]
 transform = Transform3D(0.2345519, 0, -0.9721036, 0, 1, 0, 0.9721036, 0, 0.2345519, -36.883, 5.5, 49.679)
