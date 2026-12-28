@@ -1,0 +1,18 @@
+[gd_scene load_steps=4 format=3 uid="uid://d4n3j0b1w9xq2"]
+
+[ext_resource type="Script" path="res://scripts/enemies/angry_orange_enemy.gd" id="1_enemy"]
+[ext_resource type="PackedScene" uid="uid://bpq8vsj43wnbb" path="res://assets/angry-orange-fruit-character-draft.glb" id="2_orange"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape_enemy"]
+radius = 0.48
+height = 1.45
+
+[node name="AngryOrange" type="CharacterBody3D"]
+script = ExtResource("1_enemy")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.85, 0)
+shape = SubResource("CapsuleShape_enemy")
+
+[node name="Visual" parent="." instance=ExtResource("2_orange")]
+position = Vector3(0, 0.85, 0)
