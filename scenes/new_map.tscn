@@ -115,3 +115,6 @@ transform = Transform3D(-0.6606186, 0, -0.75072193, 0, 1, 0, 0.75072193, 0, -0.6
 
 [node name="WallBase4" parent="." unique_id=1696813111 instance=ExtResource("9_pgcpr")]
 transform = Transform3D(0.69038904, 0, -0.7234383, 0, 1, 0, 0.7234383, 0, 0.69038904, 163.0821, 5.5, 66.4592)
+
+[node name="LightmapGI" type="LightmapGI" parent="." unique_id=1304154682]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 84.974396, 0)
