@@ -470,7 +470,7 @@ func _spawn_impact(position: Vector3, normal: Vector3, particle_color: Color) ->
 	var particles := CPUParticles3D.new()
 	particles.name = "ImpactParticles"
 	particles.amount = 24
-	particles.lifetime = 0.9
+	particles.lifetime = 0.7
 	particles.one_shot = true
 	particles.explosiveness = 1.0
 	particles.direction = normal.normalized()
@@ -478,13 +478,13 @@ func _spawn_impact(position: Vector3, normal: Vector3, particle_color: Color) ->
 	particles.initial_velocity_min = 4.0
 	particles.initial_velocity_max = 8.0
 	particles.gravity = Vector3(0.0, -3.0, 0.0)
-	particles.scale_amount_min = 0.7
-	particles.scale_amount_max = 1.1
+	particles.scale_amount_min = 0.5
+	particles.scale_amount_max = 0.8
 
 	# Oversized spheres make the impact burst unmistakable.
 	var particle_mesh := SphereMesh.new()
-	particle_mesh.radius = 0.12
-	particle_mesh.height = 0.24
+	particle_mesh.radius = 0.09
+	particle_mesh.height = 0.18
 	var particle_material := StandardMaterial3D.new()
 	particle_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	particle_material.albedo_color = particle_color
