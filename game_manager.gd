@@ -12,6 +12,7 @@ var orange_juice: Dictionary[int, int] = {}
 var orange_juice_limit: Dictionary[int, int] = {}
 var purchased_upgrades: Dictionary[int, Array] = {}
 var orange_juice_sell_rate: Dictionary[int, int] = {}
+var oranges_sold: Dictionary[int, int] = {}
 var kills: Dictionary[int, int] = {}
 var deaths: Dictionary[int, int] = {}
 var display_names: Dictionary[int, String] = {}
@@ -27,6 +28,7 @@ func register_player(player_id: int) -> void:
 	orange_juice_limit[player_id] = DEFAULT_ORANGE_JUICE_LIMIT
 	purchased_upgrades[player_id] = []
 	orange_juice_sell_rate[player_id] = 1
+	oranges_sold[player_id] = 0
 	kills[player_id] = 0
 	deaths[player_id] = 0
 	display_names[player_id] = "Player %d" % next_player_number
@@ -44,6 +46,7 @@ func unregister_player(player_id: int) -> void:
 	orange_juice_limit.erase(player_id)
 	purchased_upgrades.erase(player_id)
 	orange_juice_sell_rate.erase(player_id)
+	oranges_sold.erase(player_id)
 	kills.erase(player_id)
 	deaths.erase(player_id)
 	display_names.erase(player_id)
@@ -65,6 +68,18 @@ func get_money(player_id: int) -> int:
 
 func get_kills(player_id: int) -> int:
 	return kills.get(player_id, 0)
+
+
+func get_oranges_sold(player_id: int) -> int:
+	return oranges_sold.get(player_id, 0)
+
+
+func record_enemy_kill(killer_id: int) -> void:
+	if not multiplayer.is_server() or not kills.has(killer_id):
+		return
+	kills[killer_id] += 1
+	player_resources_changed.emit(killer_id)
+	_broadcast_resource_snapshot()
 
 
 func get_deaths(player_id: int) -> int:
@@ -215,6 +230,7 @@ func sell_orange_juice(player_id: int) -> bool:
 
 	orange_juice[player_id] -= JUICE_PER_SALE
 	money[player_id] += get_orange_juice_sell_rate(player_id)
+	oranges_sold[player_id] = oranges_sold.get(player_id, 0) + JUICE_PER_SALE
 	player_resources_changed.emit(player_id)
 	_broadcast_resource_snapshot()
 	return true
@@ -240,6 +256,7 @@ func _broadcast_resource_snapshot() -> void:
 			orange_juice_limit.duplicate(true),
 			purchased_upgrades.duplicate(true),
 			orange_juice_sell_rate.duplicate(true),
+			oranges_sold.duplicate(true),
 			kills.duplicate(true),
 			deaths.duplicate(true),
 			display_names.duplicate(true)
@@ -253,6 +270,7 @@ func _sync_resource_snapshot(
 	server_juice_limits: Dictionary,
 	server_purchased_upgrades: Dictionary,
 	server_juice_sell_rates: Dictionary,
+	server_oranges_sold: Dictionary,
 	server_kills: Dictionary,
 	server_deaths: Dictionary,
 	server_display_names: Dictionary
@@ -268,6 +286,7 @@ func _sync_resource_snapshot(
 	orange_juice_limit.clear()
 	purchased_upgrades.clear()
 	orange_juice_sell_rate.clear()
+	oranges_sold.clear()
 
 	for player_id in server_money:
 		money[int(player_id)] = int(server_money[player_id])
@@ -279,6 +298,8 @@ func _sync_resource_snapshot(
 		purchased_upgrades[int(player_id)] = server_purchased_upgrades[player_id]
 	for player_id in server_juice_sell_rates:
 		orange_juice_sell_rate[int(player_id)] = int(server_juice_sell_rates[player_id])
+	for player_id in server_oranges_sold:
+		oranges_sold[int(player_id)] = int(server_oranges_sold[player_id])
 	kills.clear()
 	deaths.clear()
 	display_names.clear()
