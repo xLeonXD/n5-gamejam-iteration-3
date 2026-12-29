@@ -202,7 +202,7 @@ func _try_open_computer() -> void:
 		return
 
 	var target: Area3D = hit.get("collider") as Area3D
-	if target != null and target.is_in_group("computer_interactable"):
+	if target != null and (target.is_in_group("shop_interactable") or target.is_in_group("computer_interactable")):
 		_open_computer()
 
 
@@ -232,7 +232,7 @@ func _build_computer_screen() -> void:
 	panel.add_child(content)
 
 	var heading := Label.new()
-	heading.text = "WORKSTATION"
+	heading.text = "SHOP"
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	heading.add_theme_font_size_override("font_size", 28)
 	content.add_child(heading)
@@ -274,7 +274,7 @@ func _build_computer_screen() -> void:
 	tabs.add_child(shop_tab)
 
 	var shop_hint := Label.new()
-	shop_hint.text = "Purchased weapons spawn on the ground beside the computer. Press E to pick one up."
+	shop_hint.text = "Purchased weapons spawn on the ground beside the shop. Press E to pick one up."
 	shop_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	shop_tab.add_child(shop_hint)
 
@@ -619,8 +619,12 @@ func _sync_max_health(new_max_health: int, new_current_health: int) -> void:
 
 
 func _is_near_computer() -> bool:
-	var computer: Node3D = get_tree().current_scene.get_node_or_null("DeskComputer") as Node3D
-	return computer != null and global_position.distance_to(computer.global_position) <= 5.0
+	var interactables: Array[Node] = get_tree().get_nodes_in_group("shop_interactable")
+	interactables.append_array(get_tree().get_nodes_in_group("computer_interactable"))
+	for interactable: Node in interactables:
+		if interactable is Node3D and global_position.distance_to((interactable as Node3D).global_position) <= 5.0:
+			return true
+	return false
 
 
 func _open_computer() -> void:
