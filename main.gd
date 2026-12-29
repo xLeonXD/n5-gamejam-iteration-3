@@ -8,12 +8,19 @@ var info_overlay: Control
 var info_content: VBoxContainer
 var story_language_button: Button
 var story_label: Label
+var how_to_play_language_button: Button
+var how_to_play_label: Label
 var story_is_farsi := false
+var how_to_play_is_farsi := false
 
 
 const STORY_ENGLISH := "The humans have become obsessed with 'apple juice,' drinking it every hour of the day—even while they sleep.\n\nTo fight back, the Apple Kingdom has taken matters into its own hands. It has gathered armies of Applings (young apples) and sent them to the Orange Kingdom to extract its juice.\n\nThey believe that if they sell enough orange juice, they might be able to save their kind. The Appling who collects the most orange juice gets promoted.\n\nYou play as a young Appling, but be careful: both foe and ally are dangerous. One is trying to survive; the other is trying to eliminate the competition."
 
-const STORY_FARSI := "انسان‌ها به «آب‌سیب» اعتیاد پیدا کرده‌اند و هر ساعت از شبانه‌روز آن را می‌نوشند؛ حتی وقتی خواب هستند.\n\nبرای مقابله با این وضعیت، پادشاهی سیب دست به کار شده است. آن‌ها ارتش‌هایی از اپلینگ‌ها (سیب‌های جوان) گردآوری کرده و به پادشاهی پرتقال فرستاده‌اند تا آب‌پرتقال آن‌ها را استخراج کنند.\n\nآن‌ها فکر می‌کنند اگر به‌اندازهٔ کافی آب‌پرتقال بفروشند، شاید بتوانند نسل خود را نجات دهند. اپلینگی که بیشترین مقدار آب‌پرتقال را جمع‌آوری کند، ترفیع می‌گیرد.\n\nشما در نقش یک اپلینگ جوان بازی می‌کنید؛ اما مراقب باشید، چون هم دشمن و هم متحد خطرناک‌اند. یکی برای زنده ماندن تلاش می‌کند و دیگری برای حذف رقیب."
+const STORY_FARSI := "انسان‌ها به «آب‌سیب» اعتیاد پیدا کرده‌اند و هر ساعت از شبانه‌روز آن را می‌نوشند؛ حتی وقتی خواب هستند.\\n\\nبرای مقابله با این وضعیت، پادشاهی سیب دست به کار شده است. آن‌ها ارتش‌هایی از اپلینگ‌ها (سیب‌های جوان) گردآوری کرده و به پادشاهی پرتقال فرستاده‌اند تا آب‌پرتقال آن‌ها را استخراج کنند.\\n\\nآن‌ها فکر می‌کنند اگر به‌اندازهٔ کافی آب‌پرتقال بفروشند، شاید بتوانند نسل خود را نجات دهند. اپلینگی که بیشترین مقدار آب‌پرتقال را جمع‌آوری کند، ترفیع می‌گیرد.\\n\\nشما در نقش یک اپلینگ جوان بازی می‌کنید؛ اما مراقب باشید، چون هم دشمن و هم متحد خطرناک‌اند. یکی برای زنده ماندن تلاش می‌کند و دیگری برای حذف رقیب."
+
+const HOW_TO_PLAY_ENGLISH := "PLAYING WITH FRIENDS\\nTo play with your friends: \\n1. Make sure everyone is connected to the same network.\\n2. One player clicks \\"Play local\\" to host the game.\\n3. Once the host is in the game, the other player clicks \\"Join LAN\\" and connects using the host's IP address.\\n\\nThat's it! Follow these steps in order. If something goes wrong, both players should close the game and reopen it.\\n\\nWHAT TO DO\\nYou start with some money and have 5 minutes to play.\\n\\nThere is a shop in your base. Use it to buy weapons and upgrades. You can also kill oranges to collect orange juice, then sell it at the shop to earn money.\\n\\nGOALS\\nThere are three objectives: \\n1. Get more kills than the other player.\\n2. Sell more orange juice than the other player.\\n3. Have more money than the other player when the game ends.\\n\\nGAME MECHANICS\\nYou can drop your weapons and pick them up again.\\n\\nWhen you die, you lose half your money and drop your items. If another player kills you, they receive the money you lose."
+
+const HOW_TO_PLAY_FARSI := "بازی با دوستان\\nبرای بازی کردن با دوستانتان: \\n۱. مطمئن شوید همه به یک شبکهٔ اینترنتی متصل هستید.\\n۲. یکی از بازیکنان روی گزینهٔ \\"Play local\\" کلیک می‌کند تا میزبان بازی شود.\\n۳. وقتی بازیکن میزبان وارد بازی شد، بازیکن دیگر روی گزینهٔ \\"Join LAN\\" کلیک می‌کند و با وارد کردن آدرس IP میزبان به بازی متصل می‌شود.\\n\\nتمام شد! این مراحل را دقیقاً به همین ترتیب انجام دهید. اگر مشکلی پیش آمد، هر دو بازیکن باید بازی را ببندند و دوباره باز کنند.\\n\\nچه کاری باید انجام دهید؟\\nشما بازی را با مقداری پول شروع می‌کنید و ۵ دقیقه فرصت دارید.\\n\\nدر پایگاه شما یک فروشگاه وجود دارد. از آن برای خرید سلاح و ارتقاها استفاده کنید. همچنین می‌توانید پرتقال‌ها را از بین ببرید تا آب‌پرتقال به دست آورید و سپس آن را در فروشگاه بفروشید تا پول کسب کنید.\\n\\nاهداف بازی\\nسه هدف وجود دارد: \\n۱. تعداد کشتارهای شما از بازیکن دیگر بیشتر باشد.\\n۲. بیشتر از بازیکن دیگر آب‌پرتقال بفروشید.\\n۳. در پایان بازی پول بیشتری از بازیکن دیگر داشته باشید.\\n\\nمکانیک‌های بازی\\nمی‌توانید سلاح‌هایتان را روی زمین بیندازید و دوباره بردارید.\\n\\nوقتی می‌میرید، نیمی از پولتان را از دست می‌دهید و آیتم‌هایتان روی زمین می‌افتند. اگر بازیکن دیگری شما را بکشد، پولی را که از دست داده‌اید دریافت می‌کند."
 
 func _ready() -> void:
 	$local.pressed.connect(_on_host_pressed)
@@ -153,6 +160,50 @@ func _update_story_language() -> void:
 
 func _show_how_to_play_tab() -> void:
 	_clear_info_content()
+
+	how_to_play_language_button = Button.new()
+	how_to_play_language_button.text = "فارسی"
+	how_to_play_language_button.custom_minimum_size = Vector2(110.0, 38.0)
+	how_to_play_language_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	how_to_play_language_button.add_theme_font_size_override("font_size", 17)
+	how_to_play_language_button.pressed.connect(_toggle_how_to_play_language)
+	info_content.add_child(how_to_play_language_button)
+
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	info_content.add_child(scroll)
+
+	how_to_play_label = Label.new()
+	how_to_play_label.custom_minimum_size = Vector2(0.0, 700.0)
+	how_to_play_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	how_to_play_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	how_to_play_label.add_theme_font_size_override("font_size", 16)
+	scroll.add_child(how_to_play_label)
+
+	_update_how_to_play_language()
+
+
+func _toggle_how_to_play_language() -> void:
+	how_to_play_is_farsi = not how_to_play_is_farsi
+	_update_how_to_play_language()
+
+
+func _update_how_to_play_language() -> void:
+	if how_to_play_label == null or how_to_play_language_button == null:
+		return
+
+	if how_to_play_is_farsi:
+		how_to_play_language_button.text = "English"
+		how_to_play_label.text = HOW_TO_PLAY_FARSI
+		how_to_play_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		how_to_play_label.layout_direction = Control.LAYOUT_DIRECTION_RTL
+	else:
+		how_to_play_language_button.text = "فارسی"
+		how_to_play_label.text = HOW_TO_PLAY_ENGLISH
+		how_to_play_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		how_to_play_label.layout_direction = Control.LAYOUT_DIRECTION_LTR
 
 
 func _show_keybinds_tab() -> void:
