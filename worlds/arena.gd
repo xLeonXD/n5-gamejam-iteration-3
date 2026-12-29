@@ -8,6 +8,116 @@ const ENEMY_RESPAWN_DELAY: float = 5.0
 const PICKUP_RANGE: float = 4.0
 
 var next_dropped_weapon_id: int = 1
+const MATCH_DURATION: float = 300.0
+
+var match_time_left: float = MATCH_DURATION
+var match_update_timer: float = 0.0
+var match_ended: bool = false
+
+
+func _process(delta: float) -> void:
+	if not multiplayer.is_server() or match_ended:
+		return
+
+	match_time_left = maxf(match_time_left - delta, 0.0)
+	match_update_timer += delta
+	if match_update_timer >= 1.0:
+		match_update_timer = 0.0
+		update_match_timer.rpc(int(ceil(match_time_left)))
+
+	if match_time_left <= 0.0:
+		_finish_match()
+
+
+@rpc("authority", "call_local", "reliable")
+func update_match_timer(seconds_left: int) -> void:
+	var player: PlayerController = get_node_or_null(str(multiplayer.get_unique_id())) as PlayerController
+	if player == null:
+		return
+	var hud: Control = player.get_node_or_null("AmmoHUD/MatchHUD") as Control
+	if hud != null:
+		hud.call("set_time_left", seconds_left)
+
+
+func _finish_match() -> void:
+	if not multiplayer.is_server() or match_ended:
+		return
+	match_ended = true
+
+	var money_winners: Array[int] = _get_category_winners("money")
+	var kill_winners: Array[int] = _get_category_winners("kills")
+	var orange_winners: Array[int] = _get_category_winners("oranges")
+	var points: Dictionary[int, int] = {}
+	for player_id in GameManager.get_player_ids():
+		points[player_id] = 0
+	for player_id in money_winners:
+		points[player_id] += 1
+	for player_id in kill_winners:
+		points[player_id] += 1
+	for player_id in orange_winners:
+		points[player_id] += 1
+
+	var overall_winners: Array[int] = []
+	for player_id in points:
+		if points[player_id] >= 2:
+			overall_winners.append(int(player_id))
+
+	var results := {
+		"money": _format_category_winners(money_winners),
+		"kills": _format_category_winners(kill_winners),
+		"oranges": _format_category_winners(orange_winners),
+		"overall": _format_overall_winners(overall_winners)
+	}
+	finish_match.rpc(results)
+
+
+func _get_category_winners(category: String) -> Array[int]:
+	var winners: Array[int] = []
+	var best_value: int = -1
+	for player_id in GameManager.get_player_ids():
+		var value: int = 0
+		match category:
+			"money":
+				value = GameManager.get_money(player_id)
+			"kills":
+				value = GameManager.get_kills(player_id)
+			"oranges":
+				value = GameManager.get_oranges_sold(player_id)
+
+		if value > best_value:
+			best_value = value
+			winners.clear()
+			winners.append(player_id)
+		elif value == best_value:
+			winners.append(player_id)
+	return winners
+
+
+func _format_category_winners(winners: Array[int]) -> String:
+	if winners.is_empty():
+		return "No winner"
+	var names: PackedStringArray = []
+	for player_id in winners:
+		names.append(GameManager.get_player_display_name(player_id))
+	return ", ".join(names)
+
+
+func _format_overall_winners(winners: Array[int]) -> String:
+	if winners.is_empty():
+		return "No overall winner (no player won 2 categories)"
+	if winners.size() > 1:
+		return "Tie: " + _format_category_winners(winners)
+	return GameManager.get_player_display_name(winners[0])
+
+
+@rpc("authority", "call_local", "reliable")
+func finish_match(results: Dictionary) -> void:
+	var player: PlayerController = get_node_or_null(str(multiplayer.get_unique_id())) as PlayerController
+	if player == null:
+		return
+	var hud: Control = player.get_node_or_null("AmmoHUD/MatchHUD") as Control
+	if hud != null:
+		hud.call("show_results", results)
 
 
 func _ready() -> void:
@@ -19,6 +129,7 @@ func _ready() -> void:
 			if enemy != null:
 				_register_angry_orange(enemy)
 		spawn_player(multiplayer.get_unique_id())
+		update_match_timer.rpc(int(ceil(match_time_left)))
 		if NetworkManager.sandbox_mode:
 			call_deferred("_spawn_sandbox_weapons")
 	else:
