@@ -25,7 +25,7 @@ signal health_changed(current_health: int, maximum_health: int)
 @onready var match_hud: Control = $AmmoHUD/MatchHUD
 @onready var health_bar: ProgressBar = $AmmoHUD/HealthBar
 @onready var health_label: Label = $AmmoHUD/HealthLabel
-@onready var body_mesh: MeshInstance3D = $BodyMesh
+@onready var body_mesh: Node3D = $BodyMesh
 @onready var collision_shape: CollisionShape3D = $CollisionShape3D
 
 var look_pitch: float = 0.0
