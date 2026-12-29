@@ -38,7 +38,7 @@ There are three objectives:
 3. Have more money than the other player when the game ends.
 
 GAME MECHANICS
-You can drop your weapons and pick them up again.
+You can drop your weapons and pick them up again. Dropped weapons are removed after one minute.
 
 When you die, you lose half your money and drop your items. If another player kills you, they receive the money you lose."""
 
@@ -46,7 +46,7 @@ const HOW_TO_PLAY_FARSI := """بازی با دوستان
 برای بازی کردن با دوستانتان:
 ۱. مطمئن شوید همه به یک شبکهٔ اینترنتی متصل هستید.
 ۲. یکی از بازیکنان روی گزینهٔ "Play local" کلیک می‌کند تا میزبان بازی شود.
-۳. وقتی بازیکن میزبان وارد بازی شد، بازیکن دیگر روی گزینهٔ "Join LAN" کلیک می‌کند و با وارد کردن آدرس IP میزبان به بازی متصل می‌شود.
+۳. وقتی بازیکن میزبان وارد بازی شد، بازیکن دیگر روی گزینهٔ "Join LAN" کلیک می‌کند تا به بازی متصل شود.
 
 تمام شد! این مراحل را دقیقاً به همین ترتیب انجام دهید. اگر مشکلی پیش آمد، هر دو بازیکن باید بازی را ببندند و دوباره باز کنند.
 
@@ -62,7 +62,7 @@ const HOW_TO_PLAY_FARSI := """بازی با دوستان
 ۳. در پایان بازی پول بیشتری از بازیکن دیگر داشته باشید.
 
 مکانیک‌های بازی
-می‌توانید سلاح‌هایتان را روی زمین بیندازید و دوباره بردارید.
+می‌توانید سلاح‌هایتان را روی زمین بیندازید و دوباره بردارید. سلاح‌های رهاشده پس از یک دقیقه از بین می‌روند.
 
 وقتی می‌میرید، نیمی از پولتان را از دست می‌دهید و آیتم‌هایتان روی زمین می‌افتند. اگر بازیکن دیگری شما را بکشد، پولی را که از دست داده‌اید دریافت می‌کند."""
 
