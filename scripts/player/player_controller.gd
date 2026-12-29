@@ -192,17 +192,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _try_open_computer() -> void:
-	var ray_start: Vector3 = camera.global_position
-	var ray_end: Vector3 = ray_start - camera.global_basis.z * 5.0
-	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(ray_start, ray_end)
-	query.collide_with_areas = true
-	query.exclude = [get_rid()]
-	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
-	if hit.is_empty():
-		return
-
-	var target: Area3D = hit.get("collider") as Area3D
-	if target != null and (target.is_in_group("shop_interactable") or target.is_in_group("computer_interactable")):
+	if _is_near_computer():
 		_open_computer()
 
 
@@ -622,7 +612,7 @@ func _is_near_computer() -> bool:
 	var interactables: Array[Node] = get_tree().get_nodes_in_group("shop_interactable")
 	interactables.append_array(get_tree().get_nodes_in_group("computer_interactable"))
 	for interactable: Node in interactables:
-		if interactable is Node3D and global_position.distance_to((interactable as Node3D).global_position) <= 5.0:
+		if interactable is Node3D and global_position.distance_to((interactable as Node3D).global_position) <= 8.0:
 			return true
 	return false
 
