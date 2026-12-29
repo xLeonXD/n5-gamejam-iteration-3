@@ -492,7 +492,16 @@ func _spawn_impact(position: Vector3, normal: Vector3, particle_color: Color) ->
 	particles.gravity = Vector3(0.0, -9.8, 0.0)
 	particles.scale_amount_min = 0.035
 	particles.scale_amount_max = 0.075
-	particles.color = particle_color
+
+	# CPUParticles3D needs a draw pass mesh or it emits invisible particles.
+	var particle_mesh := SphereMesh.new()
+	particle_mesh.radius = 0.06
+	particle_mesh.height = 0.12
+	var particle_material := StandardMaterial3D.new()
+	particle_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	particle_material.albedo_color = particle_color
+	particle_mesh.material = particle_material
+	particles.draw_pass_1 = particle_mesh
 	get_tree().current_scene.add_child(particles)
 	particles.global_position = position
 	get_tree().create_timer(particles.lifetime + 0.2).timeout.connect(particles.queue_free)
