@@ -480,32 +480,33 @@ func _get_object_color(hit_object: Object) -> Color:
 func _spawn_impact(position: Vector3, normal: Vector3, particle_color: Color) -> void:
 	var particles := CPUParticles3D.new()
 	particles.name = "ImpactParticles"
-	particles.amount = 14
-	particles.lifetime = 0.35
+	particles.amount = 24
+	particles.lifetime = 0.9
 	particles.one_shot = true
 	particles.explosiveness = 1.0
-	particles.emitting = true
 	particles.direction = normal.normalized()
 	particles.spread = 65.0
-	particles.initial_velocity_min = 2.0
-	particles.initial_velocity_max = 5.0
-	particles.gravity = Vector3(0.0, -9.8, 0.0)
-	particles.scale_amount_min = 0.18
-	particles.scale_amount_max = 0.3
+	particles.initial_velocity_min = 4.0
+	particles.initial_velocity_max = 8.0
+	particles.gravity = Vector3(0.0, -3.0, 0.0)
+	particles.scale_amount_min = 2.0
+	particles.scale_amount_max = 3.0
 
-	# CPUParticles3D needs a draw pass mesh or it emits invisible particles.
+	# Oversized spheres make the impact burst unmistakable.
 	var particle_mesh := SphereMesh.new()
-	particle_mesh.radius = 0.5
-	particle_mesh.height = 1.0
+	particle_mesh.radius = 1.0
+	particle_mesh.height = 2.0
 	var particle_material := StandardMaterial3D.new()
 	particle_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	particle_material.albedo_color = particle_color
 	particle_mesh.material = particle_material
 	particles.mesh = particle_mesh
-	get_tree().current_scene.add_child(particles)
-	particles.global_position = position
-	get_tree().create_timer(particles.lifetime + 0.2).timeout.connect(particles.queue_free)
 
+	get_tree().current_scene.add_child(particles)
+	particles.global_position = position + normal.normalized() * 0.25
+	particles.emitting = true
+	particles.restart()
+	get_tree().create_timer(particles.lifetime + 0.2).timeout.connect(particles.queue_free)
 
 @rpc("any_peer", "call_local", "unreliable")
 func _show_shotgun_tracers(origin: Vector3, destinations: PackedVector3Array, color: Color) -> void:
