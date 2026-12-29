@@ -16,6 +16,7 @@ offset_right = 65.0
 offset_bottom = 18.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_font_sizes/font_size = 20
 tooltip_text = "local multiplayer"
 text = "play  local"
 
@@ -27,6 +28,7 @@ offset_top = -74.0
 offset_right = 65.0
 offset_bottom = -33.0
 grow_horizontal = 2
+theme_override_font_sizes/font_size = 20
 tooltip_text = "online multiplayer"
 text = " join LAN"
 
@@ -42,6 +44,7 @@ offset_right = 65.0
 offset_bottom = 72.0
 grow_horizontal = 2
 grow_vertical = 0
+theme_override_font_sizes/font_size = 20
 tooltip_text = "sandbox mode, offline"
 text = "sandbox
 "
@@ -51,6 +54,7 @@ offset_left = -65.0
 offset_top = 85.0
 offset_right = 65.0
 offset_bottom = 126.0
+theme_override_font_sizes/font_size = 20
 tooltip_text = "close game"
 text = "quit
 "
@@ -62,6 +66,7 @@ zoom = Vector2(2, 2)
 [connection signal="pressed" from="quit" to="." method="_on_quit_pressed"]
 
 [node name="IPInput" type="LineEdit" parent="."]
+theme_override_font_sizes/font_size = 20
 offset_left = 120.0
 offset_top = 125.0
 offset_right = 410.0
@@ -70,6 +75,7 @@ placeholder_text = "Host IP (e.g. 192.168.1.5)"
 text = "127.0.0.1"
 
 [node name="Status" type="Label" parent="."]
+theme_override_font_sizes/font_size = 20
 offset_left = 120.0
 offset_top = 180.0
 offset_right = 480.0
