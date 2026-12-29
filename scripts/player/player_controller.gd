@@ -159,15 +159,15 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		if is_dead:
 			return
-		if match_hud.is_pause_menu_open():
-			match_hud.close_pause_menu()
+		if bool(match_hud.call("is_pause_menu_open")):
+			match_hud.call("close_pause_menu")
 		else:
-			match_hud.open_pause_menu()
+			match_hud.call("open_pause_menu")
 		velocity = Vector3.ZERO
 		get_viewport().set_input_as_handled()
 		return
 
-	if is_dead or match_hud.is_pause_menu_open():
+	if is_dead or bool(match_hud.call("is_pause_menu_open")):
 		return
 
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -680,7 +680,7 @@ func _request_drop() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if not is_multiplayer_authority() or is_dead or computer_open or match_hud.is_pause_menu_open():
+	if not is_multiplayer_authority() or is_dead or computer_open or bool(match_hud.call("is_pause_menu_open")):
 		return
 
 	if not is_on_floor():
