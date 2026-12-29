@@ -6,11 +6,11 @@ const SNIPER_WEAPON_SCRIPT: Script = preload("res://scripts/weapons/sniper_rifle
 const HANDGUN_WEAPON_SCRIPT: Script = preload("res://scripts/weapons/handgun.gd")
 const ASSAULT_RIFLE_WEAPON_SCRIPT: Script = preload("res://scripts/weapons/assault_rifle.gd")
 
-const SNIPER_SOUND: AudioStream = preload("res://assets/sound/rifle.wav")
-const SHOTGUN_SOUND: AudioStream = preload("res://assets/sound/shotgun.wav")
-const HANDGUN_SOUND: AudioStream = preload("res://assets/sound/handgun.wav")
-const ASSAULT_RIFLE_SOUND: AudioStream = preload("res://assets/sound/rifle sound.wav")
-const MELEE_SOUND: AudioStream = preload("res://assets/sound/knife swing.wav")
+var sniper_sound: AudioStream
+var shotgun_sound: AudioStream
+var handgun_sound: AudioStream
+var assault_rifle_sound: AudioStream
+var melee_sound: AudioStream
 
 signal ammo_changed(current_magazine: int, reserve_ammo: int, reloading: bool)
 signal shot_fired(weapon: WeaponData)
@@ -51,6 +51,13 @@ var healing_drink_tween: Tween
 
 
 func _ready() -> void:
+	# Load WAV files directly so they do not depend on editor-generated import data.
+	sniper_sound = AudioStreamWAV.load_from_file("res://assets/sound/rifle.wav")
+	shotgun_sound = AudioStreamWAV.load_from_file("res://assets/sound/shotgun.wav")
+	handgun_sound = AudioStreamWAV.load_from_file("res://assets/sound/handgun.wav")
+	assault_rifle_sound = AudioStreamWAV.load_from_file("res://assets/sound/rifle sound.wav")
+	melee_sound = AudioStreamWAV.load_from_file("res://assets/sound/knife swing.wav")
+
 	base_holder_position = weapon_holder.position
 	base_holder_rotation = weapon_holder.rotation
 	base_world_holder_position = world_weapon_holder.position
@@ -460,15 +467,15 @@ func _play_weapon_sound(sound_key: String) -> void:
 	var sound: AudioStream
 	match sound_key:
 		"sniper":
-			sound = SNIPER_SOUND
+			sound = sniper_sound
 		"shotgun":
-			sound = SHOTGUN_SOUND
+			sound = shotgun_sound
 		"handgun":
-			sound = HANDGUN_SOUND
+			sound = handgun_sound
 		"assault_rifle":
-			sound = ASSAULT_RIFLE_SOUND
+			sound = assault_rifle_sound
 		"melee":
-			sound = MELEE_SOUND
+			sound = melee_sound
 		_:
 			return
 
