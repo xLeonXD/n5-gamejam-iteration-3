@@ -367,6 +367,9 @@ func _server_melee() -> void:
 			continue
 
 		already_hit[target.get_instance_id()] = true
+		var impact_position: Vector3 = sight_hit.get("position", target_point)
+		var impact_normal: Vector3 = sight_hit.get("normal", Vector3.UP)
+		_spawn_impact.rpc(impact_position, impact_normal, _get_object_color(target))
 		if target_player != null:
 			target_player.apply_damage(melee_weapon.damage, player.get_multiplayer_authority())
 		else:
@@ -412,6 +415,7 @@ func _server_fire() -> void:
 	if not hit.is_empty():
 		hit_position = hit["position"]
 		var hit_target: Object = hit["collider"]
+		_spawn_impact.rpc(hit_position, hit.get("normal", Vector3.UP), _get_object_color(hit_target))
 		if hit_target is PlayerController:
 			hit_target.apply_damage(weapon.damage, player.get_multiplayer_authority())
 		elif hit_target is AngryOrangeEnemy:
@@ -442,6 +446,7 @@ func _server_fire_shotgun(weapon: WeaponData) -> void:
 		if not hit.is_empty():
 			hit_position = hit["position"]
 			var hit_target: Object = hit["collider"]
+			_spawn_impact.rpc(hit_position, hit.get("normal", Vector3.UP), _get_object_color(hit_target))
 			if hit_target is PlayerController:
 				hit_target.apply_damage(weapon.damage, player.get_multiplayer_authority())
 			elif hit_target is AngryOrangeEnemy:
@@ -449,6 +454,44 @@ func _server_fire_shotgun(weapon: WeaponData) -> void:
 		hit_positions.append(hit_position)
 
 	_show_shotgun_tracers.rpc(origin, hit_positions, weapon.tracer_color)
+
+
+func _get_object_color(hit_object: Object) -> Color:
+	var current: Node = hit_object as Node
+	while current != null:
+		if current is GeometryInstance3D:
+			var geometry := current as GeometryInstance3D
+			var material: Material = geometry.material_override
+			if material == null and current is MeshInstance3D:
+				var mesh_instance := current as MeshInstance3D
+				if mesh_instance.mesh != null and mesh_instance.mesh.get_surface_count() > 0:
+					material = mesh_instance.get_active_material(0)
+			if material is BaseMaterial3D:
+				return (material as BaseMaterial3D).albedo_color
+		current = current.get_parent()
+	return Color.WHITE
+
+
+@rpc("any_peer", "call_local", "unreliable")
+func _spawn_impact(position: Vector3, normal: Vector3, particle_color: Color) -> void:
+	var particles := CPUParticles3D.new()
+	particles.name = "ImpactParticles"
+	particles.amount = 14
+	particles.lifetime = 0.35
+	particles.one_shot = true
+	particles.explosiveness = 1.0
+	particles.emitting = true
+	particles.direction = normal.normalized()
+	particles.spread = 65.0
+	particles.initial_velocity_min = 2.0
+	particles.initial_velocity_max = 5.0
+	particles.gravity = Vector3(0.0, -9.8, 0.0)
+	particles.scale_amount_min = 0.035
+	particles.scale_amount_max = 0.075
+	particles.color = particle_color
+	get_tree().current_scene.add_child(particles)
+	particles.global_position = position
+	get_tree().create_timer(particles.lifetime + 0.2).timeout.connect(particles.queue_free)
 
 
 @rpc("any_peer", "call_local", "unreliable")
