@@ -10,26 +10,25 @@ anchors_preset = -1
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -65.0
-offset_top = -23.0
-offset_right = 65.0
-offset_bottom = 18.0
+offset_left = 20.0
+offset_top = -65.0
+offset_right = 150.0
+offset_bottom = -24.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_font_sizes/font_size = 20
 tooltip_text = "local multiplayer"
+theme_override_font_sizes/font_size = 20
 text = "play  local"
 
 [node name="multi" type="Button" parent="." unique_id=1009921585]
 anchors_preset = -1
-anchor_right = 0.5
-offset_left = -65.0
-offset_top = -74.0
-offset_right = 65.0
-offset_bottom = -33.0
+offset_left = -150.0
+offset_top = -65.0
+offset_right = -20.0
+offset_bottom = -24.0
 grow_horizontal = 2
-theme_override_font_sizes/font_size = 20
 tooltip_text = "online multiplayer"
+theme_override_font_sizes/font_size = 20
 text = " join LAN"
 
 [node name="sandbox" type="Button" parent="." unique_id=1155812303]
@@ -38,46 +37,53 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -65.0
-offset_top = 30.0
-offset_right = 65.0
-offset_bottom = 72.0
+offset_left = -67.0
+offset_top = 4.0
+offset_right = 63.0
+offset_bottom = 46.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_font_sizes/font_size = 20
 tooltip_text = "sandbox mode, offline"
+theme_override_font_sizes/font_size = 20
 text = "sandbox
 "
 
 [node name="quit" type="Button" parent="." unique_id=485446845]
-offset_left = -65.0
-offset_top = 85.0
-offset_right = 65.0
-offset_bottom = 126.0
-theme_override_font_sizes/font_size = 20
+offset_left = -67.0
+offset_top = 71.0
+offset_right = 63.0
+offset_bottom = 112.0
 tooltip_text = "close game"
+theme_override_font_sizes/font_size = 20
 text = "quit
 "
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=55261814]
 zoom = Vector2(2, 2)
 
+[node name="IPInput" type="LineEdit" parent="." unique_id=2112565247]
+offset_left = 496.0
+offset_top = 43.0
+offset_right = 786.0
+offset_bottom = 83.0
+theme_override_font_sizes/font_size = 20
+text = "127.0.0.1"
+placeholder_text = "Host IP (e.g. 192.168.1.5)"
+
+[node name="Status" type="Label" parent="." unique_id=151219806]
+offset_left = 509.0
+offset_top = -22.0
+offset_right = 869.0
+offset_bottom = 18.0
+theme_override_font_sizes/font_size = 20
+text = "Local = host | Online = join"
+
+[node name="Button" type="Button" parent="." unique_id=723468911]
+offset_left = -65.0
+offset_top = -145.0
+offset_right = 64.0
+offset_bottom = -105.0
+text = "Click Me!"
+
 [connection signal="pressed" from="sandbox" to="." method="_on_sandbox_pressed"]
 [connection signal="pressed" from="quit" to="." method="_on_quit_pressed"]
-
-[node name="IPInput" type="LineEdit" parent="."]
-theme_override_font_sizes/font_size = 20
-offset_left = 120.0
-offset_top = 125.0
-offset_right = 410.0
-offset_bottom = 165.0
-placeholder_text = "Host IP (e.g. 192.168.1.5)"
-text = "127.0.0.1"
-
-[node name="Status" type="Label" parent="."]
-theme_override_font_sizes/font_size = 20
-offset_left = 120.0
-offset_top = 180.0
-offset_right = 480.0
-offset_bottom = 220.0
-text = "Local = host | Online = join"
