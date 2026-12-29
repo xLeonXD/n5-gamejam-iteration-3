@@ -5,6 +5,14 @@ const PLAYER_SCENE: PackedScene = preload("res://scenes/player.tscn")
 const DROPPED_WEAPON_SCENE: PackedScene = preload("res://scenes/weapons/dropped_weapon.tscn")
 const ANGRY_ORANGE_SCENE: PackedScene = preload("res://scenes/enemies/angry_orange.tscn")
 const ENEMY_RESPAWN_DELAY: float = 5.0
+const ENEMIES_PER_CIRCLE_BASE: int = 2
+const ENEMY_SPAWN_MIN_RADIUS: float = 28.0
+const ENEMY_SPAWN_MAX_RADIUS: float = 42.0
+const CIRCLE_BASE_PATHS: Array[NodePath] = [
+	NodePath("WorldTerrain/CircleBase"),
+	NodePath("WorldTerrain/CircleBase2"),
+	NodePath("WorldTerrain/CircleBase3")
+]
 const PICKUP_RANGE: float = 4.0
 
 var next_dropped_weapon_id: int = 1
@@ -124,10 +132,7 @@ func _ready() -> void:
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 
 	if multiplayer.is_server():
-		for child in get_children():
-			var enemy := child as AngryOrangeEnemy
-			if enemy != null:
-				_register_angry_orange(enemy)
+		_spawn_circle_base_angry_oranges()
 		spawn_player(multiplayer.get_unique_id())
 		update_match_timer.rpc(int(ceil(match_time_left)))
 		if NetworkManager.sandbox_mode:
@@ -136,16 +141,43 @@ func _ready() -> void:
 		request_spawn.rpc_id(1)
 
 
-func _register_angry_orange(enemy: AngryOrangeEnemy) -> void:
+func _spawn_circle_base_angry_oranges() -> void:
+	for base_index in range(CIRCLE_BASE_PATHS.size()):
+		var circle_base: Node3D = get_node_or_null(CIRCLE_BASE_PATHS[base_index]) as Node3D
+		if circle_base == null:
+			push_warning("Circle base not found: %s" % CIRCLE_BASE_PATHS[base_index])
+			continue
+
+		for enemy_index in range(ENEMIES_PER_CIRCLE_BASE):
+			var enemy_name: String = "AngryOrangeBase%d_%d" % [base_index + 1, enemy_index + 1]
+			var enemy := ANGRY_ORANGE_SCENE.instantiate() as AngryOrangeEnemy
+			if enemy == null:
+				continue
+			enemy.name = enemy_name
+			add_child(enemy)
+			enemy.global_position = _get_random_enemy_spawn_position(circle_base.global_position)
+			_register_angry_orange(enemy, circle_base.global_position)
+
+
+func _get_random_enemy_spawn_position(base_position: Vector3) -> Vector3:
+	var angle: float = randf_range(0.0, TAU)
+	var radius: float = sqrt(randf_range(
+		ENEMY_SPAWN_MIN_RADIUS * ENEMY_SPAWN_MIN_RADIUS,
+		ENEMY_SPAWN_MAX_RADIUS * ENEMY_SPAWN_MAX_RADIUS
+	))
+	return base_position + Vector3(cos(angle) * radius, -base_position.y, sin(angle) * radius)
+
+
+func _register_angry_orange(enemy: AngryOrangeEnemy, base_position: Vector3) -> void:
 	if not enemy.died.is_connected(_on_angry_orange_died):
-		enemy.died.connect(_on_angry_orange_died.bind(enemy.name, enemy.global_position))
+		enemy.died.connect(_on_angry_orange_died.bind(enemy.name, base_position))
 
 
-func _on_angry_orange_died(enemy_name: String, spawn_position: Vector3) -> void:
+func _on_angry_orange_died(enemy_name: String, base_position: Vector3) -> void:
 	if not multiplayer.is_server():
 		return
 	await get_tree().create_timer(ENEMY_RESPAWN_DELAY).timeout
-	respawn_angry_orange.rpc(enemy_name, spawn_position)
+	respawn_angry_orange.rpc(enemy_name, _get_random_enemy_spawn_position(base_position))
 
 
 @rpc("authority", "call_local", "reliable")
@@ -159,7 +191,6 @@ func respawn_angry_orange(enemy_name: String, spawn_position: Vector3) -> void:
 	add_child(enemy)
 	enemy.global_position = spawn_position
 	if multiplayer.is_server():
-		_register_angry_orange(enemy)
 
 
 @rpc("any_peer", "reliable")
