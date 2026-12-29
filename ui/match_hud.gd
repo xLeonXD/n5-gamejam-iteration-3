@@ -158,7 +158,7 @@ func _show_controls() -> void:
 	_add_pause_label("1-4  -  Select weapon slot", 27)
 	_add_pause_label("E  -  Pick up weapon", 27)
 	_add_pause_label("G  -  Drop weapon", 27)
-	_add_pause_label("F  -  Shop", 27)
+	_add_pause_label("F  -  Interact with shop", 27)
 	_add_pause_label("Esc  -  Resume / pause", 27)
 	_add_pause_button("BACK", _show_pause_options)
 
