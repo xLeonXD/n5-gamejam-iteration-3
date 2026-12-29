@@ -471,10 +471,27 @@ func _get_object_color(hit_object: Object) -> Color:
 				if mesh_instance.mesh != null and mesh_instance.mesh.get_surface_count() > 0:
 					material = mesh_instance.get_active_material(0)
 			if material is BaseMaterial3D:
-				return (material as BaseMaterial3D).albedo_color
+				var base_material := material as BaseMaterial3D
+				var texture: Texture2D = base_material.albedo_texture
+				if texture != null:
+					var image: Image = texture.get_image()
+					if image != null and not image.is_empty():
+						var sampled_color := Color(0.0, 0.0, 0.0, 1.0)
+						var sample_count: int = 0
+						for y in range(4):
+							for x in range(4):
+								var pixel_x: int = int((float(x) + 0.5) * image.get_width() / 4.0)
+								var pixel_y: int = int((float(y) + 0.5) * image.get_height() / 4.0)
+								sampled_color += image.get_pixel(
+									mini(pixel_x, image.get_width() - 1),
+									mini(pixel_y, image.get_height() - 1)
+								)
+								sample_count += 1
+						if sample_count > 0:
+							return sampled_color / float(sample_count) * base_material.albedo_color
+				return base_material.albedo_color
 		current = current.get_parent()
 	return Color.WHITE
-
 
 @rpc("any_peer", "call_local", "unreliable")
 func _spawn_impact(position: Vector3, normal: Vector3, particle_color: Color) -> void:
@@ -489,13 +506,13 @@ func _spawn_impact(position: Vector3, normal: Vector3, particle_color: Color) ->
 	particles.initial_velocity_min = 4.0
 	particles.initial_velocity_max = 8.0
 	particles.gravity = Vector3(0.0, -3.0, 0.0)
-	particles.scale_amount_min = 2.0
-	particles.scale_amount_max = 3.0
+	particles.scale_amount_min = 0.7
+	particles.scale_amount_max = 1.1
 
 	# Oversized spheres make the impact burst unmistakable.
 	var particle_mesh := SphereMesh.new()
-	particle_mesh.radius = 1.0
-	particle_mesh.height = 2.0
+	particle_mesh.radius = 0.12
+	particle_mesh.height = 0.24
 	var particle_material := StandardMaterial3D.new()
 	particle_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	particle_material.albedo_color = particle_color
