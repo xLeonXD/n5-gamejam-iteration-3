@@ -147,6 +147,7 @@ script = ExtResource("6_weapon_controller")
 [node name="AmmoHUD" type="CanvasLayer" parent="." unique_id=1834952610]
 
 [node name="AmmoLabel" type="Label" parent="AmmoHUD" unique_id=1834952611]
+theme_override_font_sizes/font_size = 30
 anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
@@ -191,6 +192,7 @@ value = 100.0
 show_percentage = false
 
 [node name="HealthLabel" type="Label" parent="AmmoHUD" unique_id=100809556]
+theme_override_font_sizes/font_size = 22
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
