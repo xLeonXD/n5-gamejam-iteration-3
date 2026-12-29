@@ -555,7 +555,7 @@ func _server_buy_weapon(player_id: int, weapon_id: StringName) -> void:
 		GameManager.add_money(player_id, price)
 		return
 
-	arena.call("spawn_shop_weapon", weapon_id, instance_id)
+	arena.call("spawn_shop_weapon", weapon_id, instance_id, global_position)
 
 
 func _request_upgrade_purchase(upgrade_id: StringName) -> void:
