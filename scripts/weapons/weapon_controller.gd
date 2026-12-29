@@ -2,6 +2,15 @@ extends Node
 class_name PlayerWeaponController
 
 const SHOTGUN_WEAPON_SCRIPT: Script = preload("res://scripts/weapons/shotgun.gd")
+const SNIPER_WEAPON_SCRIPT: Script = preload("res://scripts/weapons/sniper_rifle.gd")
+const HANDGUN_WEAPON_SCRIPT: Script = preload("res://scripts/weapons/handgun.gd")
+const ASSAULT_RIFLE_WEAPON_SCRIPT: Script = preload("res://scripts/weapons/assault_rifle.gd")
+
+const SNIPER_SOUND: AudioStream = preload("res://assets/sound/rifle.wav")
+const SHOTGUN_SOUND: AudioStream = preload("res://assets/sound/shotgun.wav")
+const HANDGUN_SOUND: AudioStream = preload("res://assets/sound/handgun.wav")
+const ASSAULT_RIFLE_SOUND: AudioStream = preload("res://assets/sound/rifle sound.wav")
+const MELEE_SOUND: AudioStream = preload("res://assets/sound/knife swing.wav")
 
 signal ammo_changed(current_magazine: int, reserve_ammo: int, reloading: bool)
 signal shot_fired(weapon: WeaponData)
@@ -58,6 +67,7 @@ func _ready() -> void:
 
 	if ammo_hud != null:
 		ammo_hud.visible = is_multiplayer_authority()
+
 
 	inventory.active_slot_changed.connect(_on_active_slot_changed)
 	inventory.inventory_changed.connect(_on_inventory_changed)
@@ -320,6 +330,7 @@ func _server_melee() -> void:
 		return
 	server_next_melee_time = now + maxf(melee_weapon.shooting_cooldown, 0.1)
 	_play_melee_swing.rpc()
+	_play_weapon_sound.rpc("melee")
 
 	# Apply one shared reach multiplier to every melee weapon.
 	var effective_melee_range: float = melee_weapon.melee_range * 1.5
@@ -390,6 +401,7 @@ func _server_fire() -> void:
 	if now < server_next_shot_time:
 		return
 	server_next_shot_time = now + maxf(weapon.shooting_cooldown, 0.01)
+	_play_weapon_sound.rpc(_get_weapon_sound_key(weapon))
 
 	if weapon.get_script() == SHOTGUN_WEAPON_SCRIPT:
 		_server_fire_shotgun(weapon)
@@ -424,6 +436,50 @@ func _server_fire() -> void:
 			hit_target.take_damage(weapon.damage, player.get_multiplayer_authority())
 
 	_show_tracer.rpc(origin, hit_position, weapon.tracer_color)
+
+
+func _get_weapon_sound_key(weapon: WeaponData) -> String:
+	var weapon_script: Script = weapon.get_script()
+	if weapon_script == SHOTGUN_WEAPON_SCRIPT:
+		return "shotgun"
+	if weapon_script == SNIPER_WEAPON_SCRIPT:
+		return "sniper"
+	if weapon_script == HANDGUN_WEAPON_SCRIPT:
+		return "handgun"
+	if weapon_script == ASSAULT_RIFLE_WEAPON_SCRIPT:
+		return "assault_rifle"
+	return ""
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _play_weapon_sound(sound_key: String) -> void:
+	# Only the server may broadcast weapon audio. call_local also plays it on the host.
+	if not multiplayer.is_server() and multiplayer.get_remote_sender_id() != 1:
+		return
+
+	var sound: AudioStream
+	match sound_key:
+		"sniper":
+			sound = SNIPER_SOUND
+		"shotgun":
+			sound = SHOTGUN_SOUND
+		"handgun":
+			sound = HANDGUN_SOUND
+		"assault_rifle":
+			sound = ASSAULT_RIFLE_SOUND
+		"melee":
+			sound = MELEE_SOUND
+		_:
+			return
+
+	var audio_player := AudioStreamPlayer3D.new()
+	audio_player.name = "WeaponSound"
+	audio_player.stream = sound
+	audio_player.max_distance = 55.0
+	audio_player.unit_size = 8.0
+	player.add_child(audio_player)
+	audio_player.play()
+	audio_player.finished.connect(audio_player.queue_free)
 
 
 func _server_fire_shotgun(weapon: WeaponData) -> void:
