@@ -22,6 +22,7 @@ signal health_changed(current_health: int, maximum_health: int)
 @onready var world_weapon_holder: Node3D = $Head/WorldWeaponHolder
 @onready var inventory: PlayerInventory = $Inventory
 @onready var ammo_hud: CanvasLayer = $AmmoHUD
+@onready var match_hud: Control = $AmmoHUD/MatchHUD
 @onready var health_bar: ProgressBar = $AmmoHUD/HealthBar
 @onready var health_label: Label = $AmmoHUD/HealthLabel
 @onready var body_mesh: MeshInstance3D = $BodyMesh
@@ -146,12 +147,27 @@ func _apply_remote_snapshot(snapshot: Dictionary) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not is_multiplayer_authority() or is_dead:
+	if not is_multiplayer_authority():
 		return
 
 	if computer_open:
 		if event.is_action_pressed("ui_cancel"):
 			_close_computer()
+			get_viewport().set_input_as_handled()
+		return
+
+	if event.is_action_pressed("ui_cancel"):
+		if is_dead:
+			return
+		if match_hud.is_pause_menu_open():
+			match_hud.close_pause_menu()
+		else:
+			match_hud.open_pause_menu()
+		velocity = Vector3.ZERO
+		get_viewport().set_input_as_handled()
+		return
+
+	if is_dead or match_hud.is_pause_menu_open():
 		return
 
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -172,9 +188,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			deg_to_rad(85.0)
 		)
 		head.rotation.x = look_pitch
-
-	if event.is_action_pressed("ui_cancel"):
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 	if event is InputEventMouseButton and event.pressed and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -667,7 +680,7 @@ func _request_drop() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if not is_multiplayer_authority() or is_dead or computer_open:
+	if not is_multiplayer_authority() or is_dead or computer_open or match_hud.is_pause_menu_open():
 		return
 
 	if not is_on_floor():
