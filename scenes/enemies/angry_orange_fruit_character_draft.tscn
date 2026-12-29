@@ -1,0 +1,5 @@
+[gd_scene format=3 uid="uid://btllb8ux0i78p"]
+
+[ext_resource type="PackedScene" uid="uid://bpq8vsj43wnbb" path="res://assets/angry-orange-fruit-character-draft.glb" id="1_vpqah"]
+
+[node name="angry-orange-fruit-character-draft" unique_id=1722430945 instance=ExtResource("1_vpqah")]
