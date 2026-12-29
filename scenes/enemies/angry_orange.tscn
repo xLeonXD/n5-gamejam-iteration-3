@@ -1,0 +1,29 @@
+[gd_scene format=3 uid="uid://d4n3j0b1xaxq2"]
+
+[ext_resource type="Script" uid="uid://bfkx4x83hxxa7" path="res://scripts/enemies/angry_orange_enemy.gd" id="1_enemy"]
+[ext_resource type="PackedScene" uid="uid://bpq8vsj43wnbb" path="res://assets/angry-orange-fruit-character-draft.glb" id="2_orange"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape_enemy"]
+radius = 0.48
+height = 1.1159179
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gxojd"]
+albedo_color = Color(1, 0.78123885, 0.124955356, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_klyvk"]
+material = SubResource("StandardMaterial3D_gxojd")
+
+[node name="AngryOrange" type="CharacterBody3D" unique_id=583160838]
+transform = Transform3D(-8.742278e-08, 0, 2, 0, 2, 0, -2, 0, -8.742278e-08, 0, 0, 0)
+script = ExtResource("1_enemy")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=72272989]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5059676, 0)
+shape = SubResource("CapsuleShape_enemy")
+
+[node name="Visual" parent="." unique_id=374308881 instance=ExtResource("2_orange")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.0700506, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=47096163]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0.014361597, 0.5997975, -0.14003745)
+mesh = SubResource("SphereMesh_klyvk")

@@ -336,8 +336,14 @@ func _server_melee() -> void:
 	var already_hit: Dictionary = {}
 
 	for candidate in candidates:
-		var target := candidate.get("collider") as PlayerController
-		if target == null or target == player or target.is_dead:
+		var target := candidate.get("collider") as Node3D
+		if target == null or target == player:
+			continue
+		var target_player := target as PlayerController
+		var target_enemy := target as AngryOrangeEnemy
+		if target_player == null and target_enemy == null:
+			continue
+		if (target_player != null and target_player.is_dead) or (target_enemy != null and target_enemy.is_dead):
 			continue
 		if already_hit.has(target.get_instance_id()):
 			continue
@@ -361,7 +367,13 @@ func _server_melee() -> void:
 			continue
 
 		already_hit[target.get_instance_id()] = true
-		target.apply_damage(melee_weapon.damage, player.get_multiplayer_authority())
+		var impact_position: Vector3 = sight_hit.get("position", target_point)
+		var impact_normal: Vector3 = sight_hit.get("normal", Vector3.UP)
+		_spawn_impact.rpc(impact_position, impact_normal, _get_impact_color(target))
+		if target_player != null:
+			target_player.apply_damage(melee_weapon.damage, player.get_multiplayer_authority())
+		else:
+			target_enemy.take_damage(melee_weapon.damage, player.get_multiplayer_authority())
 
 
 func _server_fire() -> void:
@@ -402,9 +414,12 @@ func _server_fire() -> void:
 
 	if not hit.is_empty():
 		hit_position = hit["position"]
-		var hit_player: PlayerController = hit["collider"] as PlayerController
-		if hit_player != null:
-			hit_player.apply_damage(weapon.damage, player.get_multiplayer_authority())
+		var hit_target: Object = hit["collider"]
+		_spawn_impact.rpc(hit_position, hit.get("normal", Vector3.UP), _get_impact_color(hit_target))
+		if hit_target is PlayerController:
+			hit_target.apply_damage(weapon.damage, player.get_multiplayer_authority())
+		elif hit_target is AngryOrangeEnemy:
+			hit_target.take_damage(weapon.damage, player.get_multiplayer_authority())
 
 	_show_tracer.rpc(origin, hit_position, weapon.tracer_color)
 
@@ -430,13 +445,55 @@ func _server_fire_shotgun(weapon: WeaponData) -> void:
 		var hit_position: Vector3 = destination
 		if not hit.is_empty():
 			hit_position = hit["position"]
-			var hit_player: PlayerController = hit["collider"] as PlayerController
-			if hit_player != null:
-				hit_player.apply_damage(weapon.damage, player.get_multiplayer_authority())
+			var hit_target: Object = hit["collider"]
+			_spawn_impact.rpc(hit_position, hit.get("normal", Vector3.UP), _get_impact_color(hit_target))
+			if hit_target is PlayerController:
+				hit_target.apply_damage(weapon.damage, player.get_multiplayer_authority())
+			elif hit_target is AngryOrangeEnemy:
+				hit_target.take_damage(weapon.damage, player.get_multiplayer_authority())
 		hit_positions.append(hit_position)
 
 	_show_shotgun_tracers.rpc(origin, hit_positions, weapon.tracer_color)
 
+
+func _get_impact_color(hit_object: Object) -> Color:
+	if hit_object is PlayerController:
+		return Color(1.0, 0.04, 0.04, 1.0)
+	if hit_object is AngryOrangeEnemy:
+		return Color(1.0, 0.38, 0.02, 1.0)
+	return Color.WHITE
+
+@rpc("any_peer", "call_local", "unreliable")
+func _spawn_impact(position: Vector3, normal: Vector3, particle_color: Color) -> void:
+	var particles := CPUParticles3D.new()
+	particles.name = "ImpactParticles"
+	particles.amount = 24
+	particles.lifetime = 0.9
+	particles.one_shot = true
+	particles.explosiveness = 1.0
+	particles.direction = normal.normalized()
+	particles.spread = 65.0
+	particles.initial_velocity_min = 4.0
+	particles.initial_velocity_max = 8.0
+	particles.gravity = Vector3(0.0, -3.0, 0.0)
+	particles.scale_amount_min = 0.7
+	particles.scale_amount_max = 1.1
+
+	# Oversized spheres make the impact burst unmistakable.
+	var particle_mesh := SphereMesh.new()
+	particle_mesh.radius = 0.12
+	particle_mesh.height = 0.24
+	var particle_material := StandardMaterial3D.new()
+	particle_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	particle_material.albedo_color = particle_color
+	particle_mesh.material = particle_material
+	particles.mesh = particle_mesh
+
+	get_tree().current_scene.add_child(particles)
+	particles.global_position = position + normal.normalized() * 0.25
+	particles.emitting = true
+	particles.restart()
+	get_tree().create_timer(particles.lifetime + 0.2).timeout.connect(particles.queue_free)
 
 @rpc("any_peer", "call_local", "unreliable")
 func _show_shotgun_tracers(origin: Vector3, destinations: PackedVector3Array, color: Color) -> void:
