@@ -1,6 +1,6 @@
 extends Control
 
-const PANEL_WIDTH: float = 430.0
+const PANEL_WIDTH: float = 540.0
 
 var rows_container: VBoxContainer
 
@@ -29,10 +29,10 @@ func _build_interface() -> void:
 	add_child(panel)
 
 	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", 14)
-	margin.add_theme_constant_override("margin_top", 12)
-	margin.add_theme_constant_override("margin_right", 14)
-	margin.add_theme_constant_override("margin_bottom", 12)
+	margin.add_theme_constant_override("margin_left", 18)
+	margin.add_theme_constant_override("margin_top", 16)
+	margin.add_theme_constant_override("margin_right", 18)
+	margin.add_theme_constant_override("margin_bottom", 16)
 	panel.add_child(margin)
 
 	var content := VBoxContainer.new()
@@ -42,7 +42,7 @@ func _build_interface() -> void:
 	var title := Label.new()
 	title.text = "SERVER LEADERBOARD"
 	title.add_theme_color_override("font_color", Color(1.0, 0.55, 0.2))
-	title.add_theme_font_size_override("font_size", 28)
+	title.add_theme_font_size_override("font_size", 35)
 	content.add_child(title)
 
 	var header := HBoxContainer.new()
@@ -89,7 +89,7 @@ func _refresh(_player_id: int) -> void:
 		var empty_label := Label.new()
 		empty_label.text = "Waiting for players..."
 		empty_label.add_theme_color_override("font_color", Color(0.7, 0.73, 0.78))
-		empty_label.add_theme_font_size_override("font_size", 18)
+		empty_label.add_theme_font_size_override("font_size", 23)
 		rows_container.add_child(empty_label)
 		return
 
