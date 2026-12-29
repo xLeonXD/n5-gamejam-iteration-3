@@ -501,7 +501,7 @@ func _spawn_impact(position: Vector3, normal: Vector3, particle_color: Color) ->
 	particle_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	particle_material.albedo_color = particle_color
 	particle_mesh.material = particle_material
-	particles.draw_pass_1 = particle_mesh
+	particles.mesh = particle_mesh
 	get_tree().current_scene.add_child(particles)
 	particles.global_position = position
 	get_tree().create_timer(particles.lifetime + 0.2).timeout.connect(particles.queue_free)
