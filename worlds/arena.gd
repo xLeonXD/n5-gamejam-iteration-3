@@ -152,13 +152,8 @@ func _spawn_circle_base_angry_oranges() -> void:
 
 		for enemy_index in range(ENEMIES_PER_CIRCLE_BASE):
 			var enemy_name: String = "AngryOrangeBase%d_%d" % [base_index + 1, enemy_index + 1]
-			var enemy := ANGRY_ORANGE_SCENE.instantiate() as AngryOrangeEnemy
-			if enemy == null:
-				continue
-			enemy.name = enemy_name
-			add_child(enemy)
-			enemy.global_position = _get_random_enemy_spawn_position(circle_base.global_position)
-			_register_angry_orange(enemy, circle_base.global_position)
+			var spawn_position: Vector3 = _get_random_enemy_spawn_position(circle_base.global_position)
+			spawn_initial_angry_orange.rpc(enemy_name, spawn_position, circle_base.global_position)
 
 
 func _get_random_enemy_spawn_position(base_position: Vector3) -> Vector3:
@@ -204,6 +199,24 @@ func _get_random_enemy_spawn_position(base_position: Vector3) -> Vector3:
 	return base_position + Vector3(ENEMY_SPAWN_MAX_RADIUS, -base_position.y, 0.0)
 
 
+@rpc("authority", "call_local", "reliable")
+func spawn_initial_angry_orange(
+	enemy_name: String,
+	spawn_position: Vector3,
+	base_position: Vector3
+) -> void:
+	if has_node(enemy_name):
+		return
+	var enemy := ANGRY_ORANGE_SCENE.instantiate() as AngryOrangeEnemy
+	if enemy == null:
+		return
+	enemy.name = enemy_name
+	add_child(enemy)
+	enemy.global_position = spawn_position
+	if multiplayer.is_server():
+		_register_angry_orange(enemy, base_position)
+
+
 func _register_angry_orange(enemy: AngryOrangeEnemy, base_position: Vector3) -> void:
 	if not enemy.died.is_connected(_on_angry_orange_died):
 		enemy.died.connect(_on_angry_orange_died.bind(enemy.name, base_position))
@@ -237,6 +250,24 @@ func request_spawn() -> void:
 	var peer_id: int = multiplayer.get_remote_sender_id()
 	spawn_player.rpc(1)
 	spawn_player.rpc(peer_id)
+	_send_angry_orange_snapshot(peer_id)
+
+
+func _send_angry_orange_snapshot(peer_id: int) -> void:
+	for child in get_children():
+		var enemy := child as AngryOrangeEnemy
+		if enemy == null:
+			continue
+		var base_position: Vector3 = _get_circle_base_position_for_enemy(enemy.name)
+		spawn_initial_angry_orange.rpc_id(peer_id, enemy.name, enemy.global_position, base_position)
+
+
+func _get_circle_base_position_for_enemy(enemy_name: String) -> Vector3:
+	var base_index: int = int(enemy_name.trim_prefix("AngryOrangeBase").split("_")[0]) - 1
+	if base_index < 0 or base_index >= CIRCLE_BASE_PATHS.size():
+		return Vector3.ZERO
+	var circle_base := get_node_or_null(CIRCLE_BASE_PATHS[base_index]) as Node3D
+	return circle_base.global_position if circle_base != null else Vector3.ZERO
 
 
 @rpc("authority", "call_local", "reliable")
