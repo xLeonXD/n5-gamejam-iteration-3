@@ -10,8 +10,11 @@ var story_language_button: Button
 var story_label: Label
 var how_to_play_language_button: Button
 var how_to_play_label: Label
+var about_language_button: Button
+var about_label: Label
 var story_is_farsi := false
 var how_to_play_is_farsi := false
+var about_is_farsi := false
 
 
 const STORY_ENGLISH := "The humans have become obsessed with 'apple juice,' drinking it every hour of the day—even while they sleep.\n\nTo fight back, the Apple Kingdom has taken matters into its own hands. It has gathered armies of Applings (young apples) and sent them to the Orange Kingdom to extract its juice.\n\nThey believe that if they sell enough orange juice, they might be able to save their kind. The Appling who collects the most orange juice gets promoted.\n\nYou play as a young Appling, but be careful: both foe and ally are dangerous. One is trying to survive; the other is trying to eliminate the competition."
@@ -22,7 +25,7 @@ const HOW_TO_PLAY_ENGLISH := """PLAYING WITH FRIENDS
 To play with your friends:
 1. Make sure everyone is connected to the same network.
 2. One player clicks "Play local" to host the game.
-3. Once the host is in the game, the other player clicks "Join LAN" and connects using the host's IP address.
+3. Once the host is in the game, the other player clicks "Join LAN" to connect.
 
 That's it! Follow these steps in order. If something goes wrong, both players should close the game and reopen it.
 
@@ -97,7 +100,7 @@ func _build_info_menu() -> void:
 	info_overlay.add_child(center)
 
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(520.0, 460.0)
+	panel.custom_minimum_size = Vector2(1100.0, 850.0)
 	center.add_child(panel)
 
 	var margin := MarginContainer.new()
@@ -118,6 +121,7 @@ func _build_info_menu() -> void:
 	_add_info_tab(tabs, "STORY", _show_story_tab)
 	_add_info_tab(tabs, "HOW TO PLAY", _show_how_to_play_tab)
 	_add_info_tab(tabs, "KEYBINDS", _show_keybinds_tab)
+	_add_info_tab(tabs, "ABOUT US", _show_about_tab)
 
 	info_content = VBoxContainer.new()
 	info_content.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -127,9 +131,9 @@ func _build_info_menu() -> void:
 
 	var close_button := Button.new()
 	close_button.text = "CLOSE"
-	close_button.custom_minimum_size = Vector2(160.0, 42.0)
+	close_button.custom_minimum_size = Vector2(190.0, 52.0)
 	close_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	close_button.add_theme_font_size_override("font_size", 18)
+	close_button.add_theme_font_size_override("font_size", 22)
 	close_button.pressed.connect(_close_info_menu)
 	layout.add_child(close_button)
 
@@ -137,9 +141,9 @@ func _build_info_menu() -> void:
 func _add_info_tab(parent: HBoxContainer, label_text: String, callback: Callable) -> void:
 	var button := Button.new()
 	button.text = label_text
-	button.custom_minimum_size = Vector2(0.0, 44.0)
+	button.custom_minimum_size = Vector2(0.0, 56.0)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.add_theme_font_size_override("font_size", 17)
+	button.add_theme_font_size_override("font_size", 22)
 	button.pressed.connect(callback)
 	parent.add_child(button)
 
@@ -165,9 +169,9 @@ func _show_story_tab() -> void:
 
 	story_language_button = Button.new()
 	story_language_button.text = "فارسی"
-	story_language_button.custom_minimum_size = Vector2(110.0, 38.0)
+	story_language_button.custom_minimum_size = Vector2(140.0, 48.0)
 	story_language_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	story_language_button.add_theme_font_size_override("font_size", 17)
+	story_language_button.add_theme_font_size_override("font_size", 21)
 	story_language_button.pressed.connect(_toggle_story_language)
 	info_content.add_child(story_language_button)
 
@@ -175,7 +179,7 @@ func _show_story_tab() -> void:
 	story_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	story_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	story_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	story_label.add_theme_font_size_override("font_size", 17)
+	story_label.add_theme_font_size_override("font_size", 23)
 	info_content.add_child(story_label)
 
 	_update_story_language()
@@ -209,7 +213,7 @@ func _show_how_to_play_tab() -> void:
 	how_to_play_language_button.text = "فارسی"
 	how_to_play_language_button.custom_minimum_size = Vector2(110.0, 38.0)
 	how_to_play_language_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	how_to_play_language_button.add_theme_font_size_override("font_size", 17)
+	how_to_play_language_button.add_theme_font_size_override("font_size", 21)
 	how_to_play_language_button.pressed.connect(_toggle_how_to_play_language)
 	info_content.add_child(how_to_play_language_button)
 
@@ -220,10 +224,10 @@ func _show_how_to_play_tab() -> void:
 	info_content.add_child(scroll)
 
 	how_to_play_label = Label.new()
-	how_to_play_label.custom_minimum_size = Vector2(0.0, 700.0)
+	how_to_play_label.custom_minimum_size = Vector2(0.0, 1100.0)
 	how_to_play_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	how_to_play_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	how_to_play_label.add_theme_font_size_override("font_size", 16)
+	how_to_play_label.add_theme_font_size_override("font_size", 22)
 	scroll.add_child(how_to_play_label)
 
 	_update_how_to_play_language()
@@ -250,18 +254,93 @@ func _update_how_to_play_language() -> void:
 		how_to_play_label.layout_direction = Control.LAYOUT_DIRECTION_LTR
 
 
+const ABOUT_ENGLISH := """We are a team of three first-year Computer Science students.
+None of us had ever built a game before, and this is our first project together.
+
+This was definitely an interesting experience, and we would love to participate again if another game jam takes place.
+
+We are against generative AI in art and music, but due to our lack of experience in 3D modelling, we had to use it once or twice.
+
+All of our assets are free and available on Sketchfab, except for the ones we made ourselves.
+
+OUR TEAM
+Leon / Hosein Taba — Developer and 3D modelling
+Yota / Iliya Saadatmand — Sound and art direction
+A4zdt / Amirali Zardoshti — 3D modelling"""
+
+const ABOUT_FARSI := """ما یک تیم سه‌نفره از دانشجویان سال اول علوم کامپیوتر هستیم.
+هیچ‌کدام از ما قبلاً بازی نساخته بودیم و این اولین پروژهٔ مشترک ماست.
+
+این تجربه قطعاً جالب بود و اگر در آینده گیم‌جم دیگری برگزار شود، دوست داریم دوباره در آن شرکت کنیم.
+
+ما با استفاده از هوش مصنوعی مولد در هنر و موسیقی مخالفیم؛ اما به دلیل کمبود تجربه در مدل‌سازی سه‌بعدی، مجبور شدیم یکی دو بار از آن استفاده کنیم.
+
+تمام دارایی‌های استفاده‌شدهٔ ما رایگان هستند و در Sketchfab در دسترس‌اند؛ به‌جز مواردی که خودمان ساخته‌ایم.
+
+تیم ما
+Leon / Hosein Taba — برنامه‌نویسی و مدل‌سازی سه‌بعدی
+Yota / Iliya Saadatmand — صدا و مدیریت هنری
+A4zdt / Amirali Zardoshti — مدل‌سازی سه‌بعدی"""
+
+
+func _show_about_tab() -> void:
+	_clear_info_content()
+
+	about_language_button = Button.new()
+	about_language_button.text = "فارسی"
+	about_language_button.custom_minimum_size = Vector2(140.0, 48.0)
+	about_language_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	about_language_button.add_theme_font_size_override("font_size", 21)
+	about_language_button.pressed.connect(_toggle_about_language)
+	info_content.add_child(about_language_button)
+
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	info_content.add_child(scroll)
+
+	about_label = Label.new()
+	about_label.custom_minimum_size = Vector2(0.0, 900.0)
+	about_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	about_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	about_label.add_theme_font_size_override("font_size", 22)
+	scroll.add_child(about_label)
+	_update_about_language()
+
+
+func _toggle_about_language() -> void:
+	about_is_farsi = not about_is_farsi
+	_update_about_language()
+
+
+func _update_about_language() -> void:
+	if about_label == null or about_language_button == null:
+		return
+	if about_is_farsi:
+		about_language_button.text = "English"
+		about_label.text = ABOUT_FARSI
+		about_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		about_label.layout_direction = Control.LAYOUT_DIRECTION_RTL
+	else:
+		about_language_button.text = "فارسی"
+		about_label.text = ABOUT_ENGLISH
+		about_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		about_label.layout_direction = Control.LAYOUT_DIRECTION_LTR
+
+
 func _show_keybinds_tab() -> void:
 	_clear_info_content()
-	_add_info_label("CONTROLS", 27)
-	_add_info_label("WASD  -  Move", 20)
-	_add_info_label("Mouse  -  Look around", 20)
-	_add_info_label("Space  -  Jump", 20)
-	_add_info_label("Shift  -  Sprint", 20)
-	_add_info_label("1-4  -  Select weapon slot", 20)
-	_add_info_label("E  -  Pick up weapon", 20)
-	_add_info_label("G  -  Drop weapon", 20)
-	_add_info_label("F  -  Interact with shop", 20)
-	_add_info_label("Esc  -  Resume / pause", 20)
+	_add_info_label("CONTROLS", 32)
+	_add_info_label("WASD  -  Move", 26)
+	_add_info_label("Mouse  -  Look around", 26)
+	_add_info_label("Space  -  Jump", 26)
+	_add_info_label("Shift  -  Sprint", 26)
+	_add_info_label("1-4  -  Select weapon slot", 26)
+	_add_info_label("E  -  Pick up weapon", 26)
+	_add_info_label("G  -  Drop weapon", 26)
+	_add_info_label("F  -  Interact with shop", 26)
+	_add_info_label("Esc  -  Resume / pause", 26)
 
 
 func _add_info_label(value: String, font_size: int) -> void:
