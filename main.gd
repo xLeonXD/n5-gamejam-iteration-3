@@ -12,6 +12,7 @@ func _ready() -> void:
 
 
 func _on_host_pressed() -> void:
+	GameManager.reset_session()
 	NetworkManager.sandbox_mode = false
 	var error: Error = NetworkManager.host_game()
 	if error != OK:
@@ -21,6 +22,7 @@ func _on_host_pressed() -> void:
 
 
 func _on_join_pressed() -> void:
+	GameManager.reset_session()
 	NetworkManager.sandbox_mode = false
 	var address: String = ip_input.text.strip_edges()
 	if address.is_empty():
@@ -40,6 +42,7 @@ func _on_connection_failed() -> void:
 
 
 func _on_sandbox_pressed() -> void:
+	GameManager.reset_session()
 	NetworkManager.sandbox_mode = true
 	NetworkManager.disconnect_game()
 	get_tree().change_scene_to_file("res://worlds/sandbox_arena.tscn")
