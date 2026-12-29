@@ -321,14 +321,16 @@ func _server_melee() -> void:
 	server_next_melee_time = now + maxf(melee_weapon.shooting_cooldown, 0.1)
 	_play_melee_swing.rpc()
 
+	# Apply one shared reach multiplier to every melee weapon.
+	var effective_melee_range: float = melee_weapon.melee_range * 1.5
 	var origin: Vector3 = camera.global_position
 	var direction: Vector3 = -camera.global_basis.z.normalized()
 	var sphere := SphereShape3D.new()
-	sphere.radius = melee_weapon.melee_range * 0.55
+	sphere.radius = effective_melee_range * 0.55
 
 	var overlap := PhysicsShapeQueryParameters3D.new()
 	overlap.shape = sphere
-	overlap.transform = Transform3D(Basis.IDENTITY, origin + direction * melee_weapon.melee_range * 0.5)
+	overlap.transform = Transform3D(Basis.IDENTITY, origin + direction * effective_melee_range * 0.5)
 	overlap.collision_mask = player.collision_mask
 	overlap.exclude = [player.get_rid()]
 
@@ -351,7 +353,7 @@ func _server_melee() -> void:
 		var target_point: Vector3 = target.global_position + Vector3.UP * 0.9
 		var to_target: Vector3 = target_point - origin
 		var distance: float = to_target.length()
-		if distance > melee_weapon.melee_range or distance <= 0.001:
+		if distance > effective_melee_range or distance <= 0.001:
 			continue
 
 		var direction_to_target: Vector3 = to_target / distance
