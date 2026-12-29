@@ -72,6 +72,7 @@ func set_time_left(seconds: int) -> void:
 
 
 func show_results(results: Dictionary) -> void:
+	pause_screen.visible = false
 	timer_label.visible = false
 	for child in results_content.get_children():
 		child.queue_free()
