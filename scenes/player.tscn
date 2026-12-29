@@ -22,6 +22,7 @@
 [ext_resource type="PackedScene" uid="uid://cf5rq8j05t7pq" path="res://assets/smiling-apple/source/applewalkingincircle-thequaintrevision - kopia.glb" id="21_apple"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_c5ysp"]
+radius = 1.6
 
 [sub_resource type="Resource" id="G34WeaponData"]
 script = ExtResource("7_handgun")
