@@ -802,7 +802,7 @@ func _build_death_screen() -> void:
 
 
 func _set_dead_visuals(dead: bool) -> void:
-	body_mesh.visible = not dead
+	body_mesh.visible = not dead and not is_multiplayer_authority()
 	world_weapon_holder.visible = not dead and not is_multiplayer_authority()
 	weapon_holder.visible = not dead and is_multiplayer_authority()
 	collision_shape.set_deferred("disabled", dead)
