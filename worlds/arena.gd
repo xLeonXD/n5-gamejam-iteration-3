@@ -308,7 +308,26 @@ func _request_existing_player_states_from_server() -> void:
 		var player: PlayerController = child as PlayerController
 		if player == null:
 			continue
+
 		player.inventory.send_state_to_peer(joining_peer_id)
+
+		var player_position: Vector3 = player.global_position
+		var player_yaw: float = player.rotation.y
+		var player_pitch: float = player.head.rotation.x
+
+		# Remote players are represented on the server by their latest received snapshot.
+		if not player.is_multiplayer_authority() and not player.remote_snapshots.is_empty():
+			var latest: Dictionary = player.remote_snapshots.back()
+			player_position = latest["position"]
+			player_yaw = float(latest["yaw"])
+			player_pitch = float(latest["pitch"])
+
+		player.sync_initial_state.rpc_id(
+			joining_peer_id,
+			player_position,
+			player_yaw,
+			player_pitch
+		)
 
 
 func get_player_spawn_position(peer_id: int) -> Vector3:
