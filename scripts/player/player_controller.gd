@@ -157,8 +157,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 	if event.is_action_pressed("ui_cancel"):
-		if is_dead:
-			return
 		if bool(match_hud.call("is_pause_menu_open")):
 			match_hud.call("close_pause_menu")
 		else:
