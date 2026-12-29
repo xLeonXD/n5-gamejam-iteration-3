@@ -369,7 +369,7 @@ func _server_melee() -> void:
 		already_hit[target.get_instance_id()] = true
 		var impact_position: Vector3 = sight_hit.get("position", target_point)
 		var impact_normal: Vector3 = sight_hit.get("normal", Vector3.UP)
-		_spawn_impact.rpc(impact_position, impact_normal, _get_object_color(target))
+		_spawn_impact.rpc(impact_position, impact_normal, _get_impact_color(target))
 		if target_player != null:
 			target_player.apply_damage(melee_weapon.damage, player.get_multiplayer_authority())
 		else:
@@ -415,7 +415,7 @@ func _server_fire() -> void:
 	if not hit.is_empty():
 		hit_position = hit["position"]
 		var hit_target: Object = hit["collider"]
-		_spawn_impact.rpc(hit_position, hit.get("normal", Vector3.UP), _get_object_color(hit_target))
+		_spawn_impact.rpc(hit_position, hit.get("normal", Vector3.UP), _get_impact_color(hit_target))
 		if hit_target is PlayerController:
 			hit_target.apply_damage(weapon.damage, player.get_multiplayer_authority())
 		elif hit_target is AngryOrangeEnemy:
@@ -446,7 +446,7 @@ func _server_fire_shotgun(weapon: WeaponData) -> void:
 		if not hit.is_empty():
 			hit_position = hit["position"]
 			var hit_target: Object = hit["collider"]
-			_spawn_impact.rpc(hit_position, hit.get("normal", Vector3.UP), _get_object_color(hit_target))
+			_spawn_impact.rpc(hit_position, hit.get("normal", Vector3.UP), _get_impact_color(hit_target))
 			if hit_target is PlayerController:
 				hit_target.apply_damage(weapon.damage, player.get_multiplayer_authority())
 			elif hit_target is AngryOrangeEnemy:
@@ -456,41 +456,11 @@ func _server_fire_shotgun(weapon: WeaponData) -> void:
 	_show_shotgun_tracers.rpc(origin, hit_positions, weapon.tracer_color)
 
 
-func _get_object_color(hit_object: Object) -> Color:
-	var current: Node = hit_object as Node
-	while current != null:
-		var geometry_nodes: Array[Node] = []
-		if current is GeometryInstance3D:
-			geometry_nodes.append(current)
-		geometry_nodes.append_array(current.find_children("*", "MeshInstance3D", true, false))
-		for node in geometry_nodes:
-			var geometry := node as GeometryInstance3D
-			var material: Material = geometry.material_override
-			if material == null and node is MeshInstance3D:
-				var mesh_instance := node as MeshInstance3D
-				if mesh_instance.mesh != null and mesh_instance.mesh.get_surface_count() > 0:
-					material = mesh_instance.get_active_material(0)
-			if material is BaseMaterial3D:
-				var base_material := material as BaseMaterial3D
-				var texture: Texture2D = base_material.albedo_texture
-				if texture != null:
-					var image: Image = texture.get_image()
-					if image != null and not image.is_empty():
-						var sampled_color := Color(0.0, 0.0, 0.0, 1.0)
-						var sample_count: int = 0
-						for y in range(4):
-							for x in range(4):
-								var pixel_x: int = int((float(x) + 0.5) * image.get_width() / 4.0)
-								var pixel_y: int = int((float(y) + 0.5) * image.get_height() / 4.0)
-								sampled_color += image.get_pixel(
-									mini(pixel_x, image.get_width() - 1),
-									mini(pixel_y, image.get_height() - 1)
-								)
-								sample_count += 1
-						if sample_count > 0:
-							return sampled_color / float(sample_count) * base_material.albedo_color
-				return base_material.albedo_color
-		current = current.get_parent()
+func _get_impact_color(hit_object: Object) -> Color:
+	if hit_object is PlayerController:
+		return Color(1.0, 0.04, 0.04, 1.0)
+	if hit_object is AngryOrangeEnemy:
+		return Color(1.0, 0.38, 0.02, 1.0)
 	return Color.WHITE
 
 @rpc("any_peer", "call_local", "unreliable")
