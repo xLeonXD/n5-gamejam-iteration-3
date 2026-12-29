@@ -478,7 +478,7 @@ func request_drop(slot_index: int, magazine: int, reserve: int) -> void:
 	)
 
 
-func spawn_shop_weapon(weapon_id: StringName, instance_id: StringName) -> void:
+func spawn_shop_weapon(weapon_id: StringName, instance_id: StringName, buyer_position: Vector3) -> void:
 	if not multiplayer.is_server():
 		return
 
@@ -487,9 +487,25 @@ func spawn_shop_weapon(weapon_id: StringName, instance_id: StringName) -> void:
 	if weapon == null or container == null:
 		return
 
+	var nearest_shop: Node3D
+	var nearest_distance: float = INF
+	for interactable: Node in get_tree().get_nodes_in_group("shop_interactable"):
+		if not interactable is Node3D:
+			continue
+		var shop_root: Node3D = (interactable as Node3D).get_parent() as Node3D
+		if shop_root == null:
+			continue
+		var distance: float = buyer_position.distance_squared_to(shop_root.global_position)
+		if distance < nearest_distance:
+			nearest_distance = distance
+			nearest_shop = shop_root
+
+	if nearest_shop == null:
+		return
+
+	var drop_position: Vector3 = nearest_shop.to_global(Vector3(2.5, 1.0, 0.0))
 	var pickup_id: String = "shop_%d" % next_dropped_weapon_id
 	next_dropped_weapon_id += 1
-	var drop_position: Vector3 = Vector3(1.7, 0.25, -5.2)
 	spawn_dropped_weapon.rpc(
 		pickup_id,
 		weapon.weapon_id,
