@@ -467,7 +467,7 @@ func request_drop(slot_index: int, magazine: int, reserve: int) -> void:
 
 	var pickup_id: String = "dropped_%d" % next_dropped_weapon_id
 	next_dropped_weapon_id += 1
-	var drop_position: Vector3 = player.global_position - player.global_basis.z * 1.2 + Vector3.DOWN * 0.35
+	var drop_position: Vector3 = player.global_position - player.global_basis.z * 1.2 + Vector3.UP * 1.0
 	spawn_dropped_weapon.rpc(
 		pickup_id,
 		weapon.weapon_id,
