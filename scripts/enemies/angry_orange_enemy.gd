@@ -104,6 +104,8 @@ func take_damage(amount: float, _attacker_id: int = 0) -> void:
 	current_health = maxf(current_health - amount, 0.0)
 	health_changed.emit(current_health, max_health)
 	if current_health <= 0.0:
+		if _attacker_id > 0:
+			GameManager.record_enemy_kill(_attacker_id)
 		die.rpc()
 
 
