@@ -55,7 +55,7 @@ func _ready() -> void:
 	sniper_sound = AudioStreamWAV.load_from_file("res://assets/sound/rifle sound.wav")
 	shotgun_sound = AudioStreamWAV.load_from_file("res://assets/sound/shotgun.wav")
 	handgun_sound = AudioStreamWAV.load_from_file("res://assets/sound/handgun.wav")
-	assault_rifle_sound = AudioStreamWAV.load_from_file("res://assets/sound/rifle sound.wav")
+	assault_rifle_sound = AudioStreamWAV.load_from_file("res://assets/sound/rifle.wav")
 	melee_sound = AudioStreamWAV.load_from_file("res://assets/sound/knife swing.wav")
 
 	base_holder_position = weapon_holder.position
