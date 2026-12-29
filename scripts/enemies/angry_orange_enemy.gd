@@ -97,13 +97,15 @@ func _find_target() -> PlayerController:
 	return closest
 
 
-func take_damage(amount: float, _attacker_id: int = 0) -> void:
+func take_damage(amount: float, attacker_id: int = 0) -> void:
 	if not multiplayer.is_server() or is_dead or amount <= 0.0:
 		return
 
 	current_health = maxf(current_health - amount, 0.0)
 	health_changed.emit(current_health, max_health)
 	if current_health <= 0.0:
+		if attacker_id > 0:
+			GameManager.add_orange_juice(attacker_id, 50)
 		die.rpc()
 
 
