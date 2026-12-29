@@ -901,6 +901,19 @@ func sync_state(remote_position: Vector3, yaw: float, pitch: float) -> void:
 	_store_remote_snapshot(remote_position, yaw, pitch)
 
 
+@rpc("authority", "call_remote", "reliable")
+func sync_initial_state(remote_position: Vector3, yaw: float, pitch: float) -> void:
+	if is_multiplayer_authority():
+		return
+
+	remote_snapshots.clear()
+	_store_remote_snapshot(remote_position, yaw, pitch)
+	global_position = remote_position
+	rotation.y = yaw
+	head.rotation.x = pitch
+	look_pitch = pitch
+
+
 func _store_remote_snapshot(remote_position: Vector3, yaw: float, pitch: float) -> void:
 	var received_at: float = float(Time.get_ticks_usec()) / 1000000.0
 	remote_snapshots.append({
