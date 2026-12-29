@@ -1,0 +1,261 @@
+[gd_scene format=3 uid="uid://k88fvlf1rcva"]
+
+[ext_resource type="PackedScene" uid="uid://ca013ltr8lvep" path="res://assets/side_stalls.glb" id="1_iplit"]
+
+[node name="Sketchfab_Scene" unique_id=376644416 instance=ExtResource("1_iplit")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, 0)
+
+[node name="Cube" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode" parent_id_path=PackedInt32Array(476094183) index="0" unique_id=137247760]
+visible = false
+
+[node name="Cube_black_metal_0" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode/Cube" index="0" unique_id=245738239]
+visible = false
+
+[node name="table_supporter" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode" parent_id_path=PackedInt32Array(476094183) index="1" unique_id=871683458]
+visible = false
+
+[node name="table_supporter_black_metal_0" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode/table_supporter" index="0" unique_id=1840347501]
+visible = false
+
+[node name="Cube_002" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode" parent_id_path=PackedInt32Array(476094183) index="2" unique_id=960246594]
+visible = false
+
+[node name="Cube_002_black_metal_0" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode/Cube_002" index="0" unique_id=1590231038]
+visible = false
+
+[node name="Cube_003" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode" parent_id_path=PackedInt32Array(476094183) index="3" unique_id=2061238319]
+visible = false
+
+[node name="Cube_003_black_metal_0" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode/Cube_003" index="0" unique_id=1502611034]
+visible = false
+
+[node name="Cube_004" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode" parent_id_path=PackedInt32Array(476094183) index="4" unique_id=1550373310]
+visible = false
+
+[node name="Cube_004_black_metal_0" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode/Cube_004" index="0" unique_id=2023295489]
+visible = false
+
+[node name="table_supporter_001" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode" parent_id_path=PackedInt32Array(476094183) index="5" unique_id=394039366]
+visible = false
+
+[node name="table_supporter_001_black_metal_0" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode/table_supporter_001" index="0" unique_id=860400342]
+visible = false
+
+[node name="table" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode" parent_id_path=PackedInt32Array(476094183) index="6" unique_id=1952755445]
+visible = false
+
+[node name="table_wood_0" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode/table" index="0" unique_id=649614415]
+visible = false
+
+[node name="Cube_006" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode" parent_id_path=PackedInt32Array(476094183) index="7" unique_id=47178623]
+visible = false
+
+[node name="Cube_006_black_metal_0" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode/Cube_006" index="0" unique_id=667476479]
+visible = false
+
+[node name="Cube_007" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode" parent_id_path=PackedInt32Array(476094183) index="8" unique_id=679311127]
+visible = false
+
+[node name="Cube_007_black_metal_0" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode/Cube_007" index="0" unique_id=499391967]
+visible = false
+
+[node name="Cube_008" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode" parent_id_path=PackedInt32Array(476094183) index="9" unique_id=12134870]
+visible = false
+
+[node name="Cube_008_black_metal_0" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode/Cube_008" index="0" unique_id=369260841]
+visible = false
+
+[node name="Cube_009" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode" parent_id_path=PackedInt32Array(476094183) index="10" unique_id=1885941314]
+visible = false
+
+[node name="Cube_009_black_metal_0" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode/Cube_009" index="0" unique_id=337650208]
+visible = false
+
+[node name="Cube_010" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode" parent_id_path=PackedInt32Array(476094183) index="11" unique_id=2013021775]
+visible = false
+
+[node name="Cube_010_black_metal_0" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode/Cube_010" index="0" unique_id=328218686]
+visible = false
+
+[node name="Cube_011" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode" parent_id_path=PackedInt32Array(476094183) index="12" unique_id=565806369]
+visible = false
+
+[node name="Cube_011_black_metal_0" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode/Cube_011" index="0" unique_id=2053314442]
+visible = false
+
+[node name="Cube_012" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode" parent_id_path=PackedInt32Array(476094183) index="13" unique_id=326626852]
+visible = false
+
+[node name="Cube_012_black_metal_0" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode/Cube_012" index="0" unique_id=2100104581]
+visible = false
+
+[node name="Cube_013" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode" parent_id_path=PackedInt32Array(476094183) index="14" unique_id=1651659909]
+visible = false
+
+[node name="Cube_013_black_metal_0" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode/Cube_013" index="0" unique_id=104630706]
+visible = false
+
+[node name="Cube_014" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode" parent_id_path=PackedInt32Array(476094183) index="15" unique_id=1206583078]
+visible = false
+
+[node name="Cube_014_black_metal_0" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode/Cube_014" index="0" unique_id=280993029]
+visible = false
+
+[node name="Cube_015" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode" parent_id_path=PackedInt32Array(476094183) index="16" unique_id=160910450]
+visible = false
+
+[node name="Cube_015_black_metal_0" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode/Cube_015" index="0" unique_id=1792401939]
+visible = false
+
+[node name="Cube_016" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode" parent_id_path=PackedInt32Array(476094183) index="17" unique_id=568306343]
+visible = false
+
+[node name="Cube_016_black_metal_0" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode/Cube_016" index="0" unique_id=1666408538]
+visible = false
+
+[node name="banner_001" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode" parent_id_path=PackedInt32Array(476094183) index="18" unique_id=805377423]
+visible = false
+
+[node name="banner_001_blue_strip_0" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode/banner_001" index="0" unique_id=966517712]
+visible = false
+
+[node name="banner_002" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode" parent_id_path=PackedInt32Array(476094183) index="19" unique_id=1948041412]
+visible = false
+
+[node name="banner_002_blue_strip_0" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode/banner_002" index="0" unique_id=1867063583]
+visible = false
+
+[node name="banner" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode" parent_id_path=PackedInt32Array(476094183) index="20" unique_id=2011339379]
+visible = false
+
+[node name="banner_blue_strip_0" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode/banner" index="0" unique_id=478925489]
+visible = false
+
+[node name="banner_006_red_strip_0" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode/banner_006" parent_id_path=PackedInt32Array(2119538374) index="0" unique_id=499948142]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 0, 0)
+
+[node name="Cube_001" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode" parent_id_path=PackedInt32Array(476094183) index="42" unique_id=1027482673]
+visible = false
+
+[node name="Cube_001_black_metal_0" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode/Cube_001" index="0" unique_id=1539033591]
+visible = false
+
+[node name="table_supporter_002" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode" parent_id_path=PackedInt32Array(476094183) index="43" unique_id=484407717]
+visible = false
+
+[node name="table_supporter_002_black_metal_0" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode/table_supporter_002" index="0" unique_id=132277694]
+visible = false
+
+[node name="Cube_005" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode" parent_id_path=PackedInt32Array(476094183) index="44" unique_id=1602934074]
+visible = false
+
+[node name="Cube_005_black_metal_0" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode/Cube_005" index="0" unique_id=2107670850]
+visible = false
+
+[node name="Cube_017" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode" parent_id_path=PackedInt32Array(476094183) index="45" unique_id=1369933921]
+visible = false
+
+[node name="Cube_017_black_metal_0" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode/Cube_017" index="0" unique_id=251060106]
+visible = false
+
+[node name="Cube_018" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode" parent_id_path=PackedInt32Array(476094183) index="46" unique_id=1157612073]
+visible = false
+
+[node name="Cube_018_black_metal_0" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode/Cube_018" index="0" unique_id=503682460]
+visible = false
+
+[node name="table_supporter_003" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode" parent_id_path=PackedInt32Array(476094183) index="47" unique_id=409108000]
+visible = false
+
+[node name="table_supporter_003_black_metal_0" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode/table_supporter_003" index="0" unique_id=389250419]
+visible = false
+
+[node name="table_001" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode" parent_id_path=PackedInt32Array(476094183) index="48" unique_id=1198124046]
+visible = false
+
+[node name="table_001_wood_0" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode/table_001" index="0" unique_id=1405753326]
+visible = false
+
+[node name="Cube_019" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode" parent_id_path=PackedInt32Array(476094183) index="49" unique_id=43119985]
+visible = false
+
+[node name="Cube_019_black_metal_0" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode/Cube_019" index="0" unique_id=642190816]
+visible = false
+
+[node name="Cube_020" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode" parent_id_path=PackedInt32Array(476094183) index="50" unique_id=764075132]
+visible = false
+
+[node name="Cube_020_black_metal_0" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode/Cube_020" index="0" unique_id=791092658]
+visible = false
+
+[node name="Cube_021" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode" parent_id_path=PackedInt32Array(476094183) index="51" unique_id=1245741993]
+visible = false
+
+[node name="Cube_021_black_metal_0" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode/Cube_021" index="0" unique_id=1678646461]
+visible = false
+
+[node name="Cube_022" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode" parent_id_path=PackedInt32Array(476094183) index="52" unique_id=688534751]
+visible = false
+
+[node name="Cube_022_black_metal_0" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode/Cube_022" index="0" unique_id=308064274]
+visible = false
+
+[node name="Cube_023" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode" parent_id_path=PackedInt32Array(476094183) index="53" unique_id=58338941]
+visible = false
+
+[node name="Cube_023_black_metal_0" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode/Cube_023" index="0" unique_id=149706301]
+visible = false
+
+[node name="Cube_024" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode" parent_id_path=PackedInt32Array(476094183) index="54" unique_id=1382538144]
+visible = false
+
+[node name="Cube_024_black_metal_0" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode/Cube_024" index="0" unique_id=1374477121]
+visible = false
+
+[node name="Cube_025" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode" parent_id_path=PackedInt32Array(476094183) index="55" unique_id=1499607035]
+visible = false
+
+[node name="Cube_025_black_metal_0" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode/Cube_025" index="0" unique_id=1022617861]
+visible = false
+
+[node name="Cube_026" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode" parent_id_path=PackedInt32Array(476094183) index="56" unique_id=1898694205]
+visible = false
+
+[node name="Cube_026_black_metal_0" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode/Cube_026" index="0" unique_id=1398407852]
+visible = false
+
+[node name="Cube_027" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode" parent_id_path=PackedInt32Array(476094183) index="57" unique_id=1808163978]
+visible = false
+
+[node name="Cube_027_black_metal_0" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode/Cube_027" index="0" unique_id=2025953931]
+visible = false
+
+[node name="Cube_028" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode" parent_id_path=PackedInt32Array(476094183) index="58" unique_id=969772731]
+visible = false
+
+[node name="Cube_028_black_metal_0" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode/Cube_028" index="0" unique_id=75270626]
+visible = false
+
+[node name="Cube_029" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode" parent_id_path=PackedInt32Array(476094183) index="59" unique_id=1577545109]
+visible = false
+
+[node name="Cube_029_black_metal_0" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode/Cube_029" index="0" unique_id=909601395]
+visible = false
+
+[node name="banner_003" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode" parent_id_path=PackedInt32Array(476094183) index="60" unique_id=1968959560]
+visible = false
+
+[node name="banner_003_yellow_strip_0" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode/banner_003" index="0" unique_id=193588113]
+visible = false
+
+[node name="banner_004" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode" parent_id_path=PackedInt32Array(476094183) index="61" unique_id=1091191067]
+visible = false
+
+[node name="banner_004_yellow_strip_0" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode/banner_004" index="0" unique_id=611339646]
+visible = false
+
+[node name="banner_005" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode" parent_id_path=PackedInt32Array(476094183) index="62" unique_id=649959430]
+visible = false
+
+[node name="banner_005_yellow_strip_0" parent="Sketchfab_model/a52c9606d28e43b98aaf46361bfa6860_fbx/RootNode/banner_005" index="0" unique_id=686919163]
+visible = false

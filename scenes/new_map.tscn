@@ -2,6 +2,7 @@
 
 [ext_resource type="Texture2D" uid="uid://b4hgw1lttvvgl" path="res://assets/pine forest/textures/grass_color.jpg" id="1_nh1y2"]
 [ext_resource type="PackedScene" uid="uid://dwoyf2muneijd" path="res://scenes/built_world_models/wall_base.tscn" id="3_ro3u8"]
+[ext_resource type="PackedScene" uid="uid://droo6ro3ui1aq" path="res://scenes/built_world_models/shop.tscn" id="4_8skhi"]
 [ext_resource type="PackedScene" uid="uid://0x0mjtwhxfh3" path="res://scenes/built_world_models/Whole_base.tscn" id="4_ejkst"]
 [ext_resource type="PackedScene" uid="uid://chguxk5jnsgpr" path="res://scenes/built_world_models/wall_base_single.tscn" id="5_e302c"]
 [ext_resource type="PackedScene" uid="uid://2hp2w2fvtd4" path="res://scenes/built_world_models/circle_base.tscn" id="5_h41on"]
@@ -32,7 +33,7 @@ visible = false
 shape = SubResource("WorldBoundaryShape3D_ecyhy")
 
 [node name="Player1SpawnPoint" type="Marker3D" parent="StaticBody3D" unique_id=1185500720]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 150.17776, 0, 0.61907816)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 150.17776, 0, 0.61907816)
 
 [node name="WallBaseSingle" parent="StaticBody3D" unique_id=1821358771 instance=ExtResource("5_e302c")]
 transform = Transform3D(0.80317944, 0, 0.59573716, 0, 0.6, 0, -0.59573716, 0, 0.80317944, 28.726, 3, -9.138)
@@ -40,11 +41,17 @@ transform = Transform3D(0.80317944, 0, 0.59573716, 0, 0.6, 0, -0.59573716, 0, 0.
 [node name="WholeBase" parent="." unique_id=1729289557 instance=ExtResource("4_ejkst")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 160.176, 0, 0)
 
+[node name="Shop" parent="WholeBase" unique_id=1505534825 instance=ExtResource("4_8skhi")]
+transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, -21.729218, -2.4647117, -48.6057)
+
 [node name="WholeBase2" parent="." unique_id=175252236 instance=ExtResource("4_ejkst")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -160, 0, 0)
 
 [node name="Player2SpawnPoint" type="Marker3D" parent="WholeBase2" unique_id=1779749392]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.929504, 0, -7.8064295e-07)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -8.929504, 0, -7.8064386e-07)
+
+[node name="Shop" parent="WholeBase2" unique_id=719358319 instance=ExtResource("4_8skhi")]
+transform = Transform3D(-0.6, 0, 9.059749e-08, 0, 0.6, 0, -9.059749e-08, 0, -0.6, -19.449188, -1.9879019, 40.907143)
 
 [node name="CircleBase" parent="." unique_id=627564657 instance=ExtResource("5_h41on")]
 transform = Transform3D(0.2345519, 0, -0.9721036, 0, 1, 0, 0.9721036, 0, 0.2345519, -36.883, 5.5, 49.679)

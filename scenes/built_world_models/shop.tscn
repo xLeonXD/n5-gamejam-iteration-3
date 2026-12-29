@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://droo6ro3ui1aq"]
+
+[ext_resource type="PackedScene" uid="uid://k88fvlf1rcva" path="res://scenes/built_world_models/test.tscn" id="1_hyyim"]
+[ext_resource type="PackedScene" uid="uid://cpkaa0a6mae2g" path="res://assets/magical-menagerie-shopkeeper/source/Magical Menagerie Shopkeeper.glb" id="2_qkarv"]
+
+[node name="Shop" type="Node3D" unique_id=1505534825]
+
+[node name="Sketchfab_Scene" parent="." unique_id=376644416 instance=ExtResource("1_hyyim")]
+
+[node name="Magical Menagerie Shopkeeper2" parent="." unique_id=181540792 instance=ExtResource("2_qkarv")]
+transform = Transform3D(5.5, 0, 0, 0, 5.5, 0, 0, 0, 5.5, 0.0069811344, -0.86201, -4.921516)
