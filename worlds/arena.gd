@@ -503,7 +503,7 @@ func spawn_shop_weapon(weapon_id: StringName, instance_id: StringName, buyer_pos
 	if nearest_shop == null:
 		return
 
-	var drop_position: Vector3 = nearest_shop.to_global(Vector3(7.0, 1.0, 0.0))
+	var drop_position: Vector3 = nearest_shop.to_global(Vector3(10.0, 2.5, 0.0))
 	var pickup_id: String = "shop_%d" % next_dropped_weapon_id
 	next_dropped_weapon_id += 1
 	spawn_dropped_weapon.rpc(
