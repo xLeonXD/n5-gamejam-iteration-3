@@ -144,4 +144,7 @@ func _process(delta: float) -> void:
 func get_pickup_target_position() -> Vector3:
 	if healing_collision_shape != null:
 		return healing_collision_shape.global_position
+	var pickup_shape: CollisionShape3D = get_node_or_null("CollisionShape3D") as CollisionShape3D
+	if pickup_shape != null:
+		return pickup_shape.global_position
 	return global_position
