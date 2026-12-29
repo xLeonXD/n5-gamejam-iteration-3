@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://w7dnbwh8ccle"]
 
 [ext_resource type="Script" uid="uid://bgow3hkn6fys2" path="res://scripts/player/player_controller.gd" id="1_player"]
+[ext_resource type="PackedScene" path="res://assets/smiling-apple/source/applewalkingincircle-thequaintrevision - kopia.glb" id="21_apple"]
 [ext_resource type="Script" uid="uid://celbltn3cxw6n" path="res://scripts/inventory/inventory.gd" id="2_inventory"]
 [ext_resource type="PackedScene" uid="uid://lpltau346lnf" path="res://scenes/weapons/g34.tscn" id="4_g34"]
 [ext_resource type="PackedScene" uid="uid://c71iey2fln6sa" path="res://scenes/weapons/pistollo_77.tscn" id="5_pistol"]
@@ -120,9 +121,10 @@ script = ExtResource("1_player")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 shape = SubResource("CapsuleShape_player")
 
-[node name="BodyMesh" type="MeshInstance3D" parent="." unique_id=961452362]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
-mesh = SubResource("CapsuleMesh_player")
+[node name="BodyMesh" type="Node3D" parent="." unique_id=961452362]
+
+[node name="SmilingApple" parent="BodyMesh" instance=ExtResource("21_apple")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="Head" type="Node3D" parent="." unique_id=700456242]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
