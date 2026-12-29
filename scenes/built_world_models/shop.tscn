@@ -9,3 +9,14 @@
 
 [node name="Magical Menagerie Shopkeeper2" parent="." unique_id=181540792 instance=ExtResource("2_qkarv")]
 transform = Transform3D(5.5, 0, 0, 0, 5.5, 0, 0, 0, 5.5, 0.0069811344, -0.86201, -4.921516)
+
+[sub_resource type="BoxShape3D" id="ShopInteractionShape"]
+size = Vector3(8, 4, 8)
+
+[node name="ShopInteractable" type="Area3D" parent="." groups=["shop_interactable"]]
+position = Vector3(0, 1.5, -3.5)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ShopInteractable"]
+shape = SubResource("ShopInteractionShape")
