@@ -66,7 +66,7 @@ func _add_column(
 	text_value: String,
 	width_ratio: float,
 	color: Color,
-	font_size: int = 18
+	font_size: int = 23
 ) -> void:
 	var label := Label.new()
 	label.text = text_value
