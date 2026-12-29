@@ -459,11 +459,15 @@ func _server_fire_shotgun(weapon: WeaponData) -> void:
 func _get_object_color(hit_object: Object) -> Color:
 	var current: Node = hit_object as Node
 	while current != null:
+		var geometry_nodes: Array[Node] = []
 		if current is GeometryInstance3D:
-			var geometry := current as GeometryInstance3D
+			geometry_nodes.append(current)
+		geometry_nodes.append_array(current.find_children("*", "MeshInstance3D", true, false))
+		for node in geometry_nodes:
+			var geometry := node as GeometryInstance3D
 			var material: Material = geometry.material_override
-			if material == null and current is MeshInstance3D:
-				var mesh_instance := current as MeshInstance3D
+			if material == null and node is MeshInstance3D:
+				var mesh_instance := node as MeshInstance3D
 				if mesh_instance.mesh != null and mesh_instance.mesh.get_surface_count() > 0:
 					material = mesh_instance.get_active_material(0)
 			if material is BaseMaterial3D:
