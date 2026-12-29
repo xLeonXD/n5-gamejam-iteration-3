@@ -16,6 +16,7 @@
 [ext_resource type="Resource" path="res://resources/weapons/melee_karambit.tres" id="10_melee_karambit"]
 [ext_resource type="Resource" path="res://resources/weapons/melee_hatchet.tres" id="11_melee_hatchet"]
 [ext_resource type="PackedScene" uid="uid://c8lqjij6c3mb" path="res://ui/Leaderboard.tscn" id="17_leaderboard"]
+[ext_resource type="Script" path="res://ui/match_hud.gd" id="20_match_hud"]
 [ext_resource type="Script" path="res://scripts/weapons/healing.gd" id="18_healing_script"]
 [ext_resource type="PackedScene" path="res://scenes/weapons/healing_orange_juice_can.tscn" id="19_healing_scene"]
 
@@ -208,3 +209,6 @@ offset_bottom = -82.0
 text = "HEALTH  100 / 100"
 
 [node name="Leaderboard" parent="AmmoHUD" instance=ExtResource("17_leaderboard")]
+
+[node name="MatchHUD" type="Control" parent="AmmoHUD"]
+script = ExtResource("20_match_hud")
