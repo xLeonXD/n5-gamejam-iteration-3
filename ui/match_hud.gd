@@ -119,19 +119,19 @@ func _build_pause_menu() -> void:
 	pause_screen.add_child(center)
 
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(460.0, 370.0)
+	panel.custom_minimum_size = Vector2(580.0, 650.0)
 	center.add_child(panel)
 
 	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", 28)
-	margin.add_theme_constant_override("margin_right", 28)
-	margin.add_theme_constant_override("margin_top", 24)
-	margin.add_theme_constant_override("margin_bottom", 24)
+	margin.add_theme_constant_override("margin_left", 36)
+	margin.add_theme_constant_override("margin_right", 36)
+	margin.add_theme_constant_override("margin_top", 30)
+	margin.add_theme_constant_override("margin_bottom", 30)
 	panel.add_child(margin)
 
 	pause_content = VBoxContainer.new()
 	pause_content.alignment = BoxContainer.ALIGNMENT_CENTER
-	pause_content.add_theme_constant_override("separation", 14)
+	pause_content.add_theme_constant_override("separation", 17)
 	margin.add_child(pause_content)
 	_show_pause_options()
 
@@ -140,7 +140,7 @@ func _show_pause_options() -> void:
 	for child in pause_content.get_children():
 		child.queue_free()
 
-	_add_pause_label("PAUSED", 38)
+	_add_pause_label("PAUSED", 48)
 	_add_pause_button("RESUME", close_pause_menu)
 	_add_pause_button("CONTROLS", _show_controls)
 	_add_pause_button("EXIT TO MAIN MENU", _exit_to_main_menu)
@@ -150,16 +150,16 @@ func _show_controls() -> void:
 	for child in pause_content.get_children():
 		child.queue_free()
 
-	_add_pause_label("CONTROLS", 35)
-	_add_pause_label("WASD  -  Move", 23)
-	_add_pause_label("Mouse  -  Look around", 23)
-	_add_pause_label("Space  -  Jump", 23)
-	_add_pause_label("Shift  -  Sprint", 23)
-	_add_pause_label("1-4  -  Select weapon slot", 23)
-	_add_pause_label("E  -  Pick up weapon", 23)
-	_add_pause_label("G  -  Drop weapon", 23)
-	_add_pause_label("F  -  Use computer", 23)
-	_add_pause_label("Esc  -  Resume / pause", 23)
+	_add_pause_label("CONTROLS", 44)
+	_add_pause_label("WASD  -  Move", 27)
+	_add_pause_label("Mouse  -  Look around", 27)
+	_add_pause_label("Space  -  Jump", 27)
+	_add_pause_label("Shift  -  Sprint", 27)
+	_add_pause_label("1-4  -  Select weapon slot", 27)
+	_add_pause_label("E  -  Pick up weapon", 27)
+	_add_pause_label("G  -  Drop weapon", 27)
+	_add_pause_label("F  -  Use computer", 27)
+	_add_pause_label("Esc  -  Resume / pause", 27)
 	_add_pause_button("BACK", _show_pause_options)
 
 
@@ -174,8 +174,9 @@ func _add_pause_label(value: String, font_size: int) -> void:
 func _add_pause_button(value: String, callback: Callable) -> void:
 	var button := Button.new()
 	button.text = value
-	button.custom_minimum_size = Vector2(300.0, 50.0)
+	button.custom_minimum_size = Vector2(380.0, 62.0)
 	button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	button.add_theme_font_size_override("font_size", 25)
 	button.pressed.connect(callback)
 	pause_content.add_child(button)
 
