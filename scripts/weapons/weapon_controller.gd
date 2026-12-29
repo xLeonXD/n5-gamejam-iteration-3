@@ -475,8 +475,8 @@ func _spawn_impact(position: Vector3, normal: Vector3, particle_color: Color) ->
 	particles.explosiveness = 1.0
 	particles.direction = normal.normalized()
 	particles.spread = 65.0
-	particles.initial_velocity_min = 4.0
-	particles.initial_velocity_max = 8.0
+	particles.initial_velocity_min = 0.8
+	particles.initial_velocity_max = 1.5
 	particles.gravity = Vector3(0.0, -3.0, 0.0)
 	particles.scale_amount_min = 0.5
 	particles.scale_amount_max = 0.8
