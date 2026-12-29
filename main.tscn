@@ -10,10 +10,10 @@ anchors_preset = -1
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -47.0
-offset_top = -17.0
-offset_right = 47.0
-offset_bottom = 14.0
+offset_left = -65.0
+offset_top = -23.0
+offset_right = 65.0
+offset_bottom = 18.0
 grow_horizontal = 2
 grow_vertical = 2
 tooltip_text = "local multiplayer"
@@ -22,10 +22,10 @@ text = "play  local"
 [node name="multi" type="Button" parent="." unique_id=1009921585]
 anchors_preset = -1
 anchor_right = 0.5
-offset_left = -47.0
-offset_top = -56.0
-offset_right = 47.0
-offset_bottom = -25.0
+offset_left = -65.0
+offset_top = -74.0
+offset_right = 65.0
+offset_bottom = -33.0
 grow_horizontal = 2
 tooltip_text = "online multiplayer"
 text = " join LAN"
@@ -36,10 +36,10 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -47.0
-offset_top = 23.0
-offset_right = 47.0
-offset_bottom = 54.0
+offset_left = -65.0
+offset_top = 30.0
+offset_right = 65.0
+offset_bottom = 72.0
 grow_horizontal = 2
 grow_vertical = 0
 tooltip_text = "sandbox mode, offline"
@@ -47,10 +47,10 @@ text = "sandbox
 "
 
 [node name="quit" type="Button" parent="." unique_id=485446845]
-offset_left = -47.0
-offset_top = 64.0
-offset_right = 47.0
-offset_bottom = 95.0
+offset_left = -65.0
+offset_top = 85.0
+offset_right = 65.0
+offset_bottom = 126.0
 tooltip_text = "close game"
 text = "quit
 "
@@ -62,16 +62,16 @@ zoom = Vector2(2, 2)
 [connection signal="pressed" from="quit" to="." method="_on_quit_pressed"]
 
 [node name="IPInput" type="LineEdit" parent="."]
-offset_left = 180.0
-offset_top = 150.0
-offset_right = 380.0
-offset_bottom = 182.0
+offset_left = 120.0
+offset_top = 125.0
+offset_right = 410.0
+offset_bottom = 165.0
 placeholder_text = "Host IP (e.g. 192.168.1.5)"
 text = "127.0.0.1"
 
 [node name="Status" type="Label" parent="."]
-offset_left = 150.0
-offset_top = 195.0
-offset_right = 450.0
-offset_bottom = 225.0
+offset_left = 120.0
+offset_top = 180.0
+offset_right = 480.0
+offset_bottom = 220.0
 text = "Local = host | Online = join"
