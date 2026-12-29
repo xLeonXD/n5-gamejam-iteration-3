@@ -25,7 +25,7 @@ func _build_timer() -> void:
 	timer_label.offset_bottom = 76.0
 	timer_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	timer_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	timer_label.add_theme_font_size_override("font_size", 34)
+	timer_label.add_theme_font_size_override("font_size", 42)
 	timer_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.45))
 	add_child(timer_label)
 	set_time_left(300)
@@ -48,7 +48,7 @@ func _build_results() -> void:
 	results_screen.add_child(center)
 
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(560.0, 390.0)
+	panel.custom_minimum_size = Vector2(680.0, 470.0)
 	center.add_child(panel)
 
 	var margin := MarginContainer.new()
@@ -77,14 +77,14 @@ func show_results(results: Dictionary) -> void:
 	for child in results_content.get_children():
 		child.queue_free()
 
-	_add_result_label("MATCH OVER", 34, Color(1.0, 0.62, 0.25))
-	_add_result_label("Money: " + str(results.get("money", "No winner")), 20, Color(0.9, 0.92, 0.96))
-	_add_result_label("Kills: " + str(results.get("kills", "No winner")), 20, Color(0.9, 0.92, 0.96))
-	_add_result_label("Oranges sold: " + str(results.get("oranges", "No winner")), 20, Color(0.9, 0.92, 0.96))
-	_add_result_label("WINNER: " + str(results.get("overall", "No overall winner")), 27, Color(1.0, 0.82, 0.3))
+	_add_result_label("MATCH OVER", 42, Color(1.0, 0.62, 0.25))
+	_add_result_label("Money: " + str(results.get("money", "No winner")), 25, Color(0.9, 0.92, 0.96))
+	_add_result_label("Kills: " + str(results.get("kills", "No winner")), 25, Color(0.9, 0.92, 0.96))
+	_add_result_label("Oranges sold: " + str(results.get("oranges", "No winner")), 25, Color(0.9, 0.92, 0.96))
+	_add_result_label("WINNER: " + str(results.get("overall", "No overall winner")), 34, Color(1.0, 0.82, 0.3))
 	var menu_button := Button.new()
 	menu_button.text = "QUIT TO MENU"
-	menu_button.custom_minimum_size = Vector2(220.0, 42.0)
+	menu_button.custom_minimum_size = Vector2(280.0, 54.0)
 	menu_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	menu_button.pressed.connect(_exit_to_main_menu)
 	results_content.add_child(menu_button)
@@ -119,7 +119,7 @@ func _build_pause_menu() -> void:
 	pause_screen.add_child(center)
 
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(380.0, 300.0)
+	panel.custom_minimum_size = Vector2(460.0, 370.0)
 	center.add_child(panel)
 
 	var margin := MarginContainer.new()
@@ -140,7 +140,7 @@ func _show_pause_options() -> void:
 	for child in pause_content.get_children():
 		child.queue_free()
 
-	_add_pause_label("PAUSED", 30)
+	_add_pause_label("PAUSED", 38)
 	_add_pause_button("RESUME", close_pause_menu)
 	_add_pause_button("CONTROLS", _show_controls)
 	_add_pause_button("EXIT TO MAIN MENU", _exit_to_main_menu)
@@ -150,16 +150,16 @@ func _show_controls() -> void:
 	for child in pause_content.get_children():
 		child.queue_free()
 
-	_add_pause_label("CONTROLS", 28)
-	_add_pause_label("WASD  -  Move", 18)
-	_add_pause_label("Mouse  -  Look around", 18)
-	_add_pause_label("Space  -  Jump", 18)
-	_add_pause_label("Shift  -  Sprint", 18)
-	_add_pause_label("1-4  -  Select weapon slot", 18)
-	_add_pause_label("E  -  Pick up weapon", 18)
-	_add_pause_label("G  -  Drop weapon", 18)
-	_add_pause_label("F  -  Use computer", 18)
-	_add_pause_label("Esc  -  Resume / pause", 18)
+	_add_pause_label("CONTROLS", 35)
+	_add_pause_label("WASD  -  Move", 23)
+	_add_pause_label("Mouse  -  Look around", 23)
+	_add_pause_label("Space  -  Jump", 23)
+	_add_pause_label("Shift  -  Sprint", 23)
+	_add_pause_label("1-4  -  Select weapon slot", 23)
+	_add_pause_label("E  -  Pick up weapon", 23)
+	_add_pause_label("G  -  Drop weapon", 23)
+	_add_pause_label("F  -  Use computer", 23)
+	_add_pause_label("Esc  -  Resume / pause", 23)
 	_add_pause_button("BACK", _show_pause_options)
 
 
@@ -174,7 +174,7 @@ func _add_pause_label(value: String, font_size: int) -> void:
 func _add_pause_button(value: String, callback: Callable) -> void:
 	var button := Button.new()
 	button.text = value
-	button.custom_minimum_size = Vector2(240.0, 40.0)
+	button.custom_minimum_size = Vector2(300.0, 50.0)
 	button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	button.pressed.connect(callback)
 	pause_content.add_child(button)
