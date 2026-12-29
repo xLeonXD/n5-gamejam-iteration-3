@@ -52,7 +52,7 @@ var healing_drink_tween: Tween
 
 func _ready() -> void:
 	# Load WAV files directly so they do not depend on editor-generated import data.
-	sniper_sound = AudioStreamWAV.load_from_file("res://assets/sound/rifle.wav")
+	sniper_sound = AudioStreamWAV.load_from_file("res://assets/sound/rifle sound.wav")
 	shotgun_sound = AudioStreamWAV.load_from_file("res://assets/sound/shotgun.wav")
 	handgun_sound = AudioStreamWAV.load_from_file("res://assets/sound/handgun.wav")
 	assault_rifle_sound = AudioStreamWAV.load_from_file("res://assets/sound/rifle sound.wav")
