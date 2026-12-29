@@ -15,6 +15,7 @@ var about_label: Label
 var story_is_farsi := false
 var how_to_play_is_farsi := false
 var about_is_farsi := false
+var menu_background: Sprite2D
 
 
 const STORY_ENGLISH := "The humans have become obsessed with 'apple juice,' drinking it every hour of the day—even while they sleep.\n\nTo fight back, the Apple Kingdom has taken matters into its own hands. It has gathered armies of Applings (young apples) and sent them to the Orange Kingdom to extract its juice.\n\nThey believe that if they sell enough orange juice, they might be able to save their kind. The Appling who collects the most orange juice gets promoted.\n\nYou play as a young Appling, but be careful: both foe and ally are dangerous. One is trying to survive; the other is trying to eliminate the competition."
@@ -70,12 +71,46 @@ const HOW_TO_PLAY_FARSI := """بازی با دوستان
 وقتی می‌میرید، نیمی از پولتان را از دست می‌دهید و آیتم‌هایتان روی زمین می‌افتند. اگر بازیکن دیگری شما را بکشد، پولی را که از دست داده‌اید دریافت می‌کند."""
 
 func _ready() -> void:
+	_setup_menu_background()
+	get_viewport().size_changed.connect(_fit_menu_background)
 	$local.pressed.connect(_on_host_pressed)
 	$multi.pressed.connect(_on_join_pressed)
 	$Button.pressed.connect(_open_info_menu)
 	NetworkManager.connected_to_server.connect(_on_connected)
 	NetworkManager.connection_failed.connect(_on_connection_failed)
 	_build_info_menu()
+
+
+func _setup_menu_background() -> void:
+	var texture := load("res://assets/Attack on oranges.png") as Texture2D
+	if texture == null:
+		push_warning("Could not load menu background: res://assets/Attack on oranges.png")
+		return
+
+	menu_background = Sprite2D.new()
+	menu_background.name = "MenuBackground"
+	menu_background.texture = texture
+	menu_background.centered = true
+	menu_background.z_index = -100
+	add_child(menu_background)
+	_fit_menu_background()
+
+
+func _fit_menu_background() -> void:
+	if menu_background == null or menu_background.texture == null:
+		return
+
+	var camera := get_node_or_null("Camera2D") as Camera2D
+	var camera_zoom := camera.zoom if camera != null else Vector2.ONE
+	var camera_position := camera.global_position if camera != null else Vector2.ZERO
+	var visible_world_size := get_viewport_rect().size / camera_zoom
+	var texture_size := menu_background.texture.get_size()
+	var scale_factor := maxf(
+		visible_world_size.x / texture_size.x,
+		visible_world_size.y / texture_size.y
+	)
+	menu_background.global_position = camera_position
+	menu_background.scale = Vector2.ONE * scale_factor
 
 
 func _build_info_menu() -> void:
