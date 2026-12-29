@@ -214,7 +214,7 @@ func _build_computer_screen() -> void:
 	computer_screen.add_child(center)
 
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(820.0, 560.0)
+	panel.custom_minimum_size = Vector2(980.0, 680.0)
 	center.add_child(panel)
 
 	var content := VBoxContainer.new()
@@ -224,7 +224,7 @@ func _build_computer_screen() -> void:
 	var heading := Label.new()
 	heading.text = "SHOP"
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	heading.add_theme_font_size_override("font_size", 28)
+	heading.add_theme_font_size_override("font_size", 36)
 	content.add_child(heading)
 
 	var wallet_row := HBoxContainer.new()
@@ -253,7 +253,7 @@ func _build_computer_screen() -> void:
 
 	sell_juice_button = Button.new()
 	sell_juice_button.text = "SELL 10 ORANGE JUICE  —  $%d" % GameManager.get_orange_juice_sell_rate(get_multiplayer_authority())
-	sell_juice_button.custom_minimum_size = Vector2(280.0, 52.0)
+	sell_juice_button.custom_minimum_size = Vector2(350.0, 64.0)
 	sell_juice_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	sell_juice_button.pressed.connect(_request_sell_juice)
 	sell_tab.add_child(sell_juice_button)
@@ -280,7 +280,7 @@ func _build_computer_screen() -> void:
 	for weapon_info: Dictionary in SHOP_WEAPONS:
 		var weapon_id: StringName = StringName(weapon_info["id"])
 		var entry := HBoxContainer.new()
-		entry.custom_minimum_size = Vector2(0.0, 48.0)
+		entry.custom_minimum_size = Vector2(0.0, 62.0)
 		weapon_list.add_child(entry)
 
 		var details := VBoxContainer.new()
@@ -289,17 +289,17 @@ func _build_computer_screen() -> void:
 
 		var weapon_name := Label.new()
 		weapon_name.text = str(weapon_info["name"])
-		weapon_name.add_theme_font_size_override("font_size", 17)
+		weapon_name.add_theme_font_size_override("font_size", 22)
 		details.add_child(weapon_name)
 
 		var weapon_category := Label.new()
 		weapon_category.text = "%s  •  $%d" % [str(weapon_info["category"]), int(weapon_info["price"])]
-		weapon_category.add_theme_font_size_override("font_size", 13)
+		weapon_category.add_theme_font_size_override("font_size", 17)
 		details.add_child(weapon_category)
 
 		var buy_button := Button.new()
 		buy_button.text = "BUY"
-		buy_button.custom_minimum_size = Vector2(100.0, 38.0)
+		buy_button.custom_minimum_size = Vector2(125.0, 48.0)
 		buy_button.pressed.connect(_request_weapon_purchase.bind(weapon_id))
 		entry.add_child(buy_button)
 		shop_buttons[weapon_id] = buy_button
@@ -324,7 +324,7 @@ func _build_computer_screen() -> void:
 
 	for upgrade_info: Dictionary in SHOP_UPGRADES:
 		var upgrade_entry := HBoxContainer.new()
-		upgrade_entry.custom_minimum_size = Vector2(0.0, 52.0)
+		upgrade_entry.custom_minimum_size = Vector2(0.0, 68.0)
 		upgrade_list.add_child(upgrade_entry)
 
 		var upgrade_details := VBoxContainer.new()
@@ -333,17 +333,17 @@ func _build_computer_screen() -> void:
 
 		var upgrade_name := Label.new()
 		upgrade_name.text = str(upgrade_info["name"])
-		upgrade_name.add_theme_font_size_override("font_size", 16)
+		upgrade_name.add_theme_font_size_override("font_size", 21)
 		upgrade_details.add_child(upgrade_name)
 
 		var upgrade_description := Label.new()
 		upgrade_description.text = "%s  •  $%d" % [str(upgrade_info["description"]), int(upgrade_info["price"])]
-		upgrade_description.add_theme_font_size_override("font_size", 12)
+		upgrade_description.add_theme_font_size_override("font_size", 16)
 		upgrade_details.add_child(upgrade_description)
 
 		var upgrade_button := Button.new()
 		upgrade_button.text = "BUY"
-		upgrade_button.custom_minimum_size = Vector2(100.0, 38.0)
+		upgrade_button.custom_minimum_size = Vector2(125.0, 48.0)
 		upgrade_button.pressed.connect(_request_upgrade_purchase.bind(StringName(upgrade_info["id"])))
 		upgrade_entry.add_child(upgrade_button)
 		upgrade_buttons[StringName(upgrade_info["id"])] = upgrade_button
@@ -353,7 +353,7 @@ func _build_computer_screen() -> void:
 
 	var close_button := Button.new()
 	close_button.text = "CLOSE"
-	close_button.custom_minimum_size = Vector2(140.0, 42.0)
+	close_button.custom_minimum_size = Vector2(175.0, 52.0)
 	close_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	close_button.pressed.connect(_close_computer)
 	content.add_child(close_button)
@@ -396,12 +396,12 @@ func _add_sandbox_value_row(
 	minimum: float = 0.0
 ) -> SpinBox:
 	var row := HBoxContainer.new()
-	row.custom_minimum_size = Vector2(0.0, 52.0)
+	row.custom_minimum_size = Vector2(0.0, 68.0)
 	parent.add_child(row)
 
 	var value_label := Label.new()
 	value_label.text = label_text
-	value_label.custom_minimum_size = Vector2(180.0, 0.0)
+	value_label.custom_minimum_size = Vector2(225.0, 0.0)
 	value_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(value_label)
 
@@ -410,12 +410,12 @@ func _add_sandbox_value_row(
 	value_input.max_value = maxf(maximum, minimum)
 	value_input.step = 1.0
 	value_input.value = clampf(float(initial_value), minimum, value_input.max_value)
-	value_input.custom_minimum_size = Vector2(150.0, 0.0)
+	value_input.custom_minimum_size = Vector2(190.0, 0.0)
 	row.add_child(value_input)
 
 	var set_button := Button.new()
 	set_button.text = "SET"
-	set_button.custom_minimum_size = Vector2(90.0, 38.0)
+	set_button.custom_minimum_size = Vector2(115.0, 48.0)
 	set_button.pressed.connect(setter.bind(value_input))
 	row.add_child(set_button)
 
@@ -778,7 +778,7 @@ func _build_death_screen() -> void:
 	death_screen.add_child(center)
 
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(360.0, 190.0)
+	panel.custom_minimum_size = Vector2(440.0, 235.0)
 	center.add_child(panel)
 
 	var content := VBoxContainer.new()
@@ -789,13 +789,13 @@ func _build_death_screen() -> void:
 	death_message = Label.new()
 	death_message.text = "YOU DIED"
 	death_message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	death_message.add_theme_font_size_override("font_size", 30)
+	death_message.add_theme_font_size_override("font_size", 38)
 	death_message.add_theme_color_override("font_color", Color(1.0, 0.45, 0.25))
 	content.add_child(death_message)
 
 	var respawn_button := Button.new()
 	respawn_button.text = "RESPAWN"
-	respawn_button.custom_minimum_size = Vector2(180.0, 44.0)
+	respawn_button.custom_minimum_size = Vector2(225.0, 56.0)
 	respawn_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	respawn_button.pressed.connect(_request_respawn)
 	content.add_child(respawn_button)
