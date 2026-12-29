@@ -19,6 +19,20 @@ var display_names: Dictionary[int, String] = {}
 var next_player_number: int = 1
 
 
+func reset_session() -> void:
+	money.clear()
+	orange_juice.clear()
+	orange_juice_limit.clear()
+	purchased_upgrades.clear()
+	orange_juice_sell_rate.clear()
+	oranges_sold.clear()
+	kills.clear()
+	deaths.clear()
+	display_names.clear()
+	next_player_number = 1
+	player_resources_changed.emit(-1)
+
+
 func register_player(player_id: int) -> void:
 	if not multiplayer.is_server() or money.has(player_id):
 		return
