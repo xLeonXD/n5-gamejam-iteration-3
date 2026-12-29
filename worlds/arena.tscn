@@ -25,6 +25,11 @@ ambient_light_color = Color(0.72, 0.78, 0.86, 1)
 ambient_light_energy = 0.8
 tonemap_mode = 3
 
+[node name="Arena" type="Node3D" unique_id=1720170582]
+script = ExtResource("2_arena")
+
+[node name="WorldTerrain" parent="." instance=ExtResource("3_world")]
+
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1540141044]
 environment = SubResource("Environment_arena")
 
