@@ -16,7 +16,7 @@ signal died
 @export_range(1.0, 100.0, 1.0) var detection_radius: float = 30.0
 
 @export_group("Attack")
-@export_range(0.1, 5.0, 0.1) var attack_range: float = 1.8
+@export_range(0.1, 5.0, 0.1) var attack_range: float = 3.0
 @export_range(0.0, 200.0, 1.0) var attack_damage: float = 15.0
 @export_range(0.1, 10.0, 0.1) var attack_cooldown: float = 1.2
 
