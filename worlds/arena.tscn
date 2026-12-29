@@ -68,15 +68,6 @@ shadow_enabled = true
 shadow_opacity = 0.62
 shadow_bias = 0.04
 
-[node name="AngryOrangeCircle1" parent="." instance=ExtResource("4_angry_orange")]
-position = Vector3(-8.883, 0.0, 49.679)
-
-[node name="AngryOrangeCircle2" parent="." instance=ExtResource("4_angry_orange")]
-position = Vector3(27.764, 0.0, -54.358)
-
-[node name="AngryOrangeCircle3" parent="." instance=ExtResource("4_angry_orange")]
-position = Vector3(86.049, 0.0, 32.236)
-
 [node name="DroppedWeapons" type="Node3D" parent="."]
 
 [node name="DeskComputer" type="Node3D" parent="."]
