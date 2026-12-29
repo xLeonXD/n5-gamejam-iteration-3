@@ -177,11 +177,11 @@ func _on_angry_orange_died(enemy_name: String, base_position: Vector3) -> void:
 	if not multiplayer.is_server():
 		return
 	await get_tree().create_timer(ENEMY_RESPAWN_DELAY).timeout
-	respawn_angry_orange.rpc(enemy_name, _get_random_enemy_spawn_position(base_position))
+	respawn_angry_orange.rpc(enemy_name, _get_random_enemy_spawn_position(base_position), base_position)
 
 
 @rpc("authority", "call_local", "reliable")
-func respawn_angry_orange(enemy_name: String, spawn_position: Vector3) -> void:
+func respawn_angry_orange(enemy_name: String, spawn_position: Vector3, base_position: Vector3) -> void:
 	if has_node(enemy_name):
 		return
 	var enemy := ANGRY_ORANGE_SCENE.instantiate() as AngryOrangeEnemy
