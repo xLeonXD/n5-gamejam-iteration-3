@@ -6,7 +6,14 @@ extends Node2D
 var info_canvas: CanvasLayer
 var info_overlay: Control
 var info_content: VBoxContainer
+var story_language_button: Button
+var story_label: Label
+var story_is_farsi := false
 
+
+const STORY_ENGLISH := "The humans have become obsessed with 'apple juice,' drinking it every hour of the day—even while they sleep.\n\nTo fight back, the Apple Kingdom has taken matters into its own hands. It has gathered armies of Applings (young apples) and sent them to the Orange Kingdom to extract its juice.\n\nThey believe that if they sell enough orange juice, they might be able to save their kind. The Appling who collects the most orange juice gets promoted.\n\nYou play as a young Appling, but be careful: both foe and ally are dangerous. One is trying to survive; the other is trying to eliminate the competition."
+
+const STORY_FARSI := "انسان‌ها به «آب‌سیب» اعتیاد پیدا کرده‌اند و هر ساعت از شبانه‌روز آن را می‌نوشند؛ حتی وقتی خواب هستند.\n\nبرای مقابله با این وضعیت، پادشاهی سیب دست به کار شده است. آن‌ها ارتش‌هایی از اپلینگ‌ها (سیب‌های جوان) گردآوری کرده و به پادشاهی پرتقال فرستاده‌اند تا آب‌پرتقال آن‌ها را استخراج کنند.\n\nآن‌ها فکر می‌کنند اگر به‌اندازهٔ کافی آب‌پرتقال بفروشند، شاید بتوانند نسل خود را نجات دهند. اپلینگی که بیشترین مقدار آب‌پرتقال را جمع‌آوری کند، ترفیع می‌گیرد.\n\nشما در نقش یک اپلینگ جوان بازی می‌کنید؛ اما مراقب باشید، چون هم دشمن و هم متحد خطرناک‌اند. یکی برای زنده ماندن تلاش می‌کند و دیگری برای حذف رقیب."
 
 func _ready() -> void:
 	$local.pressed.connect(_on_host_pressed)
@@ -104,6 +111,44 @@ func _clear_info_content() -> void:
 
 func _show_story_tab() -> void:
 	_clear_info_content()
+
+	story_language_button = Button.new()
+	story_language_button.text = "فارسی"
+	story_language_button.custom_minimum_size = Vector2(110.0, 38.0)
+	story_language_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	story_language_button.add_theme_font_size_override("font_size", 17)
+	story_language_button.pressed.connect(_toggle_story_language)
+	info_content.add_child(story_language_button)
+
+	story_label = Label.new()
+	story_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	story_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	story_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	story_label.add_theme_font_size_override("font_size", 17)
+	info_content.add_child(story_label)
+
+	_update_story_language()
+
+
+func _toggle_story_language() -> void:
+	story_is_farsi = not story_is_farsi
+	_update_story_language()
+
+
+func _update_story_language() -> void:
+	if story_label == null or story_language_button == null:
+		return
+
+	if story_is_farsi:
+		story_language_button.text = "English"
+		story_label.text = STORY_FARSI
+		story_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		story_label.layout_direction = Control.LAYOUT_DIRECTION_RTL
+	else:
+		story_language_button.text = "فارسی"
+		story_label.text = STORY_ENGLISH
+		story_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		story_label.layout_direction = Control.LAYOUT_DIRECTION_LTR
 
 
 func _show_how_to_play_tab() -> void:
