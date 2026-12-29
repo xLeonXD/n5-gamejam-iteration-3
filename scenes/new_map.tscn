@@ -31,7 +31,7 @@ mesh = SubResource("PlaneMesh_631t5")
 visible = false
 shape = SubResource("WorldBoundaryShape3D_ecyhy")
 
-[node name="Player1SpawnPoint" type="Marker3D" parent="StaticBody3D"]
+[node name="Player1SpawnPoint" type="Marker3D" parent="StaticBody3D" unique_id=1185500720]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 150.17776, 0, 0.61907816)
 
 [node name="WallBaseSingle" parent="StaticBody3D" unique_id=1821358771 instance=ExtResource("5_e302c")]
@@ -43,7 +43,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 160.176, 0, 0)
 [node name="WholeBase2" parent="." unique_id=175252236 instance=ExtResource("4_ejkst")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -160, 0, 0)
 
-[node name="Player2SpawnPoint" type="Marker3D" parent="WholeBase2"]
+[node name="Player2SpawnPoint" type="Marker3D" parent="WholeBase2" unique_id=1779749392]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.929504, 0, -7.8064295e-07)
 
 [node name="CircleBase" parent="." unique_id=627564657 instance=ExtResource("5_h41on")]
 transform = Transform3D(0.2345519, 0, -0.9721036, 0, 1, 0, 0.9721036, 0, 0.2345519, -36.883, 5.5, 49.679)
