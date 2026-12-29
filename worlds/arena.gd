@@ -191,6 +191,7 @@ func respawn_angry_orange(enemy_name: String, spawn_position: Vector3, base_posi
 	add_child(enemy)
 	enemy.global_position = spawn_position
 	if multiplayer.is_server():
+		_register_angry_orange(enemy, base_position)
 
 
 @rpc("any_peer", "reliable")
