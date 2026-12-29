@@ -8,6 +8,8 @@ const ENEMY_RESPAWN_DELAY: float = 5.0
 const ENEMIES_PER_CIRCLE_BASE: int = 2
 const ENEMY_SPAWN_MIN_RADIUS: float = 28.0
 const ENEMY_SPAWN_MAX_RADIUS: float = 42.0
+const MIN_ENEMY_SPAWN_DISTANCE: float = 20.0
+const ENEMY_SPAWN_ATTEMPTS: int = 40
 const CIRCLE_BASE_PATHS: Array[NodePath] = [
 	NodePath("WorldTerrain/CircleBase"),
 	NodePath("WorldTerrain/CircleBase2"),
@@ -160,12 +162,46 @@ func _spawn_circle_base_angry_oranges() -> void:
 
 
 func _get_random_enemy_spawn_position(base_position: Vector3) -> Vector3:
-	var angle: float = randf_range(0.0, TAU)
-	var radius: float = sqrt(randf_range(
-		ENEMY_SPAWN_MIN_RADIUS * ENEMY_SPAWN_MIN_RADIUS,
-		ENEMY_SPAWN_MAX_RADIUS * ENEMY_SPAWN_MAX_RADIUS
-	))
-	return base_position + Vector3(cos(angle) * radius, -base_position.y, sin(angle) * radius)
+	for attempt in range(ENEMY_SPAWN_ATTEMPTS):
+		var angle: float = randf_range(0.0, TAU)
+		var radius: float = sqrt(randf_range(
+			ENEMY_SPAWN_MIN_RADIUS * ENEMY_SPAWN_MIN_RADIUS,
+			ENEMY_SPAWN_MAX_RADIUS * ENEMY_SPAWN_MAX_RADIUS
+		))
+		var candidate: Vector3 = base_position + Vector3(
+			cos(angle) * radius,
+			-base_position.y,
+			sin(angle) * radius
+		)
+
+		var too_close: bool = false
+		for child in get_children():
+			var other_enemy: AngryOrangeEnemy = child as AngryOrangeEnemy
+			if other_enemy == null:
+				continue
+			if Vector2(candidate.x, candidate.z).distance_to(
+				Vector2(other_enemy.global_position.x, other_enemy.global_position.z)
+			) < MIN_ENEMY_SPAWN_DISTANCE:
+				too_close = true
+				break
+
+		if not too_close:
+			return candidate
+
+	# If random attempts fail, place it on the opposite side of the base.
+	for child in get_children():
+		var other_enemy: AngryOrangeEnemy = child as AngryOrangeEnemy
+		if other_enemy == null:
+			continue
+		var away_direction: Vector3 = Vector3(
+			base_position.x - other_enemy.global_position.x,
+			0.0,
+			base_position.z - other_enemy.global_position.z
+		).normalized()
+		if away_direction.length_squared() > 0.0:
+			return base_position + away_direction * ENEMY_SPAWN_MAX_RADIUS + Vector3.DOWN * base_position.y
+
+	return base_position + Vector3(ENEMY_SPAWN_MAX_RADIUS, -base_position.y, 0.0)
 
 
 func _register_angry_orange(enemy: AngryOrangeEnemy, base_position: Vector3) -> void:
