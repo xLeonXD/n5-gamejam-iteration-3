@@ -133,7 +133,7 @@ func finish_match(results: Dictionary) -> void:
 
 
 func _play_victory_music() -> void:
-	var music := AudioStreamWAV.load_from_file("res://assets/sound/Victory Screen Music.wav")
+	var music := ResourceLoader.load("res://assets/sound/Victory Screen Music.wav") as AudioStreamWAV
 	if music == null:
 		push_warning("Could not load victory music.")
 		return
@@ -167,7 +167,7 @@ func _ready() -> void:
 
 
 func _start_background_music() -> void:
-	var music := AudioStreamMP3.load_from_file("res://assets/sound/Kill the Orange game macket 2.mp3")
+	var music := ResourceLoader.load("res://assets/sound/Kill the Orange game macket 2.mp3") as AudioStreamMP3
 	if music == null:
 		push_warning("Could not load background music.")
 		return
