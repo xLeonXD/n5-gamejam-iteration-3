@@ -290,7 +290,11 @@ func _build_computer_screen() -> void:
 	weapon_list.add_theme_constant_override("separation", 6)
 	weapon_scroll.add_child(weapon_list)
 
-	for weapon_info: Dictionary in SHOP_WEAPONS:
+	var sorted_weapons: Array[Dictionary] = SHOP_WEAPONS.duplicate()
+	sorted_weapons.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return int(a["price"]) < int(b["price"])
+	)
+	for weapon_info: Dictionary in sorted_weapons:
 		var weapon_id: StringName = StringName(weapon_info["id"])
 		var entry := HBoxContainer.new()
 		entry.custom_minimum_size = Vector2(0.0, 82.0)
