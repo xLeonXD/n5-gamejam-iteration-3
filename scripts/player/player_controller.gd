@@ -51,14 +51,14 @@ var sandbox_money_input: SpinBox
 var sandbox_juice_input: SpinBox
 
 const SHOP_WEAPONS: Array[Dictionary] = [
-	{"id": &"g34", "name": "Handgun", "category": "G34", "price": 20},
+	{"id": &"g34", "name": "Handgun", "category": "G34", "price": 10},
 	{"id": &"melee_knife", "name": "Knife", "category": "Melee", "price": 5},
-	{"id": &"melee_karambit", "name": "Karambit", "category": "Melee", "price": 30},
-	{"id": &"melee_hatchet", "name": "Hatchet", "category": "Melee", "price": 30},
-	{"id": &"pistollo_77", "name": "Pistollo", "category": "Assault rifle", "price": 85},
-	{"id": &"franchi_spas_12", "name": "SPAS-12", "category": "Shotgun", "price": 60},
-	{"id": &"ks_23", "name": "KS-23", "category": "Shotgun", "price": 110},
-	{"id": &"sniper_hera_h6", "name": "Sniper", "category": "Sniper rifle", "price": 100},
+	{"id": &"melee_karambit", "name": "Karambit", "category": "Melee", "price": 15},
+	{"id": &"melee_hatchet", "name": "Hatchet", "category": "Melee", "price": 15},
+	{"id": &"pistollo_77", "name": "Pistollo", "category": "Assault rifle", "price": 50},
+	{"id": &"franchi_spas_12", "name": "SPAS-12", "category": "Shotgun", "price": 30},
+	{"id": &"ks_23", "name": "KS-23", "category": "Shotgun", "price": 75},
+	{"id": &"sniper_hera_h6", "name": "Sniper", "category": "Sniper rifle", "price": 75},
 	{"id": &"healing_orange_juice_can", "name": "Healing Orange Juice Can", "category": "Healing", "price": 20}
 ]
 
