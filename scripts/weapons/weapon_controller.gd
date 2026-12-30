@@ -652,6 +652,7 @@ func _play_local_sound(sound: AudioStream) -> void:
 	if not local_sound_player.is_inside_tree():
 		return
 	local_sound_player.stop()
+	local_sound_player.volume_db = 4.0 if sound == hit_sound else 0.0
 	local_sound_player.stream = sound
 	local_sound_player.play()
 
