@@ -55,15 +55,15 @@ var healing_drink_tween: Tween
 
 
 func _ready() -> void:
-	# Load WAV files directly so they do not depend on editor-generated import data.
-	sniper_sound = AudioStreamWAV.load_from_file("res://assets/sound/rifle sound.wav")
-	shotgun_sound = AudioStreamWAV.load_from_file("res://assets/sound/shotgun.wav")
-	handgun_sound = AudioStreamWAV.load_from_file("res://assets/sound/handgun.wav")
-	assault_rifle_sound = AudioStreamWAV.load_from_file("res://assets/sound/rifle.wav")
-	melee_sound = AudioStreamWAV.load_from_file("res://assets/sound/knife swing.wav")
-	reload_sound = AudioStreamWAV.load_from_file("res://assets/sound/reload.wav")
-	hit_sound = AudioStreamWAV.load_from_file("res://assets/sound/hit.wav")
-	damage_sound = AudioStreamWAV.load_from_file("res://assets/sound/damage.wav")
+	# Load imported audio resources through ResourceLoader so they work in exported builds.
+	sniper_sound = ResourceLoader.load("res://assets/sound/rifle sound.wav") as AudioStream
+	shotgun_sound = ResourceLoader.load("res://assets/sound/shotgun.wav") as AudioStream
+	handgun_sound = ResourceLoader.load("res://assets/sound/handgun.wav") as AudioStream
+	assault_rifle_sound = ResourceLoader.load("res://assets/sound/rifle.wav") as AudioStream
+	melee_sound = ResourceLoader.load("res://assets/sound/knife swing.wav") as AudioStream
+	reload_sound = ResourceLoader.load("res://assets/sound/reload.wav") as AudioStream
+	hit_sound = ResourceLoader.load("res://assets/sound/hit.wav") as AudioStream
+	damage_sound = ResourceLoader.load("res://assets/sound/damage.wav") as AudioStream
 	# Every replica gets a player; only the owning peer is allowed to trigger it.
 	local_sound_player = AudioStreamPlayer.new()
 	local_sound_player.name = "LocalWeaponSounds"
