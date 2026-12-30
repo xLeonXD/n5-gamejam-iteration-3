@@ -28,7 +28,7 @@ func _build_timer() -> void:
 	timer_label.add_theme_font_size_override("font_size", 42)
 	timer_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.45))
 	add_child(timer_label)
-	set_time_left(300)
+	set_time_left(600)
 
 
 func _build_results() -> void:
