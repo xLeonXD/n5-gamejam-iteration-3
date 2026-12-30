@@ -755,6 +755,17 @@ func apply_damage(amount: float, attacker_id: int = 0) -> void:
 		_show_death_screen(attacker_id)
 
 	_sync_health.rpc(current_health, attacker_id)
+	if is_multiplayer_authority():
+		$WeaponController.call("play_local_damage_sound")
+	else:
+		_play_damage_sound.rpc_id(get_multiplayer_authority())
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _play_damage_sound() -> void:
+	if multiplayer.get_remote_sender_id() != 1 or not is_multiplayer_authority():
+		return
+	$WeaponController.call("play_local_damage_sound")
 
 
 func _update_health_hud() -> void:
