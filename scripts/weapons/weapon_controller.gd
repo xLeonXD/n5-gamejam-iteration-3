@@ -13,6 +13,7 @@ var assault_rifle_sound: AudioStream
 var melee_sound: AudioStream
 var reload_sound: AudioStream
 var hit_sound: AudioStream
+var damage_sound: AudioStream
 var local_sound_player: AudioStreamPlayer
 
 signal ammo_changed(current_magazine: int, reserve_ammo: int, reloading: bool)
@@ -62,6 +63,7 @@ func _ready() -> void:
 	melee_sound = AudioStreamWAV.load_from_file("res://assets/sound/knife swing.wav")
 	reload_sound = AudioStreamWAV.load_from_file("res://assets/sound/reload.wav")
 	hit_sound = AudioStreamWAV.load_from_file("res://assets/sound/hit.wav")
+	damage_sound = AudioStreamWAV.load_from_file("res://assets/sound/damage.wav")
 	if is_multiplayer_authority():
 		local_sound_player = AudioStreamPlayer.new()
 		local_sound_player.name = "LocalWeaponSounds"
@@ -396,6 +398,7 @@ func _server_melee() -> void:
 			continue
 
 		already_hit[target.get_instance_id()] = true
+		_play_hit_sound_for_owner()
 		var impact_position: Vector3 = sight_hit.get("position", target_point)
 		var impact_normal: Vector3 = sight_hit.get("normal", Vector3.UP)
 		_spawn_impact.rpc(impact_position, impact_normal, _get_impact_color(target))
@@ -445,6 +448,7 @@ func _server_fire() -> void:
 	if not hit.is_empty():
 		hit_position = hit["position"]
 		var hit_target: Object = hit["collider"]
+		_play_hit_sound_for_owner()
 		_spawn_impact.rpc(hit_position, hit.get("normal", Vector3.UP), _get_impact_color(hit_target))
 		if hit_target is PlayerController:
 			hit_target.apply_damage(weapon.damage, player.get_multiplayer_authority())
@@ -520,6 +524,7 @@ func _server_fire_shotgun(weapon: WeaponData) -> void:
 		if not hit.is_empty():
 			hit_position = hit["position"]
 			var hit_target: Object = hit["collider"]
+			_play_hit_sound_for_owner()
 			_spawn_impact.rpc(hit_position, hit.get("normal", Vector3.UP), _get_impact_color(hit_target))
 			if hit_target is PlayerController:
 				hit_target.apply_damage(weapon.damage, player.get_multiplayer_authority())
@@ -620,9 +625,25 @@ func play_local_hit_sound() -> void:
 		_play_local_sound(hit_sound)
 
 
+func _play_hit_sound_for_owner() -> void:
+	if not multiplayer.is_server():
+		return
+	if get_multiplayer_authority() == 1:
+		play_local_hit_sound()
+	else:
+		_request_local_hit_sound.rpc_id(get_multiplayer_authority())
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _request_local_hit_sound() -> void:
+	if multiplayer.get_remote_sender_id() != 1 or not is_multiplayer_authority():
+		return
+	play_local_hit_sound()
+
+
 func play_local_damage_sound() -> void:
 	if is_multiplayer_authority():
-		_play_local_sound(hit_sound if false else AudioStreamWAV.load_from_file("res://assets/sound/damage.wav"))
+		_play_local_sound(damage_sound)
 
 
 func _play_local_sound(sound: AudioStream) -> void:
