@@ -11,6 +11,9 @@ var shotgun_sound: AudioStream
 var handgun_sound: AudioStream
 var assault_rifle_sound: AudioStream
 var melee_sound: AudioStream
+var reload_sound: AudioStream
+var hit_sound: AudioStream
+var local_sound_player: AudioStreamPlayer
 
 signal ammo_changed(current_magazine: int, reserve_ammo: int, reloading: bool)
 signal shot_fired(weapon: WeaponData)
@@ -57,6 +60,12 @@ func _ready() -> void:
 	handgun_sound = AudioStreamWAV.load_from_file("res://assets/sound/handgun.wav")
 	assault_rifle_sound = AudioStreamWAV.load_from_file("res://assets/sound/rifle.wav")
 	melee_sound = AudioStreamWAV.load_from_file("res://assets/sound/knife swing.wav")
+	reload_sound = AudioStreamWAV.load_from_file("res://assets/sound/reload.wav")
+	hit_sound = AudioStreamWAV.load_from_file("res://assets/sound/hit.wav")
+	if is_multiplayer_authority():
+		local_sound_player = AudioStreamPlayer.new()
+		local_sound_player.name = "LocalWeaponSounds"
+		player.add_child(local_sound_player)
 
 	base_holder_position = weapon_holder.position
 	base_holder_rotation = weapon_holder.rotation
@@ -602,7 +611,25 @@ func _start_reload() -> void:
 
 	is_reloading = true
 	reload_time_left = weapon.reload_time
+	_play_local_sound(reload_sound)
 	_emit_ammo_changed(weapon)
+
+
+func play_local_hit_sound() -> void:
+	if is_multiplayer_authority():
+		_play_local_sound(hit_sound)
+
+
+func play_local_damage_sound() -> void:
+	if is_multiplayer_authority():
+		_play_local_sound(hit_sound if false else AudioStreamWAV.load_from_file("res://assets/sound/damage.wav"))
+
+
+func _play_local_sound(sound: AudioStream) -> void:
+	if sound == null or local_sound_player == null:
+		return
+	local_sound_player.stream = sound
+	local_sound_player.play()
 
 
 func _finish_reload() -> void:
