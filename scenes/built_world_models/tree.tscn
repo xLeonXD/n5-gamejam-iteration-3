@@ -1,10 +1,19 @@
 [gd_scene format=3 uid="uid://cavhym0ll7ijp"]
 
+[ext_resource type="ArrayMesh" uid="uid://epdoibyu801h" path="res://assets/nature/Nature_Library_1087_tree_oak_02.res" id="1_konh5"]
+
 [sub_resource type="BoxShape3D" id="BoxShape3D_r5d0p"]
+size = Vector3(1, 5.741089, 1)
 
 [node name="Tree" type="Node3D" unique_id=417114822]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0)
 
 [node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=1679181961]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=664376873]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3705444, 0)
 shape = SubResource("BoxShape3D_r5d0p")
+
+[node name="NatureLibrary1087TreeOak02" type="MeshInstance3D" parent="StaticBody3D" unique_id=165149726]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0)
+mesh = ExtResource("1_konh5")

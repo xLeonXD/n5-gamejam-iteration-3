@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://u6bhoxpb3u0f"]
+
+[resource]
+resource_name = "Display | mineral sage"
+cull_mode = 2
+albedo_color = Color(0.7419053, 0.77970624, 0.7483791, 1)
+roughness = 0.9

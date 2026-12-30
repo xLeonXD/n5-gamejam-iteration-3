@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://darpmfns0l8wj"]
+
+[ext_resource type="ArrayMesh" uid="uid://dfufc1fa04g2g" path="res://assets/nature/Nature_Library_1087_mushroom_forest_31.res" id="1_l8puh"]
+[ext_resource type="ArrayMesh" uid="uid://bwum2u4gnwnwp" path="res://assets/nature/Nature_Library_1087_mushroom_forest_32.res" id="2_oj7n5"]
+
+[node name="Mushroom" type="Node3D" unique_id=1429539318]
+
+[node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=1077772739]
+
+[node name="NatureLibrary1087MushroomForest31" type="MeshInstance3D" parent="." unique_id=1974847365]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0.04109466, 0, -0.03269744)
+mesh = ExtResource("1_l8puh")
+
+[node name="NatureLibrary1087MushroomForest32" type="MeshInstance3D" parent="." unique_id=1542840674]
+transform = Transform3D(5, 0, 0, 0, 5, 0, 0, 0, 5, 0.7300855, 0, -0.018639445)
+mesh = ExtResource("2_oj7n5")
+
+[node name="NatureLibrary1087MushroomForest33" type="MeshInstance3D" parent="." unique_id=758399987]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 1.1609921, 0.040658355, -0.9859781)
+mesh = ExtResource("1_l8puh")

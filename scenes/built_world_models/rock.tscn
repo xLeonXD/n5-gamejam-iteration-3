@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://bmqrer5maob7"]
+
+[ext_resource type="ArrayMesh" uid="uid://ugo0em61pa2t" path="res://assets/nature/Nature_Library_1087_rock_slate_01.res" id="1_gelp6"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_y35qe"]
+size = Vector3(4.4785156, 2.0830078, 3.0287476)
+
+[node name="Rock" type="Node3D" unique_id=1014050988]
+
+[node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=570764959]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=2100894518]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06347656, 1.0365889, 0.057159424)
+shape = SubResource("BoxShape3D_y35qe")
+
+[node name="NatureLibrary1087RockSlate01" type="MeshInstance3D" parent="StaticBody3D" unique_id=1428526576]
+transform = Transform3D(10, 0, 0, 0, 10, 0, 0, 0, 10, 0, 0, 0)
+mesh = ExtResource("1_gelp6")

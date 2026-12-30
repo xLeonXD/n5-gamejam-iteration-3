@@ -1,0 +1,86 @@
+[gd_scene format=3 uid="uid://k54ecnupsya2"]
+
+[ext_resource type="ArrayMesh" uid="uid://cou2a5o7go3qr" path="res://assets/nature/Nature_Library_1087_foliage_hosta_32.res" id="1_2gg8p"]
+[ext_resource type="ArrayMesh" uid="uid://dmw5ay3p28q6s" path="res://assets/nature/Nature_Library_1087_foliage_hosta_20.res" id="2_qi6e3"]
+[ext_resource type="ArrayMesh" uid="uid://kfljb0fdcs3q" path="res://assets/nature/Nature_Library_1087_foliage_hosta_23.res" id="3_wgf5t"]
+[ext_resource type="ArrayMesh" uid="uid://bu3xynpf12qte" path="res://assets/nature/Nature_Library_1087_flower_tulip_89.res" id="4_8u15m"]
+[ext_resource type="ArrayMesh" uid="uid://wugsjbc67rmq" path="res://assets/nature/Nature_Library_1087_flower_lavender_77.res" id="5_7ooqi"]
+
+[node name="Grass" type="Node3D" unique_id=853863090]
+
+[node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=590230132]
+
+[node name="NatureLibrary1087FoliageHosta32" type="MeshInstance3D" parent="." unique_id=2012181790]
+mesh = ExtResource("1_2gg8p")
+
+[node name="NatureLibrary1087FoliageHosta20" type="MeshInstance3D" parent="." unique_id=500680737]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25348616, 0, 0.029757977)
+mesh = ExtResource("2_qi6e3")
+
+[node name="NatureLibrary1087FoliageHosta21" type="MeshInstance3D" parent="." unique_id=830234193]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0064724684, 0, 0.22858024)
+mesh = ExtResource("2_qi6e3")
+
+[node name="NatureLibrary1087FoliageHosta22" type="MeshInstance3D" parent="." unique_id=310662842]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.31555545, 1.1920929e-07, 0.014304161)
+mesh = ExtResource("2_qi6e3")
+
+[node name="NatureLibrary1087FoliageHosta23" type="MeshInstance3D" parent="." unique_id=1585751715]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.02634418, 0, -0.41767)
+mesh = ExtResource("2_qi6e3")
+
+[node name="NatureLibrary1087FoliageHosta24" type="MeshInstance3D" parent="." unique_id=37488682]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.464015, 0, -0.23343396)
+mesh = ExtResource("3_wgf5t")
+
+[node name="NatureLibrary1087FoliageHosta25" type="MeshInstance3D" parent="." unique_id=1958745837]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.47341013, 0, -0.4092063)
+mesh = ExtResource("3_wgf5t")
+
+[node name="NatureLibrary1087FoliageHosta26" type="MeshInstance3D" parent="." unique_id=962345034]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.38500953, 0, -0.44788525)
+mesh = ExtResource("3_wgf5t")
+
+[node name="NatureLibrary1087FoliageHosta33" type="MeshInstance3D" parent="." unique_id=1506623216]
+transform = Transform3D(-0.18738137, 0, 0.9822872, 0, 1, 0, -0.9822872, 0, -0.18738137, 0, 0, -1)
+mesh = ExtResource("1_2gg8p")
+
+[node name="NatureLibrary1087FoliageHosta27" type="MeshInstance3D" parent="." unique_id=1945132533]
+transform = Transform3D(-0.18738137, 0, 0.9822872, 0, 1, 0, -0.9822872, 0, -0.18738137, 0.25348616, 0, -1)
+mesh = ExtResource("2_qi6e3")
+
+[node name="NatureLibrary1087FoliageHosta28" type="MeshInstance3D" parent="." unique_id=752281347]
+transform = Transform3D(-0.18738137, 0, 0.9822872, 0, 1, 0, -0.9822872, 0, -0.18738137, -0.2234838, 0.09336424, -0.9319722)
+mesh = ExtResource("2_qi6e3")
+
+[node name="NatureLibrary1087FoliageHosta29" type="MeshInstance3D" parent="." unique_id=1500190420]
+transform = Transform3D(-0.18738137, 0, 0.9822872, 0, 1, 0, -0.9822872, 0, -0.18738137, -0.5486218, 0.09175503, -1.0116711)
+mesh = ExtResource("2_qi6e3")
+
+[node name="NatureLibrary1087FoliageHosta30" type="MeshInstance3D" parent="." unique_id=1054947215]
+transform = Transform3D(-0.18738137, 0, 0.9822872, 0, 1, 0, -0.9822872, 0, -0.18738137, -0.2107333, 0.12165344, -0.52108884)
+mesh = ExtResource("2_qi6e3")
+
+[node name="NatureLibrary1087FoliageHosta31" type="MeshInstance3D" parent="." unique_id=51612636]
+transform = Transform3D(-0.18738137, 0, 0.9822872, 0, 1, 0, -0.9822872, 0, -0.18738137, 0.464015, 0, -1)
+mesh = ExtResource("3_wgf5t")
+
+[node name="NatureLibrary1087FoliageHosta34" type="MeshInstance3D" parent="." unique_id=1723611486]
+transform = Transform3D(-0.18738137, 0, 0.9822872, 0, 1, 0, -0.9822872, 0, -0.18738137, -0.08971095, -0.20101094, -1.4778047)
+mesh = ExtResource("3_wgf5t")
+
+[node name="NatureLibrary1087FoliageHosta35" type="MeshInstance3D" parent="." unique_id=538458995]
+transform = Transform3D(-0.18738137, 0, 0.9822872, 0, 1, 0, -0.9822872, 0, -0.18738137, 0.5367848, -0.025837302, -0.65496117)
+mesh = ExtResource("3_wgf5t")
+
+[node name="NatureLibrary1087FlowerTulip89" type="MeshInstance3D" parent="." unique_id=1567655383]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0)
+mesh = ExtResource("4_8u15m")
+
+[node name="NatureLibrary1087FlowerTulip90" type="MeshInstance3D" parent="." unique_id=228705468]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0.034745693, 0, -1.1169692)
+mesh = ExtResource("4_8u15m")
+
+[node name="NatureLibrary1087FlowerLavender77" type="MeshInstance3D" parent="." unique_id=112577610]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -0.11457789, 0, -0.60408765)
+mesh = ExtResource("5_7ooqi")

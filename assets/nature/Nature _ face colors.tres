@@ -1,0 +1,6 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://da5n17q15o2rn"]
+
+[resource]
+resource_name = "Nature | face colors"
+vertex_color_use_as_albedo = true
+roughness = 0.95
