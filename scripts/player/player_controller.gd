@@ -66,13 +66,13 @@ const SHOP_WEAPONS: Array[Dictionary] = [
 const SHOP_UPGRADES: Array[Dictionary] = [
 	{"id": &"health_50", "name": "+50 Maximum HP", "description": "Adds 50 to maximum and current HP.", "price": 30, "type": &"health", "value": 50},
 	{"id": &"juice_capacity_100", "name": "+100 Orange Juice Capacity", "description": "Adds 100 to your orange juice capacity.", "price": 20, "type": &"juice_capacity", "value": 100},
+	{"id": &"juice_sell_2", "name": "Orange Juice Sale: $2 / 10", "description": "Sell each 10 orange juice for $2.", "price": 20, "type": &"sell_rate", "value": 2},
 	{"id": &"health_25_a", "name": "+25 Maximum HP", "description": "Adds 25 to maximum and current HP.", "price": 200, "type": &"health", "value": 25},
 	{"id": &"juice_capacity_200", "name": "+200 Orange Juice Capacity", "description": "Adds 200 to your orange juice capacity.", "price": 60, "type": &"juice_capacity", "value": 200},
+	{"id": &"juice_sell_5", "name": "Orange Juice Sale: $5 / 10", "description": "Sell each 10 orange juice for $5.", "price": 80, "type": &"sell_rate", "value": 5},
 	{"id": &"health_25_b", "name": "+25 Maximum HP", "description": "Adds 25 to maximum and current HP.", "price": 400, "type": &"health", "value": 25},
 	{"id": &"juice_capacity_300", "name": "+300 Orange Juice Capacity", "description": "Adds 300 to your orange juice capacity.", "price": 200, "type": &"juice_capacity", "value": 300},
-	{"id": &"juice_sell_2", "name": "Orange Juice Sale: $2 / 10", "description": "Sell each 10 orange juice for $2.", "price": 60, "type": &"sell_rate", "value": 2},
-	{"id": &"juice_sell_5", "name": "Orange Juice Sale: $5 / 10", "description": "Sell each 10 orange juice for $5.", "price": 130, "type": &"sell_rate", "value": 5},
-	{"id": &"juice_sell_8", "name": "Orange Juice Sale: $8 / 10", "description": "Sell each 10 orange juice for $8.", "price": 200, "type": &"sell_rate", "value": 8}
+	{"id": &"juice_sell_8", "name": "Orange Juice Sale: $8 / 10", "description": "Sell each 10 orange juice for $8.", "price": 130, "type": &"sell_rate", "value": 8}
 ]
 
 
