@@ -1,0 +1,10 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://d4e7p0i1kddi1"]
+
+[ext_resource type="Texture2D" uid="uid://53x4wku47li5" path="res://assets/pine forest/source/ponderosa_stand_sketchfab_ponderosa_stand_sketchfab_ground.png" id="1_0afjf"]
+
+[resource]
+resource_name = "ground"
+cull_mode = 2
+albedo_texture = ExtResource("1_0afjf")
+roughness = 0.95
+metadata/_gltf_primary_texture_coord = 0

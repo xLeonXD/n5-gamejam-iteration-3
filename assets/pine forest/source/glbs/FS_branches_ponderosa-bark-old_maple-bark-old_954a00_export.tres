@@ -1,0 +1,14 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://vtj4tb1415uv"]
+
+[ext_resource type="Texture2D" uid="uid://dq2jy5c1yv4aj" path="res://assets/pine forest/source/ponderosa_stand_sketchfab_ponderosa-bark-old.jpg" id="1_ig2o0"]
+[ext_resource type="Texture2D" uid="uid://cupevjamrvv43" path="res://assets/pine forest/source/ponderosa_stand_sketchfab_brown-bark-old-NORMAL.jpg" id="2_58s04"]
+
+[resource]
+resource_name = "FS_branches_ponderosa-bark-old_maple-bark-old_954a00_export"
+cull_mode = 2
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("1_ig2o0")
+roughness = 0.9
+normal_enabled = true
+normal_texture = ExtResource("2_58s04")
+metadata/_gltf_primary_texture_coord = 0

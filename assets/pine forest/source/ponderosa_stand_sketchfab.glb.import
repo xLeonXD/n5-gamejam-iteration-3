@@ -40,7 +40,45 @@ import_script/path=""
 materials/extract=0
 materials/extract_format=0
 materials/extract_path=""
-_subresources={}
+_subresources={
+"materials": {
+"FS_branches_ponderosa-bark-old_maple-bark-old_954a00_export": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/pine forest/source/glbs/FS_branches_ponderosa-bark-old_maple-bark-old_954a00_export.tres",
+"use_external/path": "uid://vtj4tb1415uv"
+},
+"FS_leaves_ponderosa-foliage_maple-bark-old_954a00_export": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/pine forest/source/glbs/FS_leaves_ponderosa-foliage_maple-bark-old_954a00_export.tres",
+"use_external/path": "uid://c2hq6pf0rrmb3"
+},
+"grass_fine": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/pine forest/source/glbs/grass_fine.tres",
+"use_external/path": "uid://d237k00hethum"
+},
+"grass_lush": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/pine forest/source/glbs/grass_lush.tres",
+"use_external/path": "uid://c53w1gg1xtljx"
+},
+"ground": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/pine forest/source/glbs/ground.tres",
+"use_external/path": "uid://d4e7p0i1kddi1"
+},
+"log": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/pine forest/source/glbs/log.tres",
+"use_external/path": "uid://7j7bxdcoxovo"
+},
+"rock": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/pine forest/source/glbs/rock.tres",
+"use_external/path": "uid://vdf4gxn06e6s"
+}
+}
+}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
 gltf/texture_map_mode=1
