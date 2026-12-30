@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://buulqthsw4v3i"
+path="res://.godot/imported/Kill the Orange game macket 2.mp3-6161592d8986971b1bf10fc6980372c3.mp3str"
+
+[deps]
+
+source_file="res://assets/sound/Kill the Orange game macket 2.mp3"
+dest_files=["res://.godot/imported/Kill the Orange game macket 2.mp3-6161592d8986971b1bf10fc6980372c3.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4
