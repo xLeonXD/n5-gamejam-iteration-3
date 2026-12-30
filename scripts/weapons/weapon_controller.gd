@@ -64,10 +64,10 @@ func _ready() -> void:
 	reload_sound = AudioStreamWAV.load_from_file("res://assets/sound/reload.wav")
 	hit_sound = AudioStreamWAV.load_from_file("res://assets/sound/hit.wav")
 	damage_sound = AudioStreamWAV.load_from_file("res://assets/sound/damage.wav")
-	if is_multiplayer_authority():
-		local_sound_player = AudioStreamPlayer.new()
-		local_sound_player.name = "LocalWeaponSounds"
-		player.add_child(local_sound_player)
+	# Every replica gets a player; only the owning peer is allowed to trigger it.
+	local_sound_player = AudioStreamPlayer.new()
+	local_sound_player.name = "LocalWeaponSounds"
+	add_child(local_sound_player)
 
 	base_holder_position = weapon_holder.position
 	base_holder_rotation = weapon_holder.rotation
@@ -647,8 +647,11 @@ func play_local_damage_sound() -> void:
 
 
 func _play_local_sound(sound: AudioStream) -> void:
-	if sound == null or local_sound_player == null:
+	if sound == null or not is_instance_valid(local_sound_player):
 		return
+	if not local_sound_player.is_inside_tree():
+		return
+	local_sound_player.stop()
 	local_sound_player.stream = sound
 	local_sound_player.play()
 
