@@ -123,12 +123,33 @@ func _format_overall_winners(winners: Array[int]) -> String:
 
 @rpc("authority", "call_local", "reliable")
 func finish_match(results: Dictionary) -> void:
+	_play_victory_music()
 	var player: PlayerController = get_node_or_null(str(multiplayer.get_unique_id())) as PlayerController
 	if player == null:
 		return
 	var hud: Control = player.get_node_or_null("AmmoHUD/MatchHUD") as Control
 	if hud != null:
 		hud.call("show_results", results)
+
+
+func _play_victory_music() -> void:
+	var music := AudioStreamWAV.load_from_file("res://assets/sound/Victory Screen Music.wav")
+	if music == null:
+		push_warning("Could not load victory music.")
+		return
+
+	if background_music != null:
+		background_music.stop()
+		background_music.stream = music
+		background_music.volume_db = -18.0
+		background_music.play()
+	else:
+		var victory_player := AudioStreamPlayer.new()
+		victory_player.name = "VictoryMusic"
+		victory_player.stream = music
+		victory_player.volume_db = -18.0
+		add_child(victory_player)
+		victory_player.play()
 
 
 func _ready() -> void:
