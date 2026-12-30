@@ -18,7 +18,7 @@ const CIRCLE_BASE_PATHS: Array[NodePath] = [
 const PICKUP_RANGE: float = 4.0
 
 var next_dropped_weapon_id: int = 1
-const MATCH_DURATION: float = 300.0
+const MATCH_DURATION: float = 600.0
 
 var match_time_left: float = MATCH_DURATION
 var match_update_timer: float = 0.0
