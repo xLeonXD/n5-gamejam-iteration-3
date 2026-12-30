@@ -31,7 +31,7 @@ To play with your friends:
 That's it! Follow these steps in order. If something goes wrong, both players should close the game and reopen it.
 
 WHAT TO DO
-You start with some money and have 5 minutes to play.
+You start with some money and have 10 minutes to play.
 
 There is a shop in your base. Use it to buy weapons and upgrades. You can also kill oranges to collect orange juice, then sell it at the shop to earn money.
 
@@ -55,7 +55,7 @@ const HOW_TO_PLAY_FARSI := """بازی با دوستان
 تمام شد! این مراحل را دقیقاً به همین ترتیب انجام دهید. اگر مشکلی پیش آمد، هر دو بازیکن باید بازی را ببندند و دوباره باز کنند.
 
 چه کاری باید انجام دهید؟
-شما بازی را با مقداری پول شروع می‌کنید و ۵ دقیقه فرصت دارید.
+شما بازی را با مقداری پول شروع می‌کنید و ۱۰ دقیقه فرصت دارید.
 
 در پایگاه شما یک فروشگاه وجود دارد. از آن برای خرید سلاح و ارتقاها استفاده کنید. همچنین می‌توانید پرتقال‌ها را از بین ببرید تا آب‌پرتقال به دست آورید و سپس آن را در فروشگاه بفروشید تا پول کسب کنید.
 
