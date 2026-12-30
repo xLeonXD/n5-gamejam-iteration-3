@@ -23,6 +23,7 @@ const MATCH_DURATION: float = 600.0
 var match_time_left: float = MATCH_DURATION
 var match_update_timer: float = 0.0
 var match_ended: bool = false
+var background_music: AudioStreamPlayer
 
 
 func _process(delta: float) -> void:
@@ -132,6 +133,7 @@ func finish_match(results: Dictionary) -> void:
 
 func _ready() -> void:
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
+	_start_background_music()
 
 	if multiplayer.is_server():
 		_spawn_circle_base_angry_oranges()
@@ -141,6 +143,20 @@ func _ready() -> void:
 			call_deferred("_spawn_sandbox_weapons")
 	else:
 		request_spawn.rpc_id(1)
+
+
+func _start_background_music() -> void:
+	var music := AudioStreamMP3.load_from_file("res://assets/sound/Kill the Orange game macket 2.mp3")
+	if music == null:
+		push_warning("Could not load background music.")
+		return
+	music.loop = true
+	background_music = AudioStreamPlayer.new()
+	background_music.name = "BackgroundMusic"
+	background_music.stream = music
+	background_music.volume_db = -18.0
+	add_child(background_music)
+	background_music.play()
 
 
 func _spawn_circle_base_angry_oranges() -> void:
