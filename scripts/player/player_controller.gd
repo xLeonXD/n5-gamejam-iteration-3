@@ -214,30 +214,40 @@ func _build_computer_screen() -> void:
 	computer_screen.add_child(center)
 
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(980.0, 680.0)
+	panel.custom_minimum_size = Vector2(1200.0, 820.0)
 	center.add_child(panel)
 
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 24)
+	margin.add_theme_constant_override("margin_right", 24)
+	margin.add_theme_constant_override("margin_top", 20)
+	margin.add_theme_constant_override("margin_bottom", 20)
+	panel.add_child(margin)
+
 	var content := VBoxContainer.new()
-	content.add_theme_constant_override("separation", 12)
-	panel.add_child(content)
+	content.add_theme_constant_override("separation", 16)
+	margin.add_child(content)
 
 	var heading := Label.new()
 	heading.text = "SHOP"
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	heading.add_theme_font_size_override("font_size", 36)
+	heading.add_theme_font_size_override("font_size", 48)
 	content.add_child(heading)
 
 	var wallet_row := HBoxContainer.new()
 	wallet_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	wallet_row.add_theme_constant_override("separation", 28)
+	wallet_row.add_theme_constant_override("separation", 48)
 	content.add_child(wallet_row)
 
 	computer_money_label = Label.new()
+	computer_money_label.add_theme_font_size_override("font_size", 28)
 	wallet_row.add_child(computer_money_label)
 	computer_juice_label = Label.new()
+	computer_juice_label.add_theme_font_size_override("font_size", 28)
 	wallet_row.add_child(computer_juice_label)
 
 	var tabs := TabContainer.new()
+	tabs.add_theme_font_size_override("font_size", 24)
 	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	content.add_child(tabs)
 
@@ -249,11 +259,13 @@ func _build_computer_screen() -> void:
 	sell_description_label = Label.new()
 	sell_description_label.text = "Sell orange juice in batches of 10. Current payout: $%d per batch." % GameManager.get_orange_juice_sell_rate(get_multiplayer_authority())
 	sell_description_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sell_description_label.add_theme_font_size_override("font_size", 24)
 	sell_tab.add_child(sell_description_label)
 
 	sell_juice_button = Button.new()
 	sell_juice_button.text = "SELL 10 ORANGE JUICE  —  $%d" % GameManager.get_orange_juice_sell_rate(get_multiplayer_authority())
-	sell_juice_button.custom_minimum_size = Vector2(350.0, 64.0)
+	sell_juice_button.custom_minimum_size = Vector2(430.0, 76.0)
+	sell_juice_button.add_theme_font_size_override("font_size", 24)
 	sell_juice_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	sell_juice_button.pressed.connect(_request_sell_juice)
 	sell_tab.add_child(sell_juice_button)
@@ -266,6 +278,7 @@ func _build_computer_screen() -> void:
 	var shop_hint := Label.new()
 	shop_hint.text = "Purchased weapons spawn on the ground beside the shop. Press E to pick one up."
 	shop_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	shop_hint.add_theme_font_size_override("font_size", 20)
 	shop_tab.add_child(shop_hint)
 
 	var weapon_scroll := ScrollContainer.new()
@@ -280,7 +293,7 @@ func _build_computer_screen() -> void:
 	for weapon_info: Dictionary in SHOP_WEAPONS:
 		var weapon_id: StringName = StringName(weapon_info["id"])
 		var entry := HBoxContainer.new()
-		entry.custom_minimum_size = Vector2(0.0, 62.0)
+		entry.custom_minimum_size = Vector2(0.0, 82.0)
 		weapon_list.add_child(entry)
 
 		var details := VBoxContainer.new()
@@ -289,17 +302,18 @@ func _build_computer_screen() -> void:
 
 		var weapon_name := Label.new()
 		weapon_name.text = str(weapon_info["name"])
-		weapon_name.add_theme_font_size_override("font_size", 22)
+		weapon_name.add_theme_font_size_override("font_size", 28)
 		details.add_child(weapon_name)
 
 		var weapon_category := Label.new()
 		weapon_category.text = "%s  •  $%d" % [str(weapon_info["category"]), int(weapon_info["price"])]
-		weapon_category.add_theme_font_size_override("font_size", 17)
+		weapon_category.add_theme_font_size_override("font_size", 22)
 		details.add_child(weapon_category)
 
 		var buy_button := Button.new()
 		buy_button.text = "BUY"
-		buy_button.custom_minimum_size = Vector2(125.0, 48.0)
+		buy_button.custom_minimum_size = Vector2(160.0, 62.0)
+		buy_button.add_theme_font_size_override("font_size", 22)
 		buy_button.pressed.connect(_request_weapon_purchase.bind(weapon_id))
 		entry.add_child(buy_button)
 		shop_buttons[weapon_id] = buy_button
@@ -324,7 +338,7 @@ func _build_computer_screen() -> void:
 
 	for upgrade_info: Dictionary in SHOP_UPGRADES:
 		var upgrade_entry := HBoxContainer.new()
-		upgrade_entry.custom_minimum_size = Vector2(0.0, 68.0)
+		upgrade_entry.custom_minimum_size = Vector2(0.0, 88.0)
 		upgrade_list.add_child(upgrade_entry)
 
 		var upgrade_details := VBoxContainer.new()
@@ -333,17 +347,18 @@ func _build_computer_screen() -> void:
 
 		var upgrade_name := Label.new()
 		upgrade_name.text = str(upgrade_info["name"])
-		upgrade_name.add_theme_font_size_override("font_size", 21)
+		upgrade_name.add_theme_font_size_override("font_size", 27)
 		upgrade_details.add_child(upgrade_name)
 
 		var upgrade_description := Label.new()
 		upgrade_description.text = "%s  •  $%d" % [str(upgrade_info["description"]), int(upgrade_info["price"])]
-		upgrade_description.add_theme_font_size_override("font_size", 16)
+		upgrade_description.add_theme_font_size_override("font_size", 20)
 		upgrade_details.add_child(upgrade_description)
 
 		var upgrade_button := Button.new()
 		upgrade_button.text = "BUY"
-		upgrade_button.custom_minimum_size = Vector2(125.0, 48.0)
+		upgrade_button.custom_minimum_size = Vector2(160.0, 62.0)
+		upgrade_button.add_theme_font_size_override("font_size", 22)
 		upgrade_button.pressed.connect(_request_upgrade_purchase.bind(StringName(upgrade_info["id"])))
 		upgrade_entry.add_child(upgrade_button)
 		upgrade_buttons[StringName(upgrade_info["id"])] = upgrade_button
@@ -353,7 +368,8 @@ func _build_computer_screen() -> void:
 
 	var close_button := Button.new()
 	close_button.text = "CLOSE"
-	close_button.custom_minimum_size = Vector2(175.0, 52.0)
+	close_button.custom_minimum_size = Vector2(210.0, 64.0)
+	close_button.add_theme_font_size_override("font_size", 22)
 	close_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	close_button.pressed.connect(_close_computer)
 	content.add_child(close_button)
